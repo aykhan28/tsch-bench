@@ -1,0 +1,90 @@
+cooja	low_load	2005	0	exit_code=0 wallclock_s=48.785553128 
+cooja	low_load	2002	0	exit_code=0 wallclock_s=49.095529763 
+cooja	low_load	2001	0	exit_code=0 wallclock_s=49.120975388 
+cooja	low_load	2004	0	exit_code=0 wallclock_s=49.331757110 
+cooja	low_load	2003	0	exit_code=0 wallclock_s=49.449520009 
+cooja	low_load	2006	0	exit_code=0 wallclock_s=49.802441377 
+cooja	low_load	2009	0	exit_code=0 wallclock_s=50.259725812 
+cooja	low_load	2007	0	exit_code=0 wallclock_s=50.794427643 
+cooja	low_load	2008	0	exit_code=0 wallclock_s=50.883272972 
+cooja	low_load	2010	0	exit_code=0 wallclock_s=50.957405049 
+cooja	med_load	2001	0	exit_code=0 wallclock_s=56.979137417 
+cooja	med_load	2002	0	exit_code=0 wallclock_s=57.053628917 
+cooja	med_load	2003	0	exit_code=0 wallclock_s=55.462112180 
+cooja	med_load	2005	0	exit_code=0 wallclock_s=55.680020782 
+cooja	med_load	2004	0	exit_code=0 wallclock_s=56.381029742 
+cooja	med_load	2006	0	exit_code=0 wallclock_s=55.799338593 
+cooja	med_load	2007	0	exit_code=0 wallclock_s=56.076154623 
+cooja	med_load	2008	0	exit_code=0 wallclock_s=56.531952059 
+cooja	med_load	2009	0	exit_code=0 wallclock_s=55.520890802 
+cooja	med_load	2010	0	exit_code=0 wallclock_s=57.164813396 
+cooja	high_load	2002	0	exit_code=0 wallclock_s=67.959503228 
+cooja	high_load	2001	0	exit_code=0 wallclock_s=69.181396542 
+cooja	high_load	2003	0	exit_code=0 wallclock_s=80.375668830 
+cooja	high_load	2004	0	exit_code=0 wallclock_s=82.005039629 
+cooja	high_load	2005	0	exit_code=0 wallclock_s=89.983257194 
+cooja	high_load	2006	0	exit_code=0 wallclock_s=92.358102109 
+cooja	high_load	2007	0	exit_code=0 wallclock_s=85.361967575 
+cooja	high_load	2008	0	exit_code=0 wallclock_s=84.233894465 
+cooja	high_load	2009	0	exit_code=0 wallclock_s=69.233583031 
+cooja	high_load	2010	0	exit_code=0 wallclock_s=68.847063349 
+6tisch	low_load	2001	0	wallclock_s=21.443261235 
+6tisch	low_load	2002	0	wallclock_s=19.656996295 
+6tisch	low_load	2003	0	wallclock_s=18.119157342 
+6tisch	low_load	2004	0	wallclock_s=18.186743215 
+6tisch	low_load	2005	0	wallclock_s=18.072326942 
+6tisch	low_load	2006	0	wallclock_s=18.090853186 
+6tisch	low_load	2007	0	wallclock_s=15.576798775 
+6tisch	low_load	2008	0	wallclock_s=15.663363678 
+6tisch	low_load	2009	0	wallclock_s=15.350642861 
+6tisch	low_load	2010	0	wallclock_s=15.363061526 
+6tisch	med_load	2001	0	wallclock_s=16.507004159 
+6tisch	med_load	2002	0	wallclock_s=18.367788678 
+6tisch	med_load	2003	0	wallclock_s=18.604295972 
+6tisch	med_load	2004	0	wallclock_s=18.443019061 
+6tisch	med_load	2005	0	wallclock_s=17.987337960 
+6tisch	med_load	2006	0	wallclock_s=18.340464310 
+6tisch	med_load	2007	0	wallclock_s=18.504361697 
+6tisch	med_load	2008	0	wallclock_s=16.430743601 
+6tisch	med_load	2009	0	wallclock_s=16.359995487 
+6tisch	med_load	2010	0	wallclock_s=16.563285393 
+6tisch	high_load	2001	0	wallclock_s=17.554795482 
+6tisch	high_load	2002	0	wallclock_s=17.572228455 
+6tisch	high_load	2003	0	wallclock_s=19.414007663 
+6tisch	high_load	2004	0	wallclock_s=19.228275491 
+6tisch	high_load	2005	0	wallclock_s=20.103607376 
+tschsim	low_load	2001	0	exit_code=0 wallclock_s=.927982228 
+tschsim	low_load	2002	0	exit_code=0 wallclock_s=.958975925 
+6tisch	high_load	2006	0	wallclock_s=19.548393017 
+tschsim	low_load	2003	0	exit_code=0 wallclock_s=.988924100 
+tschsim	low_load	2004	0	exit_code=0 wallclock_s=.996483529 
+tschsim	low_load	2005	0	exit_code=0 wallclock_s=1.016854218 
+tschsim	low_load	2006	0	exit_code=0 wallclock_s=1.032202709 
+tschsim	low_load	2007	0	exit_code=0 wallclock_s=.992292367 
+tschsim	low_load	2008	0	exit_code=0 wallclock_s=1.007211302 
+6tisch	high_load	2007	0	wallclock_s=18.104625296 
+tschsim	low_load	2009	0	exit_code=0 wallclock_s=1.065743006 
+6tisch	high_load	2008	0	wallclock_s=18.355637591 
+tschsim	low_load	2010	0	exit_code=0 wallclock_s=1.071187707 
+tschsim	med_load	2001	0	exit_code=0 wallclock_s=1.135848746 
+tschsim	med_load	2002	0	exit_code=0 wallclock_s=1.167338320 
+tschsim	med_load	2004	0	exit_code=0 wallclock_s=1.158795753 
+tschsim	med_load	2003	0	exit_code=0 wallclock_s=1.202692584 
+tschsim	med_load	2005	0	exit_code=0 wallclock_s=1.148676403 
+tschsim	med_load	2006	0	exit_code=0 wallclock_s=1.188838478 
+tschsim	med_load	2007	0	exit_code=0 wallclock_s=1.241624864 
+tschsim	med_load	2008	0	exit_code=0 wallclock_s=1.253537784 
+tschsim	med_load	2009	0	exit_code=0 wallclock_s=1.165377373 
+tschsim	med_load	2010	0	exit_code=0 wallclock_s=1.190747454 
+tschsim	high_load	2001	0	exit_code=0 wallclock_s=1.278817892 
+tschsim	high_load	2002	0	exit_code=0 wallclock_s=1.355066648 
+tschsim	high_load	2003	0	exit_code=0 wallclock_s=1.353567723 
+tschsim	high_load	2004	0	exit_code=0 wallclock_s=1.351905186 
+6tisch	high_load	2009	0	wallclock_s=19.099053736 
+tschsim	high_load	2005	0	exit_code=0 wallclock_s=1.337659458 
+tschsim	high_load	2006	0	exit_code=0 wallclock_s=1.322517960 
+tschsim	high_load	2007	0	exit_code=0 wallclock_s=1.298910998 
+tschsim	high_load	2008	0	exit_code=0 wallclock_s=1.197247526 
+6tisch	high_load	2010	0	wallclock_s=18.688342911 
+tschsim	high_load	2009	0	exit_code=0 wallclock_s=1.052538766 
+tschsim	high_load	2010	0	exit_code=0 wallclock_s=.865443291 

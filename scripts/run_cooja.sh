@@ -8,10 +8,10 @@ WS=$(cd "$(dirname "$0")/.." && pwd); CONTIKI=$WS/repos/contiki-ng; COOJA=$CONTI
 JAVA=${COOJA_JAVA:-$(ls -d $HOME/.gradle/jdks/eclipse_adoptium-25-*/ | head -1)bin/java}
 REGIME=$1; SEED=$2; MIN=$3; OUT=$(mkdir -p "$4" && cd "$4" && pwd)
 FW=$OUT/fw; mkdir -p "$FW"
-cp "$WS"/experiments/pilot_12n/contiki/{node-root.c,node-sender.c,project-conf.h} "$FW"/
-sed "s#^CONTIKI = .*#CONTIKI = $CONTIKI#" "$WS/experiments/pilot_12n/contiki/Makefile" > "$FW/Makefile"
+cp "$WS"/experiments/${EXP:-pilot_12n}/contiki/{node-root.c,node-sender.c,project-conf.h} "$FW"/
+sed "s#^CONTIKI = .*#CONTIKI = $CONTIKI#" "$WS/experiments/${EXP:-pilot_12n}/contiki/Makefile" > "$FW/Makefile"
 CSC=$OUT/pilot_${REGIME}.csc
-sed "s/TIMEOUT([0-9]*,/TIMEOUT($((MIN*60*1000)),/" "$WS/experiments/pilot_12n/cooja/pilot_${REGIME}.csc" \
+sed "s/TIMEOUT([0-9]*,/TIMEOUT($((MIN*60*1000)),/" "$WS/experiments/${EXP:-pilot_12n}/cooja/pilot_${REGIME}.csc" \
   | sed "s#\[CONFIG_DIR\]/../contiki#$FW#g" > "$CSC"
 cd "$OUT"
 START=$(date +%s.%N)

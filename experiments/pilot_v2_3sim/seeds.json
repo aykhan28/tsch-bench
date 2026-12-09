@@ -1,0 +1,16 @@
+{
+ "rule": "Seed i is used for run i in all THREE simulators (6TiSCH exec_randomSeed, TSCH-Sim SIMULATION_SEED, Cooja --random-seed). Streams differ; comparison is distributional.",
+ "seeds": [
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010
+ ],
+ "smoke_seed": 2001
+}

@@ -254,3 +254,90 @@ $$
   - Cooja'da MAC düzeyi kontrol yükü enstrümantasyonu (§1.5).
   - $\tau_c$ eşlemesinin tek bir 6TiSCH/Cooja koşusunda doğrulanması (§1.4).
   - Tam tasarım için ek topolojilerin üretilmesi (§2.2).
+
+---
+
+## 5. PoC v2 eki (3 simülatör: 6TiSCH Simulator, TSCH-Sim → Cooja high-fidelity reference simulator)
+
+### 5.1 Uyumlaştırma kapsamı
+
+Tek kaynak: `scripts/gen_pilot_v2_3sim.py`, `experiments/pilot_v2_3sim/scenario_v2.json`.
+
+**Ortak senaryo:**
+- Slotframe 11 × 10 ms; 30 dk koşu, 10 dk ısınma.
+- Pencere: PDR ve gecikme için $[600, 1770]$ s üretim zamanı; DC ve kontrol yükü için $[600, 1800]$ s.
+- Topoloji ve yönlü link matrisi v1 ile aynı (UDGM 50/100 m kuralı).
+- OF0, uygulama yükü 10 B.
+
+**Üç simülatörde de eşitlenen değerler** `[VERIFIED]`:
+
+| Parametre | 6TiSCH (config) | TSCH-Sim (config) | Contiki-NG/Cooja (project-conf) |
+|---|---|---|---|
+| Slotframe / timeslot | `tsch_slotframeLength=11`, 10 ms | `TSCH_SCHEDULE_CONF_DEFAULT_LENGTH=11`, `MAC_SLOT_DURATION_US=10000` | `TSCH_SCHEDULE_CONF_DEFAULT_LENGTH 11`, `tsch_timeslot_timing_us_10000` |
+| Kanal sayısı | `phy_numChans=4` → `[16,17,23,18]` (`tsch.py:84-87`) | `TSCH_HOPPING_SEQUENCE_4_4` | `TSCH_HOPPING_SEQUENCE_4_4` |
+| Maks. yeniden deneme | `tsch_max_tx_retries=7` | `MAC_MAX_RETRIES=7` | `TSCH_CONF_MAC_MAX_FRAME_RETRIES 7` |
+| Kuyruk | `tsch_tx_queue_size=10` (global) | `MAC_QUEUE_SIZE=10` (komşu başına) | `QUEUEBUF_CONF_NUM 10` (paylaşılan havuz) |
+| OF | `rpl_of=OF0` | `RPL_OBJECTIVE_FUNCTION=OF0` + `EMULATE_CONTIKI` (histerezissiz) | `RPL_OCP_OF0` |
+| Link matrisi | K7 trace (iletişim pdr 1; girişim pdr 0, −95 dBm) | `CONNECTIONS` Fixed (aynı matris) | UDGM 50/100 m |
+
+Kanal kimlikleri farklıdır ama link matrisi kanaldan bağımsız olduğu için etkisizdir.
+
+**Capture:**
+- TSCH-Sim'de `PHY_CO_CHANNEL_REJECTION_DB=-1000` ile kapatıldı. Tek alınabilir paket + girişim (`node.mjs:1490-1600`) durumunda her örtüşme kayıptır; bu UDGM ile eşdeğerdir `[VERIFIED]`.
+- 6TiSCH'te konfigürasyonla kapatılamaz (lock-on + SINR→PDR).
+
+### 5.2 Kod değiştirmeden eşitlenemeyen yapısal farklar `[VERIFIED]`
+
+| Fark | 6TiSCH Simulator | TSCH-Sim | Contiki-NG/Cooja | Kaynak |
+|---|---|---|---|---|
+| BE aralığı | **1..7** (kod sabiti) | 1..5 | 1..5 | `MoteDefines.py:90-91` |
+| Desync eşiği | **1750 slot = 17,5 s** (kod sabiti); keep-alive 10 s | 120 s; keep-alive 60 s | 120 s (2 × 60 s); keep-alive 12..60 s | `MoteDefines.py:96`; `tsch-conf.h:51-72` |
+| DIS aralığı | **60 s** (kod sabiti) | 30 s | 30 s | `rpl.py:46` |
+| DIO Trickle | **Imin 2^14 ms, d=9, k=3** (kod sabiti) | 2^12 / 8 / 0, ikinci yarı sapması | 2^12 / 8 / 0 | `rpl.py:41-43`; `routing_rpl.mjs:1310` |
+| EB politikası | **Olasılıksal** `0.33/(1+komşu)` | 16 s periyodik | 16 s periyodik | `tsch.py:1141-1151` |
+| MOP | Non-storing | **Storing** | Non-storing | `routing_rpl.mjs:1588-1589` |
+| Uygulama jitter'i | $T(1+U(-1/T, 1/T)) = T \pm 1$ s | **Her periyotta $U[0, T)$** (anahtar yok) | $T \pm 1$ s | `app.py:189-218`; `packet_source.mjs:52, :88-95` |
+| Uygulama başlangıcı | İlk DAO'dan sonra | RPL `DAG_JOINED` sonrası (öncesinde üretim yok) | `node_is_reachable()` (DAO-ACK) | `rpl.py:401-420`; `packet_source.mjs:97-124` |
+| Capture | Lock-on + SINR | Kapatıldı | UDGM: yok | — |
+
+Bu farklar Katman 2'de sabit $\beta_0$ ve yük eğimi $\beta_1$ içine emilir. TSCH-Sim'de 4 MAC/RPL farkı (BE, desync, DIS, EB) ortadan kalktığı için ham sapmanın 6TiSCH'tekinden küçük olması beklenir `[HYPOTHESIS]`.
+
+### 5.3 Yük rejimleri
+
+$\rho = N \lambda \bar h L_{sf} T_{slot}$, burada $N=11$, $\bar h = 1.909$, $L_{sf} = 11$:
+
+| Rejim | $T$ [s] | $\rho$ |
+|---|---|---|
+| low_load | 20 | 0.115 |
+| med_load | 10 | 0.231 |
+| high_load | 6 | 0.385 |
+
+İlk deneme $T = 12/6/4$ s idi ($\rho$ = 0.19 / 0.39 / 0.58). Cooja'da $T=4$ s'de 400–600 s arasında ağ genelinde ebeveyn kaybı ve TSCH desync oluştu; kararlı durum yoktu. Bu yüzden rejimler aşağı çekildi (`experiments/pilot_v2_3sim/smoke_test_r1_T12-6-4/`) `[VERIFIED]`.
+
+### 5.4 Kalibrasyon modeli (aşırı belirlenmiş, 3 rejim × 2 parametre) `[PROPOSED]`
+
+Kaynak $s \in \{\text{6TiSCH}, \text{TSCH-Sim}\}$, dönüştürülmüş uzayda ($g$ = PDR ve DC için logit, gecikme ve kontrol yükü için log):
+
+$$z_{c,j} = \bar z_s(\rho_j) + \beta_0 + \beta_1\rho_j + \varepsilon_j,\qquad \varepsilon_j \sim \mathcal N(0, \sigma^2)$$
+
+Kestirim, 30 Cooja koşusu üzerinde OLS ile yapılır ($n - 2 = 28$ sd).
+
+**Değerlendirmeler:**
+- **LOSO:** bir Cooja koşusu dışarıda bırakılır.
+- **LORO:** bir rejimin 10 koşusu dışarıda bırakılır. med_load için bu interpolasyon, uç rejimler için ekstrapolasyondur.
+
+%95 PI:
+
+$$\hat z \pm t_{0.975,\,\nu}\sqrt{s^2\,(1 + x_0^\top (X^\top X)^{-1} x_0) + s_{s}^2(\rho_0)/K_s}$$
+
+Doğrusallık, 1 serbestlik dereceli uyum-eksikliği F testiyle sınanır:
+
+$$F = \frac{SS_{lof}/(c-2)}{SS_{pe}/(n-c)},\qquad c = 3$$
+
+v1'deki "tam belirli model" sınırlaması böylece kalkar.
+
+### 5.5 TSCH-Sim için Katman 1 eşlemesi `[VERIFIED]`
+
+- **DC:** Kümülatif `TSCH stats` sayaçları (`idle_listen`, `channel_scan`, `rx_data`, `rx_data_tx_ack`, `tx_data`, `tx_data_rx_ack`) 60 s'de bir loglanır (`node.mjs:1819-1835`) ve pencere farkı alınır. $\tau_c$ 6TiSCH ile aynıdır (§1.4). `channel_scan` slotları açıkça tam slot (10 ms) sayılır; desync olay geri çatımı gerekmez.
+- **EB sayımı:** Yalnızca DEBUG seviyesinde mümkün (`will tx an EB packet`, `node.mjs:1186`). Bu yüzden `LOG_LEVELS.TSCH=4` kullanıldı.
+- **Katılım durumu:** TSCH `joined/associated` / `leaving network` ve RPL `parent switch: X -> Y` (Y = `null` ise ebeveyn yok).

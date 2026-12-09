@@ -1,0 +1,52 @@
+{
+ "version": "pilot_v2_3sim",
+ "duration_s": 1800,
+ "warmup_s": 600,
+ "window_s": [
+  600,
+  1770
+ ],
+ "slotframe": 11,
+ "slot_s": 0.01,
+ "channels": 4,
+ "max_retries": 7,
+ "be": [
+  1,
+  5
+ ],
+ "queue": 10,
+ "of": "OF0",
+ "dis_s": 30,
+ "desync_s": 120,
+ "app_len_B": 10,
+ "senders": 11,
+ "mean_hops": 1.9091,
+ "regimes": {
+  "low_load": {
+   "T_s": 20,
+   "rho": 0.1155
+  },
+  "med_load": {
+   "T_s": 10,
+   "rho": 0.231
+  },
+  "high_load": {
+   "T_s": 6,
+   "rho": 0.385
+  }
+ },
+ "seeds": [
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010
+ ],
+ "smoke_seed": 2001,
+ "link_model": "UDGM-equivalent fixed matrix (comm d<=50 m pdr=1; interference 50<d<=100 m pdr=0, rssi=-95); capture disabled where configurable"
+}

@@ -1,0 +1,110 @@
+{
+ "t_check_s": 600,
+ "seed": 2001,
+ "run_s": 900,
+ "definition": {
+  "protocol": "TSCH synchronized AND RPL preferred parent != null at t",
+  "e2e": "root received >= 1 app packet from the node by t"
+ },
+ "results": {
+  "6tisch/low_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 349.46,
+   "pdr_10_15min": 1.0,
+   "lat_s_10_15min": 0.4518218623481736,
+   "n_tx": 247
+  },
+  "6tisch/med_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 347.50000000000006,
+   "pdr_10_15min": 0.9858299595141701,
+   "lat_s_10_15min": 1.4847843942505168,
+   "n_tx": 494
+  },
+  "6tisch/high_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 348.14,
+   "pdr_10_15min": 0.8877005347593583,
+   "lat_s_10_15min": 4.26159638554217,
+   "n_tx": 748
+  },
+  "tschsim/low_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 68.89999999999999,
+   "pdr_10_15min": 1.0,
+   "lat_s_10_15min": 0.37925170068027364,
+   "n_tx": 147
+  },
+  "tschsim/med_load": {
+   "protocol_joined": 9,
+   "e2e_delivered_by_t": 9,
+   "n": 11,
+   "protocol_frac": 0.8181818181818182,
+   "e2e_frac": 0.8181818181818182,
+   "first_parent_mean_s": 204.93999999999997,
+   "pdr_10_15min": 1.0,
+   "lat_s_10_15min": 0.5870982142857143,
+   "n_tx": 224
+  },
+  "tschsim/high_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 150.51,
+   "pdr_10_15min": 0.9975903614457832,
+   "lat_s_10_15min": 1.0592028985507238,
+   "n_tx": 415
+  },
+  "cooja/low_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 131.41696,
+   "pdr_10_15min": 1.0,
+   "lat_s_10_15min": 0.4102520487804897,
+   "n_tx": 246
+  },
+  "cooja/med_load": {
+   "protocol_joined": 11,
+   "e2e_delivered_by_t": 11,
+   "n": 11,
+   "protocol_frac": 1.0,
+   "e2e_frac": 1.0,
+   "first_parent_mean_s": 169.53673018181817,
+   "pdr_10_15min": 0.9938398357289527,
+   "lat_s_10_15min": 2.164800371900828,
+   "n_tx": 487
+  },
+  "cooja/high_load": {
+   "protocol_joined": 4,
+   "e2e_delivered_by_t": 10,
+   "n": 11,
+   "protocol_frac": 0.36363636363636365,
+   "e2e_frac": 0.9090909090909091,
+   "first_parent_mean_s": 177.58696,
+   "pdr_10_15min": 0.996268656716418,
+   "lat_s_10_15min": 1.5080011535580544,
+   "n_tx": 268
+  }
+ }
+}

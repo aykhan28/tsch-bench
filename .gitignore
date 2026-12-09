@@ -1,0 +1,25 @@
+# --- external sources (pinned in docs/VERSIONS.md, re-clone instead) ---
+repos/
+# --- local Python deps (pip --target) ---
+.pydeps/
+# --- local backups ---
+backups/
+
+# --- raw simulation outputs (large; regenerate with scripts/run_matrix.sh) ---
+experiments/**/runs/*/
+experiments/**/smoke_test/*/
+experiments/**/ctrl_test/
+# keep the run manifest and the analysis products
+!experiments/**/runs/manifest.tsv
+
+# --- build artefacts / temp ---
+experiments/**/contiki/build/
+*.cooja
+*.o
+*.a
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*~
+.DS_Store

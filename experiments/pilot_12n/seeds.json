@@ -1,0 +1,15 @@
+{
+ "rule": "Seed i is used for run i in BOTH simulators (6TiSCH: exec_randomSeed=int, numRuns=1 per invocation; Cooja: --random-seed). Runs are NOT expected to match pairwise (different RNG streams); comparison is distributional.",
+ "seeds": [
+  1001,
+  1002,
+  1003,
+  1004,
+  1005,
+  1006,
+  1007,
+  1008,
+  1009,
+  1010
+ ]
+}

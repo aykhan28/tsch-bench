@@ -1,0 +1,40 @@
+6tisch	low_load	1002	0	wallclock_s=30.426790671 
+6tisch	low_load	1003	0	wallclock_s=30.523053776 
+6tisch	low_load	1001	0	wallclock_s=32.055297971 
+cooja	low_load	1002	0	exit_code=0 wallclock_s=37.139689900 
+cooja	low_load	1001	0	exit_code=0 wallclock_s=43.371282556 
+cooja	low_load	1003	0	exit_code=0 wallclock_s=46.491751173 
+6tisch	low_load	1004	0	wallclock_s=36.534414621 
+6tisch	low_load	1005	0	wallclock_s=36.653784328 
+6tisch	low_load	1006	0	wallclock_s=35.365085711 
+cooja	low_load	1005	0	exit_code=0 wallclock_s=41.351353032 
+cooja	low_load	1004	0	exit_code=0 wallclock_s=51.231247136 
+cooja	low_load	1006	0	exit_code=0 wallclock_s=48.783831573 
+6tisch	low_load	1007	0	wallclock_s=35.348570501 
+6tisch	low_load	1009	0	wallclock_s=35.435001369 
+6tisch	low_load	1008	0	wallclock_s=35.807906857 
+cooja	low_load	1007	0	exit_code=0 wallclock_s=45.049516306 
+6tisch	low_load	1010	0	wallclock_s=35.081913832 
+cooja	low_load	1008	0	exit_code=0 wallclock_s=50.867483640 
+6tisch	high_load	1002	0	wallclock_s=35.110109124 
+6tisch	high_load	1001	0	wallclock_s=36.182122030 
+cooja	low_load	1009	0	exit_code=0 wallclock_s=53.633529307 
+6tisch	high_load	1003	0	wallclock_s=44.161446376 
+6tisch	high_load	1004	0	wallclock_s=43.988736175 
+cooja	low_load	1010	0	exit_code=0 wallclock_s=55.055086435 
+6tisch	high_load	1005	0	wallclock_s=44.086570731 
+cooja	high_load	1001	0	exit_code=0 wallclock_s=61.192925394 
+cooja	high_load	1002	0	exit_code=0 wallclock_s=60.989881470 
+6tisch	high_load	1008	0	wallclock_s=45.628385032 
+6tisch	high_load	1006	0	wallclock_s=47.431767034 
+6tisch	high_load	1007	0	wallclock_s=46.967520058 
+cooja	high_load	1003	0	exit_code=0 wallclock_s=61.940615228 
+cooja	high_load	1004	0	exit_code=0 wallclock_s=69.515547392 
+cooja	high_load	1005	0	exit_code=0 wallclock_s=86.633068771 
+6tisch	high_load	1010	0	wallclock_s=65.988289569 
+6tisch	high_load	1009	0	wallclock_s=66.942935626 
+cooja	high_load	1006	0	exit_code=0 wallclock_s=83.732856538 
+cooja	high_load	1007	0	exit_code=0 wallclock_s=66.634945370 
+cooja	high_load	1008	0	exit_code=0 wallclock_s=48.235229635 
+cooja	high_load	1009	0	exit_code=0 wallclock_s=31.641681517 
+cooja	high_load	1010	0	exit_code=0 wallclock_s=28.317094375 

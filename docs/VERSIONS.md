@@ -10,6 +10,7 @@ Platform: Linux 6.6.87.2-microsoft-standard-WSL2 (WSL2), Ubuntu 24.04.5 LTS
 | Contiki-NG | https://github.com/contiki-ng/contiki-ng.git | `develop` | `0c5e78b9f08f6a022acb09847865619155271bb8` | 2026-12-08T16:33:49+01:00 |
 | Cooja (submodule `tools/cooja`) | https://github.com/contiki-ng/cooja.git | detached (submodule pin) | `fabff3ee41eeeb6f3de7bd11f7c9cdf0a7d7dfc4` | 2026-07-10T00:50:13+02:00 |
 | 6TiSCH Simulator | https://bitbucket.org/6tisch/simulator.git | `develop` | `5b6e9f289a86624b91a46897c800309595ee81c3` | 2020-04-29T18:09:01+00:00 |
+| TSCH-Sim | https://github.com/edi-riga/tsch-sim.git | `master` | `20890b2be626343209f32ed8d425b25681384672` | 2023-09-28T11:39:25+03:00 |
 
 Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da186a3f7c7a3203fdbe0c732e96fdb6c`, 2019-12-19) yerine daha yeni `develop` dalına geçirildi.
 
@@ -51,3 +52,11 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 - `python3-venv` / `ensurepip` sistemde yok. 6TiSCH bağımlılıkları sistem paketlerine dokunmadan `~/tsch_poc_workspace/.pydeps` klasörüne kuruldu (`pip --target`) ve `PYTHONPATH` ile kullanılıyor: future 1.0.0, netaddr 1.3.0, k7 0.4.2, gitpython 3.2.1, psutil.
 - numpy ve scipy sistem paketlerinden geliyor: numpy 1.26.4, scipy 1.11.4. k7 ile birlikte gelen numpy 2.x ve pandas 3.x, sistem scipy'siyle çakıştığı için kaldırıldı.
 - Cooja, Gradle toolchain (foojay) üzerinden **JDK 25** kullanıyor: `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2` (OpenJDK 25.0.4.1). Sistem Java'sı 21 olarak kalıyor. `./gradlew jar` başarılı oldu.
+
+## 4. TSCH-Sim (3. simülatör, 2026-12-09)
+
+- Resmi depo: https://github.com/edi-riga/tsch-sim (EDI Riga, Atis Elsts ve diğerleri). `github.com/atiselsts/tsch-sim` adresinde herkese açık bir depo yok.
+- Branch `master`, commit `20890b2be626343209f32ed8d425b25681384672` (2023-09-28, "Merge pull request #35 … fix/packet-source-randomization").
+- Çalışma ortamı: **Node.js v22.23.5**, npm 10.9.9 (`/usr/bin/node`). README'ye göre gereken en düşük sürüm Node.js 8; npm paketi gerekmiyor ("self-contained").
+- Çalışabilirlik testi: `./tsch-sim.sh <config.json>`. 10 düğümlü star ağı, 120 s simülasyon, rc=0, duvar saati 0.19 s. Sonuç `results/<timestamp>/` altına kaydedildi.
+- Git snapshot: 2 simülatörlü PoC, `v0.1-poc-2sim` etiketiyle sabitlendi (commit `0c8b898`).

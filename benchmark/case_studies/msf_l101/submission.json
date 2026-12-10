@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "id": "msf_l101",
+  "name": "MSF (RFC 9033), slotframe length 101 \u2014 sensitivity",
+  "version": "6tisch-simulator-builtin",
+  "category": "distributed_6p",
+  "authors": [
+    "Chang, Vu\u010dini\u0107, Vilajosana, Duquennoy, Dujovne (RFC 9033)"
+  ],
+  "references": [
+    "RFC 9033",
+    "RFC 8480"
+  ],
+  "description": "Case-study submission (not ranked). The 6TiSCH Simulator's built-in MSF: autonomous RX cell per node and on-demand autonomous TX|SHARED cell in slotframe 1 (SAX hash), negotiated cells to the preferred parent via 6P ADD/DELETE/RELOCATE in slotframe 2, traffic adaptation and collision housekeeping. Only the 6TiSCH Simulator has MSF, so Cooja behaviour is predicted, not measured.",
+  "slotframes": [
+    {
+      "handle": 0,
+      "length": 101,
+      "purpose": "minimal shared cell (EB, DIO, DAO, broadcast)",
+      "cell_options": "TX|RX|SHARED"
+    },
+    {
+      "handle": 1,
+      "length": 101,
+      "purpose": "autonomous cells (SAX hash of EUI-64)",
+      "cell_options": "RX own / TX|SHARED to neighbor on demand"
+    },
+    {
+      "handle": 2,
+      "length": 101,
+      "purpose": "negotiated cells to preferred parent (6P)",
+      "cell_options": "TX / RX"
+    }
+  ],
+  "requires": {
+    "routing": "RPL",
+    "sixp": true
+  },
+  "adapters": {
+    "6tisch": {
+      "fidelity": "native",
+      "sf_class": "MSF",
+      "source": "repos/6tisch-simulator/SimEngine/Mote/sf.py:131-1408 (SchedulingFunctionMSF); constants MoteDefines.py:82-87; slotframe lengths = tsch_slotframeLength (sf.py:160-171, tsch.py:89-93) [VERIFIED docs/tmp/msf_autonomous_audit_20261210.md]",
+      "deviations": [
+        "Sensitivity variant: slotframes 0-2 of length 101 (6TiSCH Simulator default). The minimal shared cell then recurs every 1.01 s instead of 0.29 s, so EB/DIO/DAO capacity differs from the scenario."
+      ],
+      "settings": {
+        "tsch_slotframeLength": 101
+      }
+    },
+    "tschsim": {
+      "fidelity": "unavailable"
+    },
+    "cooja": {
+      "fidelity": "unavailable"
+    }
+  }
+}

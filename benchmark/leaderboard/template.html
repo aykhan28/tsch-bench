@@ -72,6 +72,29 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
 .notes li { margin: 4px 0; color: var(--text-secondary); max-width: 1000px; }
 .notes code, .sub code { font-size: 12px; }
 .empty { padding: 24px; color: var(--text-secondary); text-align: center; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 16px; }
+.tabs button { font: inherit; font-weight: 600; color: var(--text-secondary); background: none; border: none;
+  border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
+.modenote { color: var(--text-secondary); font-size: 13px; margin: -6px 0 12px; max-width: 1000px; }
+.obj { font-size: 12px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.obj b { color: var(--text-primary); }
+.star { color: var(--text-primary); font-weight: 700; }
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 0 0 18px; background: var(--surface-1); }
+.card h3 { margin: 0 0 4px; font-size: 15px; }
+.card table th { position: static; cursor: default; }
+.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; }
+.kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; min-width: 170px; }
+.kpi .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: 12px; color: var(--text-secondary); }
+.warn { border-left: 3px solid var(--text-secondary); padding: 6px 10px; background: var(--surface-2); font-size: 13px; margin: 8px 0; max-width: 1000px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px 22px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0 12px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.form input { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+.presets button { font: inherit; font-size: 12.5px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px; margin: 0 6px 6px 0; cursor: pointer; }
 .themebtn { float: right; font: inherit; font-size: 12px; color: var(--text-secondary); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
 </style>
 </head>
@@ -83,7 +106,20 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
     The 6TiSCH Simulator and TSCH-Sim columns show how each scheduler behaves in those simulators. CSCS shows how closely each one agrees with Cooja.
     <span id="gen"></span></p>
 
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="lb" aria-selected="true">Leaderboard</button>
+    <button role="tab" data-tab="cs" aria-selected="false">Case studies</button>
+    <button role="tab" data-tab="tr" aria-selected="false">Paper Metric Translator</button>
+  </nav>
+
+  <section id="tab-lb" role="tabpanel">
   <div class="filters" role="group" aria-label="Filters">
+    <label>Ranking mode <select id="f-mode">
+      <option value="official">Official (reliability-first)</option>
+      <option value="latency">Latency-focused</option>
+      <option value="energy">Energy-focused (duty cycle)</option>
+      <option value="pareto">Balanced Pareto (latency + energy + reliability)</option>
+    </select></label>
     <label>Scenario <select id="f-scenario"></select></label>
     <label>Traffic profile <select id="f-profile"></select></label>
     <label>Category <select id="f-category"></select></label>
@@ -97,11 +133,13 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
     <div class="checks"><label><input type="checkbox" id="f-native"> Only native adapters</label></div>
   </div>
 
+  <p class="modenote" id="modenote"></p>
   <div class="legend" id="legend"></div>
 
   <table id="lb" aria-label="Leaderboard">
     <thead><tr>
       <th data-k="rank" class="num"># <span class="arr"></span></th>
+      <th data-k="mscore" title="Cooja mode-mixture expectations E[x] = (1 − p)·healthy median + p·collapse median; the active ranking objective is in bold">Mode objective (Cooja) <span class="arr"></span></th>
       <th data-k="name">Scheduler <span class="arr"></span></th>
       <th data-k="profile">Profile <span class="arr"></span></th>
       <th data-k="p" title="Component 1: share of collapsed runs (k/n), with the Jeffreys 95% interval">P<sub>collapse</sub> per simulator, 95% CI <span class="arr"></span></th>
@@ -122,8 +160,18 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
     <li><b>Ranking</b> <span class="tag">[PROPOSED]</span>: ranks use Cooja only. Within a profile, the order is: lower P<sub>collapse</sub>, then higher healthy PDR<sub>net</sub>, then lower healthy latency.</li>
     <li><b>CSCS</b> <span class="tag">[PROPOSED]</span>: (1 − |p<sub>s</sub> − p<sub>ref</sub>|) × [(1 − p<sub>ref</sub>)·A<sub>healthy</sub> + p<sub>ref</sub>·A<sub>collapse</sub>], with A = mean over metrics of exp(−W<sub>1</sub>) on logit/log scales. A low CSCS means results from the cheaper simulators do not carry over to Cooja for that scheduler. It is not a quality score.</li>
     <li><b>Fidelity</b>: <i>native</i> means the simulator's own implementation. <i>port</i> (dashed chip) means a re-implementation supplied with the submission; its declared deviations appear in the detail row.</li>
+    <li><b>Ranking modes</b> <span class="tag">[PROPOSED]</span>: the official rank is reliability-first (above). The other modes re-rank within each profile on Cooja <i>mode-mixture expectations</i> E[x] = (1 − P<sub>collapse</sub>)·healthy median + P<sub>collapse</sub>·collapse median, so a scheduler that often collapses cannot win on its healthy runs alone. <i>Latency</i>: lower E[latency]. <i>Energy</i>: lower E[duty cycle]. <i>Balanced Pareto</i>: mean of three min–max-normalised scores within the profile (E[PDR<sub>net</sub>] higher is better, E[latency] on a log scale and E[DC] lower is better), 0–100. ★ marks schedulers on the Pareto front (no other scheduler is at least as good on all three and better on one).</li>
     <li><b>Preliminary</b>: <span id="nseeds"></span> seeds per cell. With 3 seeds, 0/3 collapses still has a Jeffreys 95% interval of [0, 0.54].</li>
   </ul>
+  </section>
+
+  <section id="tab-cs" role="tabpanel" hidden>
+    <div id="cs-root"></div>
+  </section>
+
+  <section id="tab-tr" role="tabpanel" hidden>
+    <div id="tr-root"></div>
+  </section>
   <div id="tip" role="tooltip"></div>
 </div>
 <script>
@@ -132,10 +180,62 @@ const SIMS = ["6tisch", "tschsim", "cooja"];
 const LABEL = {"6tisch": "6TiSCH Simulator", "tschsim": "TSCH-Sim", "cooja": "Cooja (reference)"};
 const SHORT = {"6tisch": "6TiSCH", "tschsim": "TSCH-Sim", "cooja": "Cooja"};
 const $ = s => document.querySelector(s);
-const state = {sort: "rank", dir: 1, sims: new Set(SIMS), open: new Set()};
 const fmt = (v, d = 3) => v == null ? "—" : v.toFixed(d);
 const g = (o, ...p) => p.reduce((a, k) => a == null ? null : a[k], o);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const state = {sort: "rank", dir: 1, sims: new Set(SIMS), open: new Set(), mode: "official"};
+
+// ---- ranking modes [PROPOSED]: Cooja mode-mixture expectations, ranked within (scenario, profile)
+const MODE_NOTE = {
+  official: "Official rank: lower P<sub>collapse</sub> → higher healthy PDR<sub>net</sub> → lower healthy latency (Cooja only).",
+  latency: "Latency-focused: lower E[latency] = (1 − p)·healthy median + p·collapse median on Cooja.",
+  energy: "Energy-focused: lower E[duty cycle] on Cooja (radio-on time share, Energest).",
+  pareto: "Balanced Pareto: mean of min–max-normalised E[PDR<sub>net</sub>] (↑), log E[latency] (↓) and E[DC] (↓) within the profile, 0–100. ★ = on the Pareto front."};
+function expect(c, m) {
+  const h = g(c, "healthy", m, "median"), k = g(c, "collapse", m, "median"), p = c.p;
+  if (p == null) return null;
+  if (h == null) return k;
+  if (k == null) return h;
+  return (1 - p) * h + p * k;
+}
+(function modeRanks() {
+  const groups = {};
+  DATA.rows.forEach(r => {
+    const c = r.sims.cooja;
+    r.obj = {rel: expect(c, "pdr_net"), lat: expect(c, "lat_s"), dc: expect(c, "dc")};
+    (groups[r.scenario + "|" + r.profile] ||= []).push(r);
+  });
+  const rankBy = (grp, key, f, dir) => {
+    const v = grp.map(f), sorted = [...v].filter(x => x != null).sort((a, b) => dir * (a - b));
+    grp.forEach((r, i) => r.mrank[key] = v[i] == null ? grp.length : 1 + sorted.findIndex(x => Math.abs(x - v[i]) < 1e-12));
+  };
+  Object.values(groups).forEach(grp => {
+    const ok = grp.filter(r => r.obj.rel != null && r.obj.lat != null && r.obj.dc != null);
+    const rng = f => { const v = ok.map(f); return [Math.min(...v), Math.max(...v)]; };
+    const [r0, r1] = rng(r => r.obj.rel), [l0, l1] = rng(r => Math.log(r.obj.lat)), [d0, d1] = rng(r => r.obj.dc);
+    const nz = (x, a, b, up) => b - a < 1e-12 ? 1 : (up ? (x - a) / (b - a) : (b - x) / (b - a));
+    grp.forEach(r => {
+      r.mrank = {official: r.rank};
+      if (!ok.includes(r)) { r.pscore = null; r.front = false; return; }
+      r.pscore = 100 * (nz(r.obj.rel, r0, r1, true) + nz(Math.log(r.obj.lat), l0, l1, false) + nz(r.obj.dc, d0, d1, false)) / 3;
+      r.front = !ok.some(q => q !== r && q.obj.rel >= r.obj.rel && q.obj.lat <= r.obj.lat && q.obj.dc <= r.obj.dc &&
+        (q.obj.rel > r.obj.rel || q.obj.lat < r.obj.lat || q.obj.dc < r.obj.dc));
+    });
+    rankBy(grp, "latency", r => r.obj.lat, 1);
+    rankBy(grp, "energy", r => r.obj.dc, 1);
+    rankBy(grp, "pareto", r => r.pscore, -1);
+  });
+})();
+function objCell(r) {
+  const o = r.obj, m = state.mode, b = (k, s) => m === k ? `<b>${s}</b>` : s;
+  if (o.rel == null) return `<span class="meta">—</span>`;
+  const ps = r.pscore == null ? "—" : r.pscore.toFixed(0);
+  const t = `<b>${esc(r.name)}</b> · ${esc(r.profile)} · Cooja expectations<br>E[PDR_net] ${o.rel.toFixed(3)}<br>E[latency] ${o.lat.toFixed(2)} s<br>` +
+    `E[DC] ${(100 * o.dc).toFixed(2)} %<br>Pareto score ${ps}${r.front ? " · on Pareto front" : ""}<br>` +
+    `ranks: official ${r.mrank.official} · latency ${r.mrank.latency} · energy ${r.mrank.energy} · Pareto ${r.mrank.pareto}`;
+  return `<div class="obj" data-tip="${esc(t)}">${b("official", "PDR " + o.rel.toFixed(3))} · ${b("latency", o.lat.toFixed(2) + " s")}<br>` +
+    `${b("energy", "DC " + (100 * o.dc).toFixed(2) + "%")} · ${b("pareto", "score " + ps)}${r.front ? ' <span class="star" title="Pareto front">★</span>' : ""}</div>`;
+}
 
 // ---- theme toggle (wins over OS setting both ways)
 $("#themebtn").onclick = () => {
@@ -164,6 +264,7 @@ opts($("#f-scenario"), uniq(DATA.rows.map(r => r.scenario)));
 opts($("#f-profile"), uniq(DATA.rows.map(r => r.profile)), "All profiles");
 opts($("#f-category"), uniq(DATA.rows.map(r => r.category)), "All categories");
 ["#f-scenario", "#f-profile", "#f-category", "#f-native"].forEach(s => $(s).addEventListener("change", render));
+$("#f-mode").addEventListener("change", () => { state.mode = $("#f-mode").value; state.sort = "rank"; state.dir = 1; render(); });
 $("#f-q").addEventListener("input", render);
 document.querySelectorAll("[data-sim]").forEach(cb => cb.addEventListener("change", () => {
   cb.checked ? state.sims.add(cb.dataset.sim) : state.sims.delete(cb.dataset.sim); render();
@@ -243,7 +344,7 @@ function detail(r) {
 
 // ---- sort keys
 const K = {
-  rank: r => r.rank, name: r => r.name.toLowerCase(), profile: r => r.profile,
+  rank: r => r.mrank[state.mode], mscore: r => r.mrank[state.mode], name: r => r.name.toLowerCase(), profile: r => r.profile,
   p: r => g(r, "sims", "cooja", "p") ?? 9, pdr: r => g(r, "sims", "cooja", "healthy", "pdr_net", "median") ?? -1,
   lat: r => g(r, "sims", "cooja", "healthy", "lat_s", "median") ?? 1e9, dc: r => g(r, "sims", "cooja", "healthy", "dc", "median") ?? 1e9,
   cpdr: r => g(r, "sims", "cooja", "collapse", "pdr_net", "median") ?? -1, cscs: r => r.cscs_mean ?? -1,
@@ -256,15 +357,16 @@ function render() {
     (!q || r.name.toLowerCase().includes(q) || r.submission.includes(q)) &&
     (!onlyNative || SIMS.every(s => !state.sims.has(s) || r.fidelity[s] === "native")));
   rows.sort((a, b) => { const x = K[state.sort](a), y = K[state.sort](b);
-    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || a.profile.localeCompare(b.profile) || a.rank - b.rank; });
+    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || a.profile.localeCompare(b.profile) || a.mrank[state.mode] - b.mrank[state.mode]; });
+  $("#modenote").innerHTML = MODE_NOTE[state.mode];
   document.querySelectorAll("th[data-k]").forEach(th => th.querySelector(".arr").textContent =
     th.dataset.k === state.sort ? (state.dir > 0 ? "▲" : "▼") : "");
   const tb = $("#lb tbody");
-  if (!rows.length) { tb.innerHTML = `<tr><td colspan="10" class="empty">No submissions match these filters.</td></tr>`; return; }
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="11" class="empty">No submissions match these filters.</td></tr>`; return; }
   tb.innerHTML = rows.map(r => {
     const id = r.scenario + "|" + r.submission + "|" + r.profile, h = r.sims.cooja.healthy, open = state.open.has(id);
     const ref = state.sims.has("cooja");
-    return `<tr class="main"><td class="num rank">${r.rank}</td>` +
+    return `<tr class="main"><td class="num rank">${r.mrank[state.mode]}</td><td>${objCell(r)}</td>` +
       `<td><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.category)} · ${esc(r.submission)}</div>${chips(r)}</td>` +
       `<td>${esc(r.profile)}</td><td>${pcollapse(r)}</td>` +
       `<td class="num">${ref ? fmt(g(h, "pdr_net", "median")) : "—"}</td>` +
@@ -273,13 +375,185 @@ function render() {
       `<td class="num">${ref ? fmt(g(r, "sims", "cooja", "collapse", "pdr_net", "median")) : "—"}</td>` +
       `<td>${cscsBars(r)}</td>` +
       `<td><button class="exp" data-id="${esc(id)}" aria-expanded="${open}">${open ? "Hide" : "Details"}</button></td></tr>` +
-      (open ? `<tr class="detail"><td colspan="10">${detail(r)}</td></tr>` : "");
+      (open ? `<tr class="detail"><td colspan="11">${detail(r)}</td></tr>` : "");
   }).join("");
   tb.querySelectorAll("button.exp").forEach(b => b.onclick = () => {
     state.open.has(b.dataset.id) ? state.open.delete(b.dataset.id) : state.open.add(b.dataset.id); render();
   });
 }
 render();
+
+// ================= tabs
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["lb", "cs", "tr"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+  if (location.hash !== "#" + b.dataset.tab) history.replaceState(null, "", "#" + b.dataset.tab);
+});
+const PROFS = ["R1_light", "R2_mod", "R3_heavy"];
+const MET = [["pdr", "PDR (node mean)", "%"], ["lat_s", "Latency", "s"], ["dc", "Duty cycle", "%"], ["ctrl_rate", "Control", "/node/min"]];
+const PCTM = new Set(["pdr", "dc"]);
+const fm = (v, m) => v == null ? "—" : PCTM.has(m) ? (100 * v).toFixed(v > 0.995 || v < 0.1 ? 2 : 1) + "%" : v.toFixed(m === "lat_s" ? 2 : 1);
+const fq = (q, m) => q ? `${fm(q[2], m)} <span class="meta">[${fm(q[0], m)}, ${fm(q[4], m)}]</span>` : "—";
+const pill = (ok, yes, no) => `<span class="chip">${ok ? yes : no}</span>`;
+
+// interval chart: rows [{label, src, q, obs}] for one metric; 6TiSCH input (orange dot), predicted Cooja 95% PI (blue line,
+// 50% band thicker, median dot), observed Cooja median (ink tick)
+function ivChart(rows, m, title) {
+  const W = 330, x0 = 92, x1 = W - 14, rowH = 24, H = rows.length * rowH + 30, log = !PCTM.has(m);
+  const vals = rows.flatMap(r => [r.src, r.obs, ...(r.q || [])]).filter(v => v != null && v > 0);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (log) { lo = Math.log10(lo) - 0.05; hi = Math.log10(hi) + 0.05; } else { const pd = (hi - lo) * 0.06 || 0.01; lo = Math.max(0, lo - pd); hi = Math.min(1, hi + pd); }
+  const X = v => x0 + ((log ? Math.log10(Math.max(v, 1e-6)) : v) - lo) / (hi - lo) * (x1 - x0);
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(title)}"><text x="0" y="12" class="muted">${esc(title)}</text>`;
+  let ticks = log ? [...Array(Math.max(0, Math.floor(hi) - Math.ceil(lo) + 1))].map((_, i) => 10 ** (Math.ceil(lo) + i)) : [0, 1, 2, 3, 4].map(i => lo + i * (hi - lo) / 4);
+  if (log && ticks.length < 3) ticks = [0, 1, 2, 3].map(i => 10 ** (lo + 0.03 + i * (hi - lo - 0.06) / 3));
+  ticks.forEach(t => s += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="18" y2="${H - 12}"/><text class="muted" x="${X(t)}" y="${H - 1}" text-anchor="middle">${fm(t, m)}</text>`);
+  rows.forEach((r, i) => {
+    const y = 30 + i * rowH;
+    const t = `<b>${esc(r.label)}</b> · ${MET.find(x => x[0] === m)[1]}<br>6TiSCH input ${fm(r.src, m)}<br>predicted Cooja median ${fm(r.q[2], m)}, 95% PI [${fm(r.q[0], m)}, ${fm(r.q[4], m)}]` +
+      (r.obs != null ? `<br>observed Cooja median ${fm(r.obs, m)}` : "");
+    s += `<g data-tip="${esc(t)}"><rect x="0" y="${y - 10}" width="${W}" height="20" fill="transparent"/><text class="muted" x="0" y="${y + 4}">${esc(r.label)}</text>` +
+      `<line x1="${X(r.q[0])}" x2="${X(r.q[4])}" y1="${y}" y2="${y}" stroke="var(--s-cooja)" stroke-width="2" stroke-linecap="round"/>` +
+      `<line x1="${X(r.q[1])}" x2="${X(r.q[3])}" y1="${y}" y2="${y}" stroke="var(--s-cooja)" stroke-width="6" stroke-opacity=".45"/>` +
+      `<circle cx="${X(r.q[2])}" cy="${y}" r="4" fill="var(--s-cooja)" stroke="var(--surface-1)" stroke-width="2"/>` +
+      (r.src != null ? `<circle cx="${X(r.src)}" cy="${y}" r="4" fill="var(--s-6tisch)" stroke="var(--surface-1)" stroke-width="2"/>` : "") +
+      (r.obs != null ? `<line x1="${X(r.obs)}" x2="${X(r.obs)}" y1="${y - 8}" y2="${y + 8}" stroke="var(--text-primary)" stroke-width="2"/>` : "") + `</g>`;
+  });
+  return s + "</svg>";
+}
+const IVLEG = `<div class="legend"><span><span class="sw" style="background:var(--s-6tisch)"></span>6TiSCH Simulator value (input)</span>` +
+  `<span><span class="sw" style="background:var(--s-cooja)"></span>predicted Cooja: median, 50% band, 95% PI</span>` +
+  `<span><span class="sw" style="background:var(--text-primary);border-radius:1px;width:3px"></span>observed Cooja median (where Cooja runs exist)</span></div>`;
+
+// ================= case studies
+function renderCS() {
+  const CS = DATA.case_studies, root = $("#cs-root");
+  if (!CS) { root.innerHTML = `<p class="empty">No case-study results embedded. Run <code>benchmark/case_studies/analyze_case_studies.py</code> and rebuild.</p>`; return; }
+  const C = CS.cells, ct = Object.values(CS.c_train), cr = `[${Math.min(...ct).toFixed(2)}, ${Math.max(...ct).toFixed(2)}]`;
+  const k = (key) => `${Math.round(C[key].features.src_collapse * C[key].n_src)}/${C[key].n_src}`;
+  const A = CS.agg;
+  let h = `<p class="sub">Two literature schedulers checked against the transfer models of this platform. M1 = V4 hurdle/mixture transfer (trained on Minimal only). ` +
+    `M2 = V4 collapse component + cross-scheduler healthy-mode calibration (leave-one-scheduler-out). Full write-up: <code>docs/CASE_STUDIES_VALIDATION.md</code>.</p>`;
+  // ---- card A
+  h += `<div class="card"><h3>Case A — MSF (RFC 9033), native only in the 6TiSCH Simulator → predicted Cooja behaviour</h3>
+  <p class="meta">30 runs (3 profiles × 10 seeds), slotframe length 29 as in the scenario; sensitivity: 30 runs with length 101. No Cooja MSF exists, so nothing here is a measurement in Cooja.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${k("msf/R1_light")} · ${k("msf/R2_mod")} · ${k("msf/R3_heavy")}</div><div class="l">6TiSCH MSF collapsed runs, R1 · R2 · R3 (L = 29)</div></div>
+    <div class="kpi"><div class="v">${k("msf_l101/R1_light")} · ${k("msf_l101/R2_mod")} · ${k("msf_l101/R3_heavy")}</div><div class="l">same, slotframe length 101</div></div>
+    <div class="kpi"><div class="v">${C["msf/R1_light"].p_collapse.mean.toFixed(2)}</div><div class="l">M1 Cooja P<sub>collapse</sub>, R1 — <b>not usable</b>: c = ${C["msf/R1_light"].c.toFixed(1)} vs training range ${cr}</div></div>
+  </div>
+  <div class="warn"><b>Collapse probability in Cooja is not identifiable with the current models.</b> MSF's congestion index lies far outside the Minimal training range (the 6TiSCH drop rate alone gives z ≈ +53…+69), so M1's P<sub>collapse</sub> ≈ 1.00 is an extrapolation, not a prediction. In 6TiSCH the L = 29 collapses all come from one node (6TiSCH mote 9) and vanish with L = 101.</div>
+  <p class="meta" style="margin:12px 0 4px"><b>Healthy-mode Cooja prediction (M2), median [95% PI]</b></p>
+  <table><thead><tr><th>Variant / profile</th>${MET.map(m => `<th class="num">${m[1]}${m[2] === "%" ? "" : " [" + m[2] + "]"}<br><span class="meta">6TiSCH → Cooja</span></th>`).join("")}</tr></thead><tbody>` +
+    ["msf", "msf_l101"].flatMap(v => PROFS.map(p => {
+      const c = C[v + "/" + p];
+      return `<tr><td>${v === "msf" ? "MSF L=29" : "MSF L=101"} · ${p}</td>` + MET.map(([m]) => `<td class="num">${fm(c.src_median[m], m)} → ${fq(c.m2[m].healthy_q, m)}${c.m2[m].x_extrap ? " ⚠" : ""}</td>`).join("") + `</tr>`;
+    })).join("") + `</tbody></table>
+  <p class="meta">⚠ = 6TiSCH input outside the calibration range of the five benchmark schedulers (extrapolation). DC and control calibration slopes are not distinguishable from 0, so those two predictions are essentially the pooled Cooja level of the benchmark schedulers, not a translation of the MSF input.</p>
+  ${IVLEG}<div class="grid2">${MET.map(([m, n]) => ivChart(["msf", "msf_l101"].flatMap(v => PROFS.map(p => {
+      const c = C[v + "/" + p]; return {label: (v === "msf" ? "L29 " : "L101 ") + p.split("_")[0], src: c.src_median[m], q: c.m2[m].healthy_q, obs: null};
+    })), m, n + " — healthy mode (M2)")).join("")}</div></div>`;
+  // ---- card B
+  const L = A.orchestra_link;
+  h += `<div class="card"><h3>Case B — Orchestra link-based (ALICE-inspired): cross-simulator prediction accuracy, 6TiSCH → Cooja</h3>
+  <p class="meta">6TiSCH port vs native Contiki-NG rule in Cooja (RPL Classic storing). The Contiki-NG rule is ALICE-inspired (link-based cells); full ALICE with ASFN-rotating hash is not in any of the three simulators.
+  CSPA = share of the Cooja runs that fall inside the 95% predictive interval, averaged over PDR, latency, DC and control (nominal 0.95).</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${L.m2.cspa.toFixed(2)}</div><div class="l">CSPA, M2 (leave-one-scheduler-out)</div></div>
+    <div class="kpi"><div class="v">${L.m1.cspa.toFixed(2)}</div><div class="l">CSPA, M1 V4 transfer (DC coverage ${L.m1.dc.cov.toFixed(2)})</div></div>
+    <div class="kpi"><div class="v">${L.naive.cspa.toFixed(2)}</div><div class="l">CSPA, naive (6TiSCH runs taken as Cooja)</div></div>
+    <div class="kpi"><div class="v">${(100 * L.m2.lat_s.rel_err_median).toFixed(0)}% · ${(100 * L.m2.dc.rel_err_median).toFixed(0)}%</div><div class="l">M2 median error, latency · DC</div></div>
+  </div>
+  ${IVLEG}<div class="grid2">${MET.map(([m, n]) => ivChart(PROFS.map(p => {
+      const c = C["orchestra_link/" + p]; return {label: p, src: c.src_median[m], q: c.m2[m].mix_q, obs: c.cooja.median[m]};
+    }), m, n + " — M2 prediction vs Cooja")).join("")}</div>
+  <p class="meta" style="margin:14px 0 4px"><b>Same check on every benchmark scheduler</b> (rows with Cooja ground truth; M1 is in-sample for Minimal)</p>
+  <table><thead><tr><th>Scheduler</th><th>Method</th><th class="num">CSPA</th>${MET.map(m => `<th class="num">${m[1]} cov.</th>`).join("")}<th class="num">Latency err.</th><th class="num">DC err.</th><th class="num">|P̂−p|</th></tr></thead><tbody>` +
+    Object.entries(A).flatMap(([s, a]) => [["m1", "M1 V4 transfer"], ["m2", "M2 (LOSO)"], ["naive", "Naive"]].map(([mm, lab]) =>
+      `<tr><td>${esc(s)}</td><td>${lab}</td><td class="num"><b>${a[mm].cspa.toFixed(2)}</b></td>${MET.map(([m]) => `<td class="num">${a[mm][m].cov.toFixed(2)}</td>`).join("")}` +
+      `<td class="num">${(100 * a[mm].lat_s.rel_err_median).toFixed(0)}%</td><td class="num">${(100 * a[mm].dc.rel_err_median).toFixed(0)}%</td><td class="num">${mm === "naive" ? "—" : a.p_abs_err.toFixed(2)}</td></tr>`)).join("") +
+    `</tbody></table>
+  <p class="meta">Coverage of 1.00 with n = 10 per profile does not show that the 95% intervals are calibrated; part of it reflects wide intervals (e.g. DC 1–13%). The four Orchestra-family/static schedulers are similar, so leave-one-scheduler-out is an optimistic test for a scheduler unlike them; for Minimal, held out, M2 reaches 0.79.</p></div>`;
+  root.innerHTML = h;
+}
+
+// ================= Paper Metric Translator (M2 healthy mode + V4 collapse component), runs in the browser
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const TRF = {logit: [y => { y = Math.min(Math.max(y, 1e-4), 1 - 1e-4); return Math.log(y / (1 - y)); }, z => 1 / (1 + Math.exp(-z))],
+             log: [y => Math.log(Math.max(y, 1e-3)), z => Math.exp(z)]};
+function quant(a, q) { const s = [...a].sort((x, y) => x - y); return q.map(p => { const i = p * (s.length - 1), j = Math.floor(i); return s[j] + (s[Math.min(j + 1, s.length - 1)] - s[j]) * (i - j); }); }
+function translate(inp, TM, N = 4000) {
+  const st = TM.index_stats;
+  const z = TM.feats.map(k => st[k].sign * (inp.feat[k] - st[k].mu) / st[k].sd);
+  const c = (z.reduce((a, b) => a + b, 0) / z.length - st._c.mu) / st._c.sd;
+  const G = TM.cgrid, cc = Math.min(Math.max(c, G[0]), G[G.length - 1]);
+  const gi = G.reduce((b, v, i) => Math.abs(v - cc) < Math.abs(G[b] - cc) ? i : b, 0);
+  const rnd = mulberry32(12345), pick = a => a[Math.floor(rnd() * a.length)];
+  const pd = TM.p_draws[gi], P = [...Array(N)].map(() => pick(pd));
+  const out = {c, z: Object.fromEntries(TM.feats.map((k, i) => [k, z[i]])), grid_c: G[gi],
+               extrap: c < TM.c_train_range[0] || c > TM.c_train_range[1], offgrid: c !== cc,
+               p: {mean: P.reduce((a, b) => a + b, 0) / N, q: quant(pd, [0.025, 0.975])}, m: {}};
+  for (const m of Object.keys(TM.cal)) {
+    const cal = TM.cal[m], [T, Ti] = TRF[TM.transform[m]], x = T(inp.src[m]);
+    const Sh = [...Array(N)].map(() => { const ab = pick(cal.ab); return Ti(ab[0] + ab[1] * x + pick(cal.res)); });
+    const cd = TM.collapse_draws[m][gi], Sc = [...Array(N)].map(() => pick(cd));
+    const Sm = P.map((p, i) => rnd() < p ? Sc[i] : Sh[i]);
+    out.m[m] = {healthy: quant(Sh, [0.025, 0.25, 0.5, 0.75, 0.975]), collapse: quant(Sc, [0.025, 0.25, 0.5, 0.75, 0.975]),
+                mix: quant(Sm, [0.025, 0.25, 0.5, 0.75, 0.975]), x_extrap: x < cal.x_range[0] || x > cal.x_range[1]};
+  }
+  return out;
+}
+const TR_FIELDS = [
+  ["pdr", "PDR, node mean [%]", "Mean over nodes of per-node end-to-end PDR (application layer)", 100],
+  ["lat_s", "End-to-end latency [s]", "Mean over nodes of mean per-packet latency", 1],
+  ["dc", "Radio duty cycle [%]", "Radio-on time share per node, node mean", 100],
+  ["ctrl_rate", "Control rate [pkts/node/min]", "EB + DIO + DAO + DIS transmissions per node per minute (6P not counted)", 1]];
+const TR_FEATS = [
+  ["retx", "MAC retransmission share (0–1)", "1 − ACKed / unicast transmissions, node mean", 1],
+  ["drop_rate", "Packet drop rate (0–1)", "Dropped packets / generated application packets", 1],
+  ["rho_eff", "Load ρ_eff [TX slots per 29 slots]", "Network-wide TX slots per 0.29 s (= TX slots per second × 0.29)", 1],
+  ["src_collapse", "Share of collapsed 6TiSCH runs (0–1)", "Runs with PDR_net < 0.95 or latency > 10 s", 1]];
+function renderTR() {
+  const TM = DATA.translator, CS = DATA.case_studies, root = $("#tr-root");
+  if (!TM) { root.innerHTML = `<p class="empty">No translator model embedded.</p>`; return; }
+  const presets = [["minimal/R1_light", "Minimal, R1"], ["orchestra_link/R1_light", "Orchestra link-based, R1"], ["dedicated_static/R3_heavy", "Dedicated static, R3"],
+                   ["msf/R1_light", "MSF L=29, R1"], ["msf_l101/R1_light", "MSF L=101, R1"]].filter(p => CS && CS.cells[p[0]]);
+  const inpt = ([k, l, t, sc]) => `<label title="${esc(t)}">${l}<input type="number" step="any" id="tr-${k}" data-k="${k}" data-sc="${sc}"></label>`;
+  root.innerHTML = `<p class="sub">Enter results from your own 6TiSCH Simulator study and get the expected Cooja/Contiki-NG distribution with 95% prediction intervals: collapse probability, healthy mode, collapse mode and their mixture. Computed in your browser; nothing is sent anywhere.</p>
+  <div class="warn"><b>Scope</b> <span class="tag">[PROPOSED]</span>: trained on one scenario (${esc(TM.scenario)}: 16 nodes, 4 hops, UDGM, 30-min runs) and five schedulers. Outside that scenario, or for inputs flagged ⚠, the output is an extrapolation. The healthy-mode translation is informative for PDR and latency (slopes 0.89 and 0.84); for DC and control the slope is indistinguishable from 0, so those outputs are the pooled Cooja level, not a translation.</div>
+  <div class="presets"><span class="meta">Fill from a benchmark cell:</span> ${presets.map(p => `<button type="button" data-p="${p[0]}">${p[1]}</button>`).join("")}</div>
+  <p class="meta" style="margin:8px 0 0"><b>Your 6TiSCH results</b> (healthy runs)</p><div class="form">${TR_FIELDS.map(inpt).join("")}</div>
+  <p class="meta" style="margin:8px 0 0"><b>Congestion indicators</b> (collapse component, V4 index)</p><div class="form">${TR_FEATS.map(inpt).join("")}</div>
+  <div id="tr-out"></div>`;
+  const fill = key => { const c = CS.cells[key];
+    TR_FIELDS.forEach(([k, , , sc]) => $("#tr-" + k).value = +(c.src_median[k] * sc).toPrecision(4));
+    TR_FEATS.forEach(([k, , , sc]) => $("#tr-" + k).value = +(c.features[k] * sc).toPrecision(4)); run(); };
+  root.querySelectorAll(".presets button").forEach(b => b.onclick = () => fill(b.dataset.p));
+  root.querySelectorAll("input[data-k]").forEach(i => i.addEventListener("input", run));
+  function run() {
+    const v = k => { const e = $("#tr-" + k); return parseFloat(e.value) / parseFloat(e.dataset.sc); };
+    const inp = {src: Object.fromEntries(TR_FIELDS.map(f => [f[0], v(f[0])])), feat: Object.fromEntries(TR_FEATS.map(f => [f[0], v(f[0])]))};
+    inp.feat.ctrl_rate = inp.src.ctrl_rate;   // the V4 index also uses the control rate
+    if ([...Object.values(inp.src), ...Object.values(inp.feat)].some(x => !isFinite(x))) { $("#tr-out").innerHTML = `<p class="meta">Fill in every field.</p>`; return; }
+    const o = translate(inp, TM), cr = TM.c_train_range;
+    const bci = m => CS && CS.cal_full[m].b_ci95, inf = m => { const b = bci(m); return b ? (b[0] > 0 || b[1] < 0) : null; };
+    $("#tr-out").innerHTML = `<div class="kpis">
+      <div class="kpi"><div class="v">${o.p.mean.toFixed(2)}</div><div class="l">Cooja P<sub>collapse</sub> (95% range ${o.p.q[0].toFixed(2)}–${o.p.q[1].toFixed(2)})</div></div>
+      <div class="kpi"><div class="v">${o.c.toFixed(2)}</div><div class="l">congestion index c (training range ${cr[0].toFixed(2)} … ${cr[1].toFixed(2)})</div></div></div>` +
+      (o.extrap ? `<div class="warn">⚠ <b>c is outside the training range</b>: P<sub>collapse</sub> is extrapolated${o.offgrid ? " and clamped to the grid edge c = " + o.grid_c : ""}. Largest feature contributions: ` +
+        Object.entries(o.z).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map(([k, z]) => `${k} z = ${z.toFixed(1)}`).join(", ") +
+        `. In validation, low-side extrapolations (c ≈ −6 … −7.5) matched Cooja's 0/10 on all 12 non-Minimal cells; the high side has never been checked against Cooja.</div>` : "") +
+      `<table><thead><tr><th>Metric</th><th class="num">6TiSCH input</th><th class="num">Cooja healthy mode</th><th class="num">Cooja collapse mode</th><th class="num">Cooja mixture</th><th>Input informative?</th></tr></thead><tbody>` +
+      MET.map(([m, n]) => `<tr><td>${n}</td><td class="num">${fm(inp.src[m], m)}</td><td class="num">${fq(o.m[m].healthy, m)}${o.m[m].x_extrap ? " ⚠" : ""}</td>` +
+        `<td class="num">${fq(o.m[m].collapse, m)}</td><td class="num">${fq(o.m[m].mix, m)}</td>` +
+        `<td>${inf(m) == null ? "—" : pill(inf(m), "yes, slope " + TM.cal[m].b.toFixed(2), "no, slope CI includes 0")}</td></tr>`).join("") +
+      `</tbody></table><p class="meta">Median [95% PI]. ⚠ = input outside the range of the calibration data.</p>` + IVLEG +
+      `<div class="grid2">${MET.map(([m, n]) => ivChart([{label: "healthy", src: inp.src[m], q: o.m[m].healthy, obs: null}, {label: "mixture", src: inp.src[m], q: o.m[m].mix, obs: null}], m, n)).join("")}</div>`;
+  }
+  if (presets.length) fill(presets[1][0]);
+}
+renderCS(); renderTR();
+const h0 = location.hash.slice(1); if (["cs", "tr"].includes(h0)) document.querySelector(`.tabs button[data-tab="${h0}"]`).click();
 </script>
 </body>
 </html>

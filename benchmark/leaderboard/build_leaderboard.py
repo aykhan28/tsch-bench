@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Compile benchmark/results/<scenario>/<submission>/scores.json into
    benchmark/leaderboard/leaderboard.json, LEADERBOARD.md and index.html (static, data embedded, works from file://).
+   With --pages, also writes an identical docs/index.html (+ docs/.nojekyll) for GitHub Pages; see docs/GITHUB_PAGES.md.
+   Case studies and the Paper Metric Translator are embedded from benchmark/case_studies/results/ when present.
 
 Ranking rule [PROPOSED], per (scenario, traffic profile), all on the high-fidelity reference simulator (Cooja):
   1. lower P_collapse   2. higher healthy-mode PDR_net (median)   3. lower healthy-mode latency (median)
@@ -11,6 +13,7 @@ import datetime
 import glob
 import json
 import os
+import sys
 
 BENCH = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LB = os.path.join(BENCH, "leaderboard")
@@ -160,16 +163,40 @@ def markdown(doc):
     return "\n".join(L)
 
 
+def case_studies():
+    """Compact case-study results and the translator model (benchmark/case_studies/analyze_case_studies.py), if present."""
+    d = os.path.join(BENCH, "case_studies", "results")
+    if not os.path.exists(os.path.join(d, "case_studies.json")):
+        return None, None
+    cs = json.load(open(os.path.join(d, "case_studies.json")))
+    keep = {}
+    for key, c in cs["cells"].items():
+        keep[key] = {k: c[k] for k in ("features", "c", "extrapolation", "p_collapse", "src_median", "n_src") if k in c}
+        keep[key]["cooja"] = c.get("cooja")
+        for meth in ("m1", "m2", "naive"):
+            keep[key][meth] = {m: {k: v for k, v in x.items() if k in ("mix_q", "healthy_q", "x_extrap", "score")}
+                               for m, x in c[meth].items()}
+    tm = json.load(open(os.path.join(d, "translator_model.json")))
+    return {"cells": keep, "agg": cs["agg"], "cal_full": cs["cal_full"], "c_train": cs["c_train"]}, tm
+
+
 def main():
     scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(BENCH, "results", "*", "*", "scores.json")))]
     rows = rows_from(scores)
     seeds = sorted({len(r["seeds"]) for r in rows})
     doc = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "n_seeds": "/".join(map(str, seeds)),
            "sims": SIMS, "sim_label": SIM_LABEL, "rows": rows, "overall": overall(rows)}
+    doc["case_studies"], doc["translator"] = case_studies()
     json.dump(doc, open(os.path.join(LB, "leaderboard.json"), "w"), indent=1)
     open(os.path.join(LB, "LEADERBOARD.md"), "w").write(markdown(doc))
     tpl = open(os.path.join(LB, "template.html")).read()
-    open(os.path.join(LB, "index.html"), "w").write(tpl.replace("/*__DATA__*/null", json.dumps(doc)))
+    page = tpl.replace("/*__DATA__*/null", json.dumps(doc))
+    open(os.path.join(LB, "index.html"), "w").write(page)
+    if "--pages" in sys.argv:   # GitHub Pages from /docs (docs/GITHUB_PAGES.md): identical copy + no Jekyll processing
+        docs = os.path.join(os.path.dirname(BENCH), "docs")
+        open(os.path.join(docs, "index.html"), "w").write(page)
+        open(os.path.join(docs, ".nojekyll"), "w").close()
+        print("pages copy -> docs/index.html (+ docs/.nojekyll)")
     print("leaderboard: %d rows, %d submissions -> LEADERBOARD.md, index.html, leaderboard.json"
           % (len(rows), len({r["submission"] for r in rows})))
 

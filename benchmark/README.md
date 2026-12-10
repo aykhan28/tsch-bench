@@ -1,4 +1,4 @@
-# TSCH Benchmark & Leaderboard (v1.0 benchmark suite)
+# TSCH Benchmark & Leaderboard (v1.1 platform release)
 
 This benchmark runs a TSCH scheduling algorithm in three simulators (6TiSCH Simulator, TSCH-Sim and Cooja/Contiki-NG) on the same scenario. Each scheduler is scored with the three-component evaluation established in PoC v4.
 **Cooja/Contiki-NG is the high-fidelity reference simulator**: ranks are computed from Cooja results only. The other two simulators are scored on how well they agree with Cooja for that scheduler (CSCS).
@@ -43,6 +43,16 @@ python3 benchmark/leaderboard/build_leaderboard.py    # open benchmark/leaderboa
 ```
 
 Completed runs (`run_meta.json` with exit code 0) are reused. Use `--score-only` to re-score without running again.
+
+## v1.1: case studies and the web platform
+
+- `case_studies/run_msf.py`: native MSF (RFC 9033) in the 6TiSCH Simulator, 3 profiles × 10 seeds. Slotframe length is 29 (scenario value); `--submission msf_l101` runs the length-101 sensitivity variant. MSF has no Cooja adapter, so it is not ranked.
+- `case_studies/analyze_case_studies.py`: 6TiSCH → Cooja prediction for MSF and cross-simulator prediction accuracy (CSPA) for every benchmark scheduler, including Orchestra link-based (ALICE-inspired). Two predictors are compared: M1, the V4 transfer model, and M2, the V4 collapse component plus a cross-scheduler healthy-mode calibration (leave-one-scheduler-out). Results and limits: [`../docs/CASE_STUDIES_VALIDATION.md`](../docs/CASE_STUDIES_VALIDATION.md).
+- `leaderboard/index.html` has three tabs:
+  - **Leaderboard**, with four ranking modes: official, latency, energy (duty cycle) and balanced Pareto. The non-official modes rank on Cooja mode-mixture expectations.
+  - **Case studies.**
+  - **Paper Metric Translator**: a 6TiSCH → Cooja calculator that runs in the browser.
+- Publishing on GitHub Pages: [`../docs/GITHUB_PAGES.md`](../docs/GITHUB_PAGES.md) (`build_leaderboard.py --pages`).
 
 ## Adding a scheduler
 

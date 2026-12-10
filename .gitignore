@@ -25,3 +25,6 @@ __pycache__/
 .DS_Store
 experiments/**/smoke_test_r*/*/
 experiments/**/sweep/*/
+
+# --- benchmark raw outputs (large; regenerate with benchmark/harness/run_benchmark.py) ---
+benchmark/results/runs/

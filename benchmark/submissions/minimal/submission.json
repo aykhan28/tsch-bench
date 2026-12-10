@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "id": "minimal",
+  "name": "6TiSCH Minimal (RFC 8180)",
+  "version": "builtin",
+  "category": "static",
+  "authors": ["IETF 6TiSCH WG (RFC 8180)"],
+  "references": ["RFC 8180"],
+  "description": "Single shared TX|RX|SHARED advertising cell (slot 0, channel offset 0) in one slotframe; all traffic contends on it.",
+  "slotframes": [{"handle": 0, "length": 29, "purpose": "minimal shared cell (EB, DIO, DAO, data)", "cell_options": "TX|RX|SHARED"}],
+  "requires": {"routing": "any", "sixp": false},
+  "adapters": {
+    "6tisch": {"fidelity": "native", "sf_class": "SFNone",
+               "source": "repos/6tisch-simulator/SimEngine/Mote/tsch.py:268-283 (add_minimal_cell); sf.py:97-128 (SFNone)"},
+    "tschsim": {"fidelity": "native", "scheduling_algorithm": "6tischMin",
+                "source": "repos/tsch-sim/source/scheduler_6tisch_min.mjs:41-137"},
+    "cooja": {"fidelity": "native", "defines": {"TSCH_SCHEDULE_CONF_WITH_6TISCH_MINIMAL": 1},
+              "source": "repos/contiki-ng/os/net/mac/tsch/tsch-schedule.c:533-549 (tsch_schedule_create_minimal)"}
+  }
+}

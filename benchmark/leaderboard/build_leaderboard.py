@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Compile benchmark/results/<scenario>/<submission>/scores.json into
+   benchmark/leaderboard/leaderboard.json, LEADERBOARD.md and index.html (static, data embedded, works from file://).
+
+Ranking rule [PROPOSED], per (scenario, traffic profile), all on the high-fidelity reference simulator (Cooja):
+  1. lower P_collapse   2. higher healthy-mode PDR_net (median)   3. lower healthy-mode latency (median)
+The overall rank averages the per-profile ranks. CSCS is shown next to the rank but does not enter it: it says how
+far the cheaper simulators can be trusted for that scheduler, not how good the scheduler is.
+"""
+import datetime
+import glob
+import json
+import os
+
+BENCH = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+LB = os.path.join(BENCH, "leaderboard")
+SIMS = ["6tisch", "tschsim", "cooja"]
+SIM_LABEL = {"6tisch": "6TiSCH Sim.", "tschsim": "TSCH-Sim", "cooja": "Cooja (ref.)"}
+
+
+def _g(d, *path):
+    for k in path:
+        if d is None:
+            return None
+        d = d.get(k) if isinstance(d, dict) else None
+    return d
+
+
+def rows_from(scores):
+    rows = []
+    for S in scores:
+        for p in S["profiles"]:
+            ref = S["cells"][p]["cooja"]
+            row = {"scenario": S["scenario"], "submission": S["submission"], "name": S["name"],
+                   "category": S["category"], "version": S["version"], "fidelity": S["fidelity"],
+                   "deviations": S["deviations"], "profile": p, "seeds": S["seeds"], "sims": {}, "cscs": {}}
+            for sim in SIMS:
+                c = S["cells"][p][sim]
+                row["sims"][sim] = {
+                    "n": c.get("n", 0), "fidelity": c.get("fidelity"),
+                    "k": _g(c, "c1_collapse", "k"), "p": _g(c, "c1_collapse", "p"),
+                    "ci": _g(c, "c1_collapse", "ci95_jeffreys"),
+                    "healthy": {m: _g(c, "c2_healthy", m) for m in ("pdr_net", "pdr", "lat_s", "dc", "ctrl_rate")},
+                    "collapse": {m: _g(c, "c3_collapse", m) for m in ("pdr_net", "pdr", "lat_s", "dc", "ctrl_rate")},
+                }
+            for sim in ("6tisch", "tschsim"):
+                c = S["consistency"][p].get(sim)
+                row["cscs"][sim] = None if not c else {k: c[k] for k in ("cscs", "ci90_boot", "c1_agreement", "a_healthy", "a_collapse")}
+            v = [row["cscs"][s]["cscs"] for s in ("6tisch", "tschsim") if row["cscs"][s]]
+            row["cscs_mean"] = sum(v) / len(v) if v else None
+            r = row["sims"]["cooja"]
+            row["key"] = (r["p"] if r["p"] is not None else 9,
+                          -(_g(r, "healthy", "pdr_net", "median") or 0),
+                          _g(r, "healthy", "lat_s", "median") or 1e9)
+            rows.append(row)
+    by = {}
+    for r in rows:
+        by.setdefault((r["scenario"], r["profile"]), []).append(r)
+    for grp in by.values():
+        grp.sort(key=lambda r: r["key"])
+        for i, r in enumerate(grp):
+            # ties on the full key share a rank
+            r["rank"] = 1 + next(j for j, q in enumerate(grp) if q["key"] == r["key"])
+    for r in rows:
+        del r["key"]
+    return rows
+
+
+def overall(rows):
+    out = {}
+    for r in rows:
+        o = out.setdefault((r["scenario"], r["submission"]), {"scenario": r["scenario"], "submission": r["submission"],
+                                                              "name": r["name"], "ranks": [], "p": [], "cscs": []})
+        o["ranks"].append(r["rank"])
+        if r["sims"]["cooja"]["p"] is not None:
+            o["p"].append(r["sims"]["cooja"]["p"])
+        if r["cscs_mean"] is not None:
+            o["cscs"].append(r["cscs_mean"])
+    res = []
+    for o in out.values():
+        res.append({"scenario": o["scenario"], "submission": o["submission"], "name": o["name"],
+                    "mean_rank": sum(o["ranks"]) / len(o["ranks"]),
+                    "ref_p_collapse": sum(o["p"]) / len(o["p"]) if o["p"] else None,
+                    "cscs": sum(o["cscs"]) / len(o["cscs"]) if o["cscs"] else None, "profiles": len(o["ranks"])})
+    return sorted(res, key=lambda x: (x["scenario"], x["mean_rank"]))
+
+
+def f(v, fmt="%.3f", na="N/A"):
+    return na if v is None else fmt % v
+
+
+def markdown(doc):
+    L = ["# TSCH Benchmark Leaderboard", "",
+         "_Generated %s by `benchmark/leaderboard/build_leaderboard.py`. Do not edit by hand._" % doc["generated"], "",
+         "Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Cooja results. "
+         "6TiSCH Simulator and TSCH-Sim columns show how each scheduler behaves there and how well they agree with Cooja (CSCS).", "",
+         "- Components 1–3 (collapse probability, healthy mode, collapse mode): `[VERIFIED]` definitions from `docs/POC_V4_RESULTS.md` §1; "
+         "collapse = PDR_net < 0.95 or mean latency > 10 s.",
+         "- Ranking rule and CSCS: `[PROPOSED]`.",
+         "- **Preliminary:** n = %s seeds per cell. With 3 seeds, Jeffreys 95%% intervals for P_collapse are wide (0/3 → [0, 0.54])." % doc["n_seeds"], "",
+         "## Overall", "",
+         "| Scenario | # | Scheduler | Mean rank | Cooja P_collapse (mean over profiles) | CSCS (mean) | Profiles |",
+         "|---|---|---|---|---|---|---|"]
+    for i, o in enumerate(doc["overall"], 1):
+        L.append("| %s | %d | %s | %.2f | %s | %s | %d |" % (o["scenario"], i, o["name"], o["mean_rank"],
+                                                          f(o["ref_p_collapse"], "%.2f"), f(o["cscs"], "%.2f"), o["profiles"]))
+    for (sc, pr) in sorted({(r["scenario"], r["profile"]) for r in doc["rows"]}):
+        grp = sorted([r for r in doc["rows"] if r["scenario"] == sc and r["profile"] == pr], key=lambda r: r["rank"])
+        L += ["", "## %s / %s" % (sc, pr), "",
+              "| # | Scheduler | Fidelity (6TiSCH / TSCH-Sim / Cooja) | P_collapse 6TiSCH | P_collapse TSCH-Sim | **P_collapse Cooja** [95% CI] "
+              "| Cooja healthy PDR_net | Cooja healthy latency [s] | Cooja healthy DC [%] | Cooja collapse-mode PDR_net | CSCS 6TiSCH [90% CI] | CSCS TSCH-Sim [90% CI] |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in grp:
+            s = r["sims"]
+            pc = lambda sim: "N/A" if s[sim]["n"] == 0 else "%d/%d" % (s[sim]["k"], s[sim]["n"])
+            ci = s["cooja"]["ci"]
+            cs = lambda sim: "N/A" if not r["cscs"][sim] else "%.2f [%.2f, %.2f]" % (
+                r["cscs"][sim]["cscs"], *r["cscs"][sim]["ci90_boot"])
+            h = s["cooja"]["healthy"]
+            L.append("| %d | %s | %s | %s | %s | **%s** [%.2f, %.2f] | %s | %s | %s | %s | %s | %s |" % (
+                r["rank"], r["name"], " / ".join(r["fidelity"][x] for x in SIMS), pc("6tisch"), pc("tschsim"), pc("cooja"),
+                ci[0], ci[1], f(_g(h, "pdr_net", "median"), "%.3f", "—"), f(_g(h, "lat_s", "median"), "%.2f", "—"),
+                f(_g(h, "dc", "median") and 100 * h["dc"]["median"], "%.2f", "—"),
+                f(_g(s["cooja"]["collapse"], "pdr_net", "median"), "%.3f", "—"), cs("6tisch"), cs("tschsim")))
+    devs = {(r["name"], sim): r["deviations"][sim] for r in doc["rows"] for sim in SIMS if r["deviations"][sim]}
+    if devs:
+        L += ["", "## Declared adapter deviations", ""]
+        for (name, sim), d in sorted(devs.items()):
+            L.append("- **%s — %s:** %s" % (name, SIM_LABEL[sim], " ".join(d)))
+    L += ["", "## Reproduce", "", "```bash",
+          "python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 --submissions minimal orchestra \\",
+          "    --profiles R1_light R3_heavy --seeds 3 -P 6",
+          "python3 benchmark/leaderboard/build_leaderboard.py", "```", ""]
+    return "\n".join(L)
+
+
+def main():
+    scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(BENCH, "results", "*", "*", "scores.json")))]
+    rows = rows_from(scores)
+    seeds = sorted({len(r["seeds"]) for r in rows})
+    doc = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "n_seeds": "/".join(map(str, seeds)),
+           "sims": SIMS, "sim_label": SIM_LABEL, "rows": rows, "overall": overall(rows)}
+    json.dump(doc, open(os.path.join(LB, "leaderboard.json"), "w"), indent=1)
+    open(os.path.join(LB, "LEADERBOARD.md"), "w").write(markdown(doc))
+    tpl = open(os.path.join(LB, "template.html")).read()
+    open(os.path.join(LB, "index.html"), "w").write(tpl.replace("/*__DATA__*/null", json.dumps(doc)))
+    print("leaderboard: %d rows, %d submissions -> LEADERBOARD.md, index.html, leaderboard.json"
+          % (len(rows), len({r["submission"] for r in rows})))
+
+
+if __name__ == "__main__":
+    main()

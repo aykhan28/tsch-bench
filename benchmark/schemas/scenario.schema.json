@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tsch-bench.local/schemas/scenario.schema.json",
+  "title": "TSCH Benchmark Scenario",
+  "description": "[PROPOSED] Simulator-neutral description of one benchmark scenario: topology, radio model, traffic profiles, TSCH/MAC parameters, measurement window and seed list. A scenario is materialized into per-simulator base configurations (6TiSCH Simulator, TSCH-Sim, Cooja/Contiki-NG); a submission then overlays only its scheduling-specific settings. Cooja/Contiki-NG is the high-fidelity reference simulator.",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "topology", "radio", "traffic", "tsch", "measurement", "seeds", "materialization"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "description": {"type": "string"},
+    "provenance": {"type": "string", "description": "Where the scenario comes from (e.g. git tag, generator script)."},
+
+    "topology": {
+      "type": "object",
+      "required": ["kind", "nodes", "root_id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["explicit", "grid", "random_uniform", "line"]},
+        "nodes": {"type": "integer", "minimum": 2},
+        "root_id": {"type": "integer", "description": "Common (Cooja/TSCH-Sim) 1-based id of the DAG root."},
+        "id_mapping": {"type": "string"},
+        "positions_file": {"type": "string", "description": "Repo-relative JSON with node coordinates and min-hop depth."},
+        "max_hops": {"type": "integer", "minimum": 1},
+        "mean_hops": {"type": "number"}
+      }
+    },
+
+    "radio": {
+      "type": "object",
+      "required": ["model"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"enum": ["UDGM", "UDGM_distance_loss", "trace_k7", "pister_hack", "logistic_loss"]},
+        "tx_range_m": {"type": "number", "exclusiveMinimum": 0},
+        "interference_range_m": {"type": "number", "exclusiveMinimum": 0},
+        "link_pdr": {"type": "number", "minimum": 0, "maximum": 1},
+        "collisions": {"type": "boolean"},
+        "co_channel_rejection_db": {"type": "number"}
+      }
+    },
+
+    "traffic": {
+      "type": "object",
+      "required": ["pattern", "profiles"],
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {"enum": ["convergecast_periodic", "convergecast_poisson", "p2p", "downward"]},
+        "payload_B": {"type": "integer", "minimum": 1},
+        "senders": {"type": "string", "description": "'all_non_root' or an explicit id list as text."},
+        "profiles": {
+          "type": "object",
+          "description": "Named traffic profiles (load regimes). Keys are referenced by runs and leaderboard rows.",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["period_s"],
+            "additionalProperties": false,
+            "properties": {
+              "period_s": {"type": "number", "exclusiveMinimum": 0},
+              "rho_minimal": {"type": "number", "description": "Offered load on the 6TiSCH-Minimal shared cell (see docs/mathematical_models.md)."},
+              "label": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+
+    "tsch": {
+      "type": "object",
+      "required": ["slot_ms", "channels", "default_slotframe"],
+      "additionalProperties": false,
+      "properties": {
+        "slot_ms": {"type": "number", "exclusiveMinimum": 0},
+        "channels": {"type": "integer", "minimum": 1, "maximum": 16},
+        "hopping_sequence": {"type": "string"},
+        "default_slotframe": {"type": "integer", "minimum": 1, "description": "Length of the 6TiSCH-Minimal slotframe; schedulers may define their own slotframes."},
+        "max_retries": {"type": "integer", "minimum": 0},
+        "min_be": {"type": "integer", "minimum": 0},
+        "max_be": {"type": "integer", "minimum": 0},
+        "queue_len": {"type": "integer", "minimum": 1},
+        "eb_period_s": {"type": "number"},
+        "keepalive_s": {"type": "number"},
+        "desync_s": {"type": "number"},
+        "routing": {"type": "string", "description": "e.g. RPL-Lite non-storing, OF0"},
+        "dis_s": {"type": "number"}
+      }
+    },
+
+    "measurement": {
+      "type": "object",
+      "required": ["duration_s", "warmup_s"],
+      "additionalProperties": false,
+      "properties": {
+        "duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "warmup_s": {"type": "number", "minimum": 0},
+        "drain_s": {"type": "number", "minimum": 0},
+        "metrics": {"type": "array", "items": {"enum": ["pdr", "pdr_net", "lat_s", "dc", "ctrl_rate", "join_600", "rho_eff"]}},
+        "collapse_rule": {
+          "type": "object",
+          "description": "Run-level collapse indicator used by component 1 of the tri-modal scorer.",
+          "required": ["pdr_net_below", "lat_s_above"],
+          "additionalProperties": false,
+          "properties": {
+            "pdr_net_below": {"type": "number", "minimum": 0, "maximum": 1},
+            "lat_s_above": {"type": "number", "exclusiveMinimum": 0}
+          }
+        }
+      }
+    },
+
+    "seeds": {
+      "type": "object",
+      "required": ["list"],
+      "additionalProperties": false,
+      "properties": {
+        "list": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "uniqueItems": true},
+        "rule": {"type": "string"}
+      }
+    },
+
+    "simulators": {
+      "type": "array",
+      "items": {"enum": ["6tisch", "tschsim", "cooja"]},
+      "default": ["6tisch", "tschsim", "cooja"]
+    },
+    "reference_simulator": {"const": "cooja", "description": "Cooja/Contiki-NG: high-fidelity reference simulator (not physical ground truth)."},
+
+    "materialization": {
+      "type": "object",
+      "description": "Per-simulator base configurations that encode this scenario. Paths are repo-relative; '{profile}' is replaced by the traffic-profile key.",
+      "required": ["6tisch", "tschsim", "cooja"],
+      "additionalProperties": false,
+      "properties": {
+        "generator": {"type": "string"},
+        "6tisch": {"type": "object", "required": ["config"], "properties": {"config": {"type": "string"}}},
+        "tschsim": {"type": "object", "required": ["config"], "properties": {"config": {"type": "string"}}},
+        "cooja": {"type": "object", "required": ["csc", "firmware_dir"], "properties": {"csc": {"type": "string"}, "firmware_dir": {"type": "string"}}},
+        "kpi_parser": {"type": "string", "description": "Module used to compute run KPIs from raw logs."}
+      }
+    }
+  }
+}

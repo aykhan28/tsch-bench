@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1",
+  "id": "tree16_v3",
+  "title": "16-node 4-hop convergecast tree, 2-node root bottleneck (PoC v3 scenario)",
+  "description": "Stressed 3-simulator scenario from PoC v3/v4 (tag v0.5-poc-v4-theory-complete). Collapse frequency in Cooja rises with load (V4 Table V4-1).",
+  "provenance": "scripts/gen_pilot_v3_3sim.py (V3_LAYOUT=lines45, V3_SF=29) -> experiments/pilot_v3_3sim/",
+  "topology": {
+    "kind": "explicit",
+    "nodes": 16,
+    "root_id": 1,
+    "id_mapping": "6tisch_id = i (root 0) <-> cooja_id = tschsim_id = i+1 (root 1)",
+    "positions_file": "experiments/pilot_v3_3sim/topology_16n.json",
+    "max_hops": 4,
+    "mean_hops": 2.4
+  },
+  "radio": {"model": "UDGM", "tx_range_m": 50, "interference_range_m": 100, "link_pdr": 1.0, "collisions": true},
+  "traffic": {
+    "pattern": "convergecast_periodic",
+    "payload_B": 10,
+    "senders": "all_non_root",
+    "profiles": {
+      "R1_light":  {"period_s": 60, "rho_minimal": 0.174, "label": "light"},
+      "R2_mod":    {"period_s": 40, "rho_minimal": 0.261, "label": "moderate"},
+      "R3_heavy":  {"period_s": 30, "rho_minimal": 0.348, "label": "heavy"},
+      "R4_stress": {"period_s": 25, "rho_minimal": 0.4176, "label": "stress"}
+    }
+  },
+  "tsch": {
+    "slot_ms": 10, "channels": 4, "hopping_sequence": "TSCH_HOPPING_SEQUENCE_4_4", "default_slotframe": 29,
+    "max_retries": 7, "min_be": 1, "max_be": 5, "queue_len": 10, "eb_period_s": 16, "keepalive_s": 60,
+    "desync_s": 120, "routing": "RPL non-storing (RPL-Lite in Contiki-NG), OF0", "dis_s": 30
+  },
+  "measurement": {
+    "duration_s": 1800, "warmup_s": 600, "drain_s": 30,
+    "metrics": ["pdr", "pdr_net", "lat_s", "dc", "ctrl_rate", "join_600", "rho_eff"],
+    "collapse_rule": {"pdr_net_below": 0.95, "lat_s_above": 10.0}
+  },
+  "seeds": {"list": [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010],
+            "rule": "same seed list in all three simulators; RNG streams differ, so comparison is distributional"},
+  "simulators": ["6tisch", "tschsim", "cooja"],
+  "reference_simulator": "cooja",
+  "materialization": {
+    "generator": "scripts/gen_pilot_v3_3sim.py",
+    "6tisch": {"config": "experiments/pilot_v3_3sim/6tisch/config_{profile}.json"},
+    "tschsim": {"config": "experiments/pilot_v3_3sim/tschsim/config_{profile}.json"},
+    "cooja": {"csc": "experiments/pilot_v3_3sim/cooja/pilot_{profile}.csc", "firmware_dir": "experiments/pilot_v3_3sim/contiki"},
+    "kpi_parser": "scripts/analyze_poc_v3.py"
+  }
+}

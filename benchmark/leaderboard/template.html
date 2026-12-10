@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSCH Benchmark Leaderboard</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f6f6f4; --border: #e3e3e0; --grid: #ececea;
+  --text-primary: #191919; --text-secondary: #666666;
+  --s-cooja: #257de0; --s-6tisch: #f47230; --s-tschsim: #00b894;
+  --accent: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222221; --border: #343433; --grid: #2c2c2b;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --s-cooja: #338ced; --s-6tisch: #e76624; --s-tschsim: #00a888; --accent: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #222221; --border: #343433; --grid: #2c2c2b;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --s-cooja: #338ced; --s-6tisch: #e76624; --s-tschsim: #00a888; --accent: #338ced;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-1); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 28px 32px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 16px; margin: 32px 0 8px; font-weight: 620; }
+.sub { color: var(--text-secondary); margin: 0 0 18px; max-width: 980px; }
+.tag { font: 600 11px/1 ui-monospace, monospace; padding: 3px 5px; border-radius: 4px; border: 1px solid var(--border);
+  color: var(--text-secondary); white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.filters select, .filters input[type=search] { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; min-width: 140px; }
+.checks { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--text-primary); }
+.checks label { flex-direction: row; align-items: center; gap: 5px; color: var(--text-primary); font-size: 13px; }
+.legend { display: flex; gap: 16px; align-items: center; font-size: 13px; margin: 6px 0 12px; flex-wrap: wrap; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: 12px; font-weight: 600; color: var(--text-secondary); position: sticky; top: 0; background: var(--surface-1);
+  cursor: pointer; user-select: none; white-space: nowrap; }
+th.nosort { cursor: default; }
+th .arr { opacity: .6; font-size: 10px; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+.rank { font-weight: 700; font-size: 15px; }
+.name { font-weight: 600; }
+.meta { color: var(--text-secondary); font-size: 12px; }
+.chip { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--border);
+  color: var(--text-secondary); margin: 2px 3px 0 0; }
+.chip.port { border-style: dashed; }
+.chip.na { text-decoration: line-through; }
+tr.main:hover td { background: var(--surface-2); }
+button.exp { font: inherit; color: var(--text-secondary); background: none; border: 1px solid var(--border);
+  border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+tr.detail td { background: var(--surface-2); padding: 12px 16px 16px; }
+tr.detail table th, tr.detail table td { padding: 5px 8px; font-size: 12.5px; position: static; background: none; cursor: default; }
+svg text { fill: var(--text-primary); font: 11px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+svg text.muted { fill: var(--text-secondary); }
+svg .axis { stroke: var(--grid); stroke-width: 1; }
+#tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 6px; padding: 7px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.14); display: none; max-width: 320px; z-index: 9; }
+.notes li { margin: 4px 0; color: var(--text-secondary); max-width: 1000px; }
+.notes code, .sub code { font-size: 12px; }
+.empty { padding: 24px; color: var(--text-secondary); text-align: center; }
+.themebtn { float: right; font: inherit; font-size: 12px; color: var(--text-secondary); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <button class="themebtn" id="themebtn" type="button">Theme</button>
+  <h1>TSCH Benchmark Leaderboard</h1>
+  <p class="sub">Schedulers are ranked only on results from <b>Cooja/Contiki-NG, the high-fidelity reference simulator</b>, using the three-component evaluation from PoC v4.
+    The 6TiSCH Simulator and TSCH-Sim columns show how each scheduler behaves in those simulators. CSCS shows how closely each one agrees with Cooja.
+    <span id="gen"></span></p>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <label>Scenario <select id="f-scenario"></select></label>
+    <label>Traffic profile <select id="f-profile"></select></label>
+    <label>Category <select id="f-category"></select></label>
+    <label>Search <input type="search" id="f-q" placeholder="scheduler name"></label>
+    <div class="checks" aria-label="Simulators shown">
+      <span class="meta">Simulators:</span>
+      <label><input type="checkbox" data-sim="6tisch" checked> 6TiSCH</label>
+      <label><input type="checkbox" data-sim="tschsim" checked> TSCH-Sim</label>
+      <label><input type="checkbox" data-sim="cooja" checked> Cooja</label>
+    </div>
+    <div class="checks"><label><input type="checkbox" id="f-native"> Only native adapters</label></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <table id="lb" aria-label="Leaderboard">
+    <thead><tr>
+      <th data-k="rank" class="num"># <span class="arr"></span></th>
+      <th data-k="name">Scheduler <span class="arr"></span></th>
+      <th data-k="profile">Profile <span class="arr"></span></th>
+      <th data-k="p" title="Component 1: share of collapsed runs (k/n), with the Jeffreys 95% interval">P<sub>collapse</sub> per simulator, 95% CI <span class="arr"></span></th>
+      <th data-k="pdr" class="num" title="Component 2: median PDR_net over Cooja runs in the healthy mode">Healthy PDR<sub>net</sub> <span class="arr"></span></th>
+      <th data-k="lat" class="num" title="Component 2: median of node-mean latency over Cooja runs in the healthy mode">Healthy latency [s] <span class="arr"></span></th>
+      <th data-k="dc" class="num" title="Component 2: median duty cycle over Cooja runs in the healthy mode">Healthy DC [%] <span class="arr"></span></th>
+      <th data-k="cpdr" class="num" title="Component 3: median PDR_net over Cooja runs in the collapse mode">Collapse-mode PDR<sub>net</sub> <span class="arr"></span></th>
+      <th data-k="cscs" title="Cross-Simulator Consistency Score vs. Cooja (0–1), with a 90% bootstrap interval">CSCS vs. Cooja <span class="arr"></span></th>
+      <th class="nosort"></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>How to read this page</h2>
+  <ul class="notes">
+    <li><b>Collapse</b> <span class="tag">[VERIFIED]</span>: a run collapses when PDR<sub>net</sub> &lt; 0.95 or mean latency &gt; 10 s. This is the primary definition from <code>docs/POC_V4_RESULTS.md</code> §1, where run-level KPIs in this scenario turned out to be bimodal.</li>
+    <li><b>Three components</b> <span class="tag">[VERIFIED]</span>: (1) P<sub>collapse</sub>; (2) the healthy-mode distribution; (3) the collapse-mode distribution. A "—" means no runs fell in that mode.</li>
+    <li><b>Ranking</b> <span class="tag">[PROPOSED]</span>: ranks use Cooja only. Within a profile, the order is: lower P<sub>collapse</sub>, then higher healthy PDR<sub>net</sub>, then lower healthy latency.</li>
+    <li><b>CSCS</b> <span class="tag">[PROPOSED]</span>: (1 − |p<sub>s</sub> − p<sub>ref</sub>|) × [(1 − p<sub>ref</sub>)·A<sub>healthy</sub> + p<sub>ref</sub>·A<sub>collapse</sub>], with A = mean over metrics of exp(−W<sub>1</sub>) on logit/log scales. A low CSCS means results from the cheaper simulators do not carry over to Cooja for that scheduler. It is not a quality score.</li>
+    <li><b>Fidelity</b>: <i>native</i> means the simulator's own implementation. <i>port</i> (dashed chip) means a re-implementation supplied with the submission; its declared deviations appear in the detail row.</li>
+    <li><b>Preliminary</b>: <span id="nseeds"></span> seeds per cell. With 3 seeds, 0/3 collapses still has a Jeffreys 95% interval of [0, 0.54].</li>
+  </ul>
+  <div id="tip" role="tooltip"></div>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const SIMS = ["6tisch", "tschsim", "cooja"];
+const LABEL = {"6tisch": "6TiSCH Simulator", "tschsim": "TSCH-Sim", "cooja": "Cooja (reference)"};
+const SHORT = {"6tisch": "6TiSCH", "tschsim": "TSCH-Sim", "cooja": "Cooja"};
+const $ = s => document.querySelector(s);
+const state = {sort: "rank", dir: 1, sims: new Set(SIMS), open: new Set()};
+const fmt = (v, d = 3) => v == null ? "—" : v.toFixed(d);
+const g = (o, ...p) => p.reduce((a, k) => a == null ? null : a[k], o);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+// ---- theme toggle (wins over OS setting both ways)
+$("#themebtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+};
+
+// ---- tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  const y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+
+// ---- filters
+function opts(sel, vals, all) {
+  sel.innerHTML = (all ? `<option value="">${all}</option>` : "") + vals.map(v => `<option>${esc(v)}</option>`).join("");
+}
+const uniq = a => [...new Set(a)].sort();
+opts($("#f-scenario"), uniq(DATA.rows.map(r => r.scenario)));
+opts($("#f-profile"), uniq(DATA.rows.map(r => r.profile)), "All profiles");
+opts($("#f-category"), uniq(DATA.rows.map(r => r.category)), "All categories");
+["#f-scenario", "#f-profile", "#f-category", "#f-native"].forEach(s => $(s).addEventListener("change", render));
+$("#f-q").addEventListener("input", render);
+document.querySelectorAll("[data-sim]").forEach(cb => cb.addEventListener("change", () => {
+  cb.checked ? state.sims.add(cb.dataset.sim) : state.sims.delete(cb.dataset.sim); render();
+}));
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  state.dir = state.sort === k ? -state.dir : (["pdr", "cscs", "cpdr"].includes(k) ? -1 : 1);
+  state.sort = k; render();
+}));
+$("#gen").textContent = `Generated ${DATA.generated}.`;
+$("#nseeds").textContent = DATA.n_seeds;
+$("#legend").innerHTML = SIMS.map(s => `<span><span class="sw" style="background:var(--s-${s})"></span>${LABEL[s]}</span>`).join("") +
+  `<span class="meta">Dot = k/n collapsed runs · line = Jeffreys 95% interval · bars = CSCS of each source simulator vs. Cooja</span>`;
+
+// ---- marks
+function pcollapse(r) {
+  const sims = SIMS.filter(s => state.sims.has(s));
+  const W = 230, x0 = 58, x1 = 182, rowH = 17, H = sims.length * rowH + 16;
+  const X = v => x0 + v * (x1 - x0);
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Collapse probability per simulator">`;
+  [0, .5, 1].forEach(v => s += `<line class="axis" x1="${X(v)}" x2="${X(v)}" y1="2" y2="${H - 14}"/>` +
+    `<text class="muted" x="${X(v)}" y="${H - 2}" text-anchor="middle">${v}</text>`);
+  sims.forEach((sim, i) => {
+    const c = r.sims[sim], y = 10 + i * rowH;
+    s += `<text class="muted" x="0" y="${y + 4}">${SHORT[sim]}</text>`;
+    if (!c.n) { s += `<text class="muted" x="${x0}" y="${y + 4}">N/A (${c.fidelity})</text>`; return; }
+    const t = `<b>${LABEL[sim]}</b> · ${esc(r.profile)}<br>collapsed ${c.k}/${c.n} runs (p = ${c.p.toFixed(2)})<br>Jeffreys 95% CI [${c.ci[0].toFixed(2)}, ${c.ci[1].toFixed(2)}]<br>adapter: ${c.fidelity}`;
+    s += `<g data-tip="${esc(t)}"><rect x="${x0 - 6}" y="${y - 7}" width="${x1 - x0 + 12}" height="14" fill="transparent"/>` +
+      `<line x1="${X(c.ci[0])}" x2="${X(c.ci[1])}" y1="${y}" y2="${y}" stroke="var(--s-${sim})" stroke-width="2" stroke-linecap="round"/>` +
+      `<circle cx="${X(c.p)}" cy="${y}" r="4.5" fill="var(--s-${sim})" stroke="var(--surface-1)" stroke-width="2"/></g>` +
+      `<text x="${x1 + 10}" y="${y + 4}">${c.k}/${c.n}</text>`;
+  });
+  return s + "</svg>";
+}
+function cscsBars(r) {
+  const W = 200, x0 = 58, x1 = 150, rowH = 18;
+  const rows = ["6tisch", "tschsim"].filter(s => state.sims.has(s) && state.sims.has("cooja"));
+  if (!rows.length) return `<span class="meta">—</span>`;
+  let s = `<svg width="${W}" height="${rows.length * rowH + 2}" role="img" aria-label="CSCS bars">`;
+  rows.forEach((sim, i) => {
+    const c = r.cscs[sim], y = 3 + i * rowH;
+    s += `<text class="muted" x="0" y="${y + 10}">${SHORT[sim]}</text>`;
+    if (!c) { s += `<text class="muted" x="${x0}" y="${y + 10}">N/A</text>`; return; }
+    const w = Math.max(2, c.cscs * (x1 - x0));
+    const t = `<b>CSCS ${LABEL[sim]} vs. Cooja</b> · ${esc(r.profile)}<br>${c.cscs.toFixed(3)} (90% bootstrap [${c.ci90_boot[0].toFixed(2)}, ${c.ci90_boot[1].toFixed(2)}])<br>` +
+      `collapse agreement ${c.c1_agreement.toFixed(2)} · healthy-mode ${c.a_healthy == null ? "—" : c.a_healthy.toFixed(2)} · collapse-mode ${c.a_collapse == null ? "—" : c.a_collapse.toFixed(2)}`;
+    s += `<g data-tip="${esc(t)}"><rect x="${x0}" y="${y}" width="${x1 - x0}" height="12" fill="var(--grid)" rx="4"/>` +
+      `<rect x="${x0}" y="${y}" width="${w}" height="12" rx="4" fill="var(--s-${sim})"/></g>` +
+      `<text x="${x1 + 8}" y="${y + 10}">${c.cscs.toFixed(2)}</text>`;
+  });
+  return s + "</svg>";
+}
+function chips(r) {
+  return SIMS.map(s => `<span class="chip ${r.fidelity[s] === "port" ? "port" : ""} ${r.fidelity[s] === "unavailable" ? "na" : ""}" ` +
+    `title="${LABEL[s]}: ${r.fidelity[s]}">${SHORT[s]}: ${r.fidelity[s]}</span>`).join("");
+}
+function detail(r) {
+  const ms = [["pdr_net", "PDR_net", 3, 1], ["pdr", "PDR (node mean)", 3, 1], ["lat_s", "Latency [s]", 2, 1], ["dc", "Duty cycle [%]", 2, 100], ["ctrl_rate", "Control [/node/min]", 1, 1]];
+  let h = `<table><thead><tr><th>Simulator</th><th>Adapter</th><th>n</th><th>Collapsed</th>` +
+    ms.map(m => `<th class="num">Healthy ${m[1]}<br><span class="meta">median [min–max]</span></th>`).join("") +
+    `<th class="num">Collapse-mode PDR_net</th><th class="num">Collapse-mode latency [s]</th></tr></thead><tbody>`;
+  SIMS.forEach(s => {
+    const c = r.sims[s];
+    const cell = (mode, m, d, k) => { const x = c[mode] && c[mode][m]; return x ? `${(x.median * k).toFixed(d)} <span class="meta">[${(x.min * k).toFixed(d)}–${(x.max * k).toFixed(d)}]</span>` : "—"; };
+    h += `<tr><td><span class="sw" style="background:var(--s-${s})"></span>${LABEL[s]}</td><td>${c.fidelity}</td><td>${c.n}</td>` +
+      `<td>${c.n ? c.k + "/" + c.n : "N/A"}</td>` + ms.map(m => `<td class="num">${cell("healthy", m[0], m[2], m[3])}</td>`).join("") +
+      `<td class="num">${cell("collapse", "pdr_net", 3, 1)}</td><td class="num">${cell("collapse", "lat_s", 2, 1)}</td></tr>`;
+  });
+  h += `</tbody></table>`;
+  const dev = SIMS.filter(s => r.deviations[s] && r.deviations[s].length);
+  if (dev.length) h += `<p class="meta" style="margin:10px 0 0"><b>Declared deviations</b></p><ul class="notes" style="margin:4px 0 0">` +
+    dev.map(s => r.deviations[s].map(d => `<li><b>${LABEL[s]}:</b> ${esc(d)}</li>`).join("")).join("") + `</ul>`;
+  h += `<p class="meta" style="margin:8px 0 0">Seeds: ${r.seeds.join(", ")} · version ${esc(r.version)} · category ${esc(r.category)}</p>`;
+  return h;
+}
+
+// ---- sort keys
+const K = {
+  rank: r => r.rank, name: r => r.name.toLowerCase(), profile: r => r.profile,
+  p: r => g(r, "sims", "cooja", "p") ?? 9, pdr: r => g(r, "sims", "cooja", "healthy", "pdr_net", "median") ?? -1,
+  lat: r => g(r, "sims", "cooja", "healthy", "lat_s", "median") ?? 1e9, dc: r => g(r, "sims", "cooja", "healthy", "dc", "median") ?? 1e9,
+  cpdr: r => g(r, "sims", "cooja", "collapse", "pdr_net", "median") ?? -1, cscs: r => r.cscs_mean ?? -1,
+};
+
+function render() {
+  const sc = $("#f-scenario").value, pr = $("#f-profile").value, cat = $("#f-category").value, q = $("#f-q").value.trim().toLowerCase();
+  const onlyNative = $("#f-native").checked;
+  let rows = DATA.rows.filter(r => r.scenario === sc && (!pr || r.profile === pr) && (!cat || r.category === cat) &&
+    (!q || r.name.toLowerCase().includes(q) || r.submission.includes(q)) &&
+    (!onlyNative || SIMS.every(s => !state.sims.has(s) || r.fidelity[s] === "native")));
+  rows.sort((a, b) => { const x = K[state.sort](a), y = K[state.sort](b);
+    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || a.profile.localeCompare(b.profile) || a.rank - b.rank; });
+  document.querySelectorAll("th[data-k]").forEach(th => th.querySelector(".arr").textContent =
+    th.dataset.k === state.sort ? (state.dir > 0 ? "▲" : "▼") : "");
+  const tb = $("#lb tbody");
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="10" class="empty">No submissions match these filters.</td></tr>`; return; }
+  tb.innerHTML = rows.map(r => {
+    const id = r.scenario + "|" + r.submission + "|" + r.profile, h = r.sims.cooja.healthy, open = state.open.has(id);
+    const ref = state.sims.has("cooja");
+    return `<tr class="main"><td class="num rank">${r.rank}</td>` +
+      `<td><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.category)} · ${esc(r.submission)}</div>${chips(r)}</td>` +
+      `<td>${esc(r.profile)}</td><td>${pcollapse(r)}</td>` +
+      `<td class="num">${ref ? fmt(g(h, "pdr_net", "median")) : "—"}</td>` +
+      `<td class="num">${ref ? fmt(g(h, "lat_s", "median"), 2) : "—"}</td>` +
+      `<td class="num">${ref && g(h, "dc", "median") != null ? (100 * h.dc.median).toFixed(2) : "—"}</td>` +
+      `<td class="num">${ref ? fmt(g(r, "sims", "cooja", "collapse", "pdr_net", "median")) : "—"}</td>` +
+      `<td>${cscsBars(r)}</td>` +
+      `<td><button class="exp" data-id="${esc(id)}" aria-expanded="${open}">${open ? "Hide" : "Details"}</button></td></tr>` +
+      (open ? `<tr class="detail"><td colspan="10">${detail(r)}</td></tr>` : "");
+  }).join("");
+  tb.querySelectorAll("button.exp").forEach(b => b.onclick = () => {
+    state.open.has(b.dataset.id) ? state.open.delete(b.dataset.id) : state.open.add(b.dataset.id); render();
+  });
+}
+render();
+</script>
+</body>
+</html>

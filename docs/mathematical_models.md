@@ -408,3 +408,47 @@ Kapsama hedefi %85–95 bir değerlendirme ölçütüdür, ayar hedefi değildir
 - Wilcoxon işaretli sıra testi.
 
 "Anlamlı üstünlük" = GA'nın tamamı < 0 ve p < 0,05.
+
+## 7. PoC v4 eki: iki bileşenli (hurdle/karışım) dönüşüm — v3 verisi üzerinde, yeni koşu yok
+
+Bu bölüm `scripts/analyze_poc_v4_mixture.py` ilk kez çalıştırılmadan önce yazıldı. Sonradan yapılan her değişiklik `docs/POC_V4_RESULTS.md` içinde ayrıca işaretlenir.
+
+### 7.1 Hedef ve mod tanımı `[PROPOSED]`
+
+- **Gözlem birimi:** Bir Cooja koşusunun ağ düzeyi değeri (düğüm ortalaması, v3 ile aynı). Hedef, her rejimde bu değerin **dağılımı** ve **rejim ortalaması**dır.
+- **Çöküş modu (birincil tanım):** Bir koşu, $\mathrm{PDR}_{net} < 0{,}95$ **veya** ortalama gecikme $> 10$ s ise "çöküş" sayılır. Bu bir hizmet-kalitesi tanımıdır; aynı kural kaynak simülatörlere de uygulanır.
+- **Duyarlılık tanımları:** (a) normalize DC $> \%3$ (sağlıklı koşuların DC tabanı yaklaşık %1); (b) 40 Cooja koşusunda, dönüştürülmüş 4 metrik üzerinde 2 kümeli k-ortalamalar.
+
+### 7.2 Kaynak tıkanıklık indeksi $c_s(r)$ `[PROPOSED]`
+
+Kaynak simülatör $s$ ve rejim $r$ için, 10 kaynak koşusunun ortalaması olarak şu öznitelikler hesaplanır:
+- yeniden iletim oranı (düğüm ortalaması),
+- kontrol yükü,
+- ρ_eff,
+- düşürülen paket oranı (Σ drop / Σ üretilen),
+- ortalama hop,
+- kaynakta çöküş moduna giren koşuların oranı.
+
+Kuyruk doluluğu üç simülatörün loglarından tek tip çıkarılamadığı için düşürülen paket oranı onun yerine vekil olarak kullanılır.
+
+Her öznitelik 4 rejim üzerinden z-skorlanır ve işareti ρ ile korelasyonuna göre "yük arttıkça artan" yöne çevrilir. $c_s(r)$, bu z-skorların ortalamasıdır. Burada yalnızca kaynak verisi kullanılır; LORO'da dışarıda bırakılan rejimin kaynak koşuları meşru olarak bilinir. Simülatörsüz tabanda $c = \rho$ (z-skorlanmış) alınır.
+
+### 7.3 Model `[PROPOSED]`
+
+- **Bileşen 1:** $\operatorname{logit} p_{\text{collapse}}(r) = \alpha + \beta\, c(r)$. Cooja koşu etiketleri üzerinde L2 cezalı lojistik regresyon (β'ya λ = 1).
+- **Bileşen 2:** Her mod $k \in \{h, c\}$ ve metrik için, dönüştürülmüş uzayda (PDR/DC için logit, gecikme/kontrol için log) $z = a_k + b_k\, c(r) + \varepsilon_k$. Ridge (b'ye λ = 1). Bir modda eğitim koşusu 3'ten azsa ya da tek rejimden geliyorsa yalnızca kesişim kullanılır. $\varepsilon_k$ dağılımı, o modun eğitim artıklarının ampirik havuzudur.
+- **Öngörü dağılımı:** Eğitim Cooja koşuları rejim içinde B = 300 kez yeniden örneklenir, model her seferinde yeniden kurulur. Her bootstrap'ta mod $\sim$ Bernoulli($\hat p$) çekilir, ardından $z = \hat a_k + \hat b_k c + \varepsilon^*$ ve ters dönüşüm uygulanır. Böylece öngörü dağılımı fiziksel aralıkta kalır ($[0,1]$, $>0$).
+- **Rejim ortalaması:** $\hat y = (1-\hat p)\,\hat y_h + \hat p\,\hat y_c$; $\hat y_k$, k modundaki ters-dönüşümlü örneklerin ortalamasıdır.
+- **%95 PI:** Karışım örneklerinin %2,5 ve %97,5 kantilleri.
+- **Ek karşılaştırma:** Tek modlu taban (mod yok, $z = a + b\rho + \varepsilon$, aynı bootstrap).
+
+### 7.4 Değerlendirme `[PROPOSED]`
+
+Değerlendirme yalnızca LORO ile yapılır (4 katlı). Ölçütler:
+- rejim ortalaması mutlak hatası (n = 4; istatistiksel test yok, Cooja ortalamasının SE'si ile birlikte verilir),
+- $p_{\text{collapse}}$ mutlak hatası ve Brier skoru,
+- koşu başına CRPS (40 Cooja koşusu),
+- rejim başına Wasserstein-1 (öngörü örnekleri vs 10 Cooja koşusu),
+- PI kapsaması ve genişliği.
+
+Anlamlılık testi, v3 §6.4 ile aynıdır: koşu başına CRPS farkı (grey-box − taban), rejim içinde tabakalı bootstrap %95 GA ve Wilcoxon işaretli sıra testi. "Anlamlı daha iyi" demek için GA < 0 ve p < 0,05 olmalıdır.

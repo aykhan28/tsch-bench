@@ -1,0 +1,120 @@
+cooja	R1_light	3005	0	exit_code=0 wallclock_s=47.878183235 
+cooja	R1_light	3004	0	exit_code=0 wallclock_s=48.261405572 
+cooja	R1_light	3001	0	exit_code=0 wallclock_s=48.276592885 
+cooja	R1_light	3002	0	exit_code=0 wallclock_s=48.958381916 
+cooja	R1_light	3003	0	exit_code=0 wallclock_s=62.809220861 
+cooja	R1_light	3006	0	exit_code=0 wallclock_s=67.504379928 
+cooja	R1_light	3008	0	exit_code=0 wallclock_s=42.944990554 
+cooja	R1_light	3010	0	exit_code=0 wallclock_s=44.598256863 
+cooja	R1_light	3007	0	exit_code=0 wallclock_s=55.830535624 
+cooja	R2_mod	3001	0	exit_code=0 wallclock_s=43.501460540 
+cooja	R1_light	3009	0	exit_code=0 wallclock_s=71.480641877 
+cooja	R2_mod	3002	0	exit_code=0 wallclock_s=78.728359754 
+cooja	R2_mod	3003	0	exit_code=0 wallclock_s=68.864185447 
+cooja	R2_mod	3004	0	exit_code=0 wallclock_s=70.224702045 
+cooja	R2_mod	3005	0	exit_code=0 wallclock_s=79.099513215 
+cooja	R2_mod	3006	0	exit_code=0 wallclock_s=80.153135009 
+cooja	R2_mod	3007	0	exit_code=0 wallclock_s=76.851580510 
+cooja	R2_mod	3010	0	exit_code=0 wallclock_s=46.174656213 
+cooja	R2_mod	3009	0	exit_code=0 wallclock_s=54.480678739 
+cooja	R2_mod	3008	0	exit_code=0 wallclock_s=68.752468957 
+cooja	R3_heavy	3001	0	exit_code=0 wallclock_s=56.691675733 
+cooja	R3_heavy	3002	0	exit_code=0 wallclock_s=59.312295497 
+cooja	R3_heavy	3003	0	exit_code=0 wallclock_s=50.459853478 
+cooja	R3_heavy	3004	0	exit_code=0 wallclock_s=54.593517387 
+cooja	R3_heavy	3005	0	exit_code=0 wallclock_s=53.785112878 
+cooja	R3_heavy	3006	0	exit_code=0 wallclock_s=59.313263312 
+cooja	R3_heavy	3009	0	exit_code=0 wallclock_s=51.649948541 
+cooja	R3_heavy	3007	0	exit_code=0 wallclock_s=66.885853847 
+cooja	R3_heavy	3008	0	exit_code=0 wallclock_s=67.813974933 
+cooja	R3_heavy	3010	0	exit_code=0 wallclock_s=66.352395616 
+cooja	R4_stress	3001	0	exit_code=0 wallclock_s=69.539503310 
+cooja	R4_stress	3002	0	exit_code=0 wallclock_s=88.979276106 
+cooja	R4_stress	3003	0	exit_code=0 wallclock_s=87.884838754 
+cooja	R4_stress	3005	0	exit_code=0 wallclock_s=79.442056488 
+cooja	R4_stress	3004	0	exit_code=0 wallclock_s=88.188411291 
+cooja	R4_stress	3006	0	exit_code=0 wallclock_s=74.587606419 
+cooja	R4_stress	3007	0	exit_code=0 wallclock_s=66.919554456 
+cooja	R4_stress	3008	0	exit_code=0 wallclock_s=51.686682009 
+6tisch	R1_light	3001	0	wallclock_s=19.565434447 
+6tisch	R1_light	3002	0	wallclock_s=16.117577345 
+6tisch	R1_light	3003	0	wallclock_s=12.820194046 
+6tisch	R1_light	3005	0	wallclock_s=13.008433321 
+6tisch	R1_light	3004	0	wallclock_s=13.688930773 
+cooja	R4_stress	3009	0	exit_code=0 wallclock_s=44.318588576 
+cooja	R4_stress	3010	0	exit_code=0 wallclock_s=38.320670999 
+6tisch	R1_light	3006	0	wallclock_s=13.716820463 
+6tisch	R1_light	3007	0	wallclock_s=12.990160530 
+6tisch	R1_light	3009	0	wallclock_s=12.427128284 
+6tisch	R1_light	3008	0	wallclock_s=13.445442902 
+6tisch	R1_light	3010	0	wallclock_s=15.323705228 
+6tisch	R2_mod	3001	0	wallclock_s=15.562204242 
+6tisch	R2_mod	3002	0	wallclock_s=15.464223853 
+6tisch	R2_mod	3003	0	wallclock_s=16.307116812 
+6tisch	R2_mod	3004	0	wallclock_s=15.847457212 
+6tisch	R2_mod	3005	0	wallclock_s=15.915095234 
+6tisch	R2_mod	3006	0	wallclock_s=13.553075777 
+6tisch	R2_mod	3007	0	wallclock_s=13.245763552 
+6tisch	R2_mod	3008	0	wallclock_s=13.556454363 
+6tisch	R2_mod	3009	0	wallclock_s=13.005030813 
+6tisch	R2_mod	3010	0	wallclock_s=13.647079587 
+6tisch	R3_heavy	3001	0	wallclock_s=13.630472420 
+6tisch	R3_heavy	3003	0	wallclock_s=13.190046642 
+6tisch	R3_heavy	3002	0	wallclock_s=14.072822442 
+6tisch	R3_heavy	3004	0	wallclock_s=16.493471419 
+6tisch	R3_heavy	3005	0	wallclock_s=16.460185781 
+6tisch	R3_heavy	3007	0	wallclock_s=15.857950479 
+6tisch	R3_heavy	3006	0	wallclock_s=16.534473078 
+6tisch	R3_heavy	3008	0	wallclock_s=15.963829564 
+6tisch	R3_heavy	3009	0	wallclock_s=16.720242158 
+6tisch	R3_heavy	3010	0	wallclock_s=14.528980804 
+6tisch	R4_stress	3001	0	wallclock_s=14.846001701 
+6tisch	R4_stress	3002	0	wallclock_s=14.039274794 
+6tisch	R4_stress	3003	0	wallclock_s=14.979157555 
+6tisch	R4_stress	3004	0	wallclock_s=14.083823415 
+6tisch	R4_stress	3005	0	wallclock_s=14.898073899 
+tschsim	R1_light	3001	0	exit_code=0 wallclock_s=1.014466738 
+tschsim	R1_light	3002	0	exit_code=0 wallclock_s=1.001804295 
+tschsim	R1_light	3003	0	exit_code=0 wallclock_s=.986002394 
+tschsim	R1_light	3004	0	exit_code=0 wallclock_s=3.631498676 
+tschsim	R1_light	3005	0	exit_code=0 wallclock_s=1.056906927 
+6tisch	R4_stress	3006	0	wallclock_s=16.726087360 
+tschsim	R1_light	3006	0	exit_code=0 wallclock_s=1.190316277 
+tschsim	R1_light	3007	0	exit_code=0 wallclock_s=1.097754541 
+tschsim	R1_light	3008	0	exit_code=0 wallclock_s=.994132665 
+tschsim	R1_light	3009	0	exit_code=0 wallclock_s=1.111981361 
+tschsim	R1_light	3010	0	exit_code=0 wallclock_s=1.100547481 
+6tisch	R4_stress	3007	0	wallclock_s=17.521753561 
+tschsim	R2_mod	3001	0	exit_code=0 wallclock_s=1.115835808 
+tschsim	R2_mod	3002	0	exit_code=0 wallclock_s=1.126223992 
+tschsim	R2_mod	3003	0	exit_code=0 wallclock_s=1.159756064 
+tschsim	R2_mod	3004	0	exit_code=0 wallclock_s=1.123777443 
+tschsim	R2_mod	3005	0	exit_code=0 wallclock_s=1.132706120 
+tschsim	R2_mod	3006	0	exit_code=0 wallclock_s=1.136168201 
+tschsim	R2_mod	3007	0	exit_code=0 wallclock_s=1.083721153 
+6tisch	R4_stress	3008	0	wallclock_s=17.589112236 
+tschsim	R2_mod	3008	0	exit_code=0 wallclock_s=1.129962115 
+tschsim	R2_mod	3009	0	exit_code=0 wallclock_s=1.169072400 
+tschsim	R2_mod	3010	0	exit_code=0 wallclock_s=1.192069395 
+tschsim	R3_heavy	3001	0	exit_code=0 wallclock_s=1.237334717 
+tschsim	R3_heavy	3002	0	exit_code=0 wallclock_s=1.244598669 
+6tisch	R4_stress	3009	0	wallclock_s=18.287357520 
+tschsim	R3_heavy	3003	0	exit_code=0 wallclock_s=1.215310691 
+tschsim	R3_heavy	3004	0	exit_code=0 wallclock_s=1.234769319 
+6tisch	R4_stress	3010	0	wallclock_s=17.765871419 
+tschsim	R3_heavy	3005	0	exit_code=0 wallclock_s=1.554436348 
+tschsim	R3_heavy	3006	0	exit_code=0 wallclock_s=1.415368172 
+tschsim	R3_heavy	3008	0	exit_code=0 wallclock_s=1.372760314 
+tschsim	R3_heavy	3007	0	exit_code=0 wallclock_s=1.608506082 
+tschsim	R3_heavy	3009	0	exit_code=0 wallclock_s=1.459878947 
+tschsim	R3_heavy	3010	0	exit_code=0 wallclock_s=1.438146188 
+tschsim	R4_stress	3001	0	exit_code=0 wallclock_s=1.700488272 
+tschsim	R4_stress	3002	0	exit_code=0 wallclock_s=1.778465382 
+tschsim	R4_stress	3003	0	exit_code=0 wallclock_s=2.032006681 
+tschsim	R4_stress	3005	0	exit_code=0 wallclock_s=1.874457146 
+tschsim	R4_stress	3006	0	exit_code=0 wallclock_s=1.726546349 
+tschsim	R4_stress	3004	0	exit_code=0 wallclock_s=2.323050501 
+tschsim	R4_stress	3007	0	exit_code=0 wallclock_s=1.696800087 
+tschsim	R4_stress	3008	0	exit_code=0 wallclock_s=1.455862582 
+tschsim	R4_stress	3009	0	exit_code=0 wallclock_s=1.452124545 
+tschsim	R4_stress	3010	0	exit_code=0 wallclock_s=1.310557528 

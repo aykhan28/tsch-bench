@@ -341,3 +341,70 @@ v1'deki "tam belirli model" sınırlaması böylece kalkar.
 - **DC:** Kümülatif `TSCH stats` sayaçları (`idle_listen`, `channel_scan`, `rx_data`, `rx_data_tx_ack`, `tx_data`, `tx_data_rx_ack`) 60 s'de bir loglanır (`node.mjs:1819-1835`) ve pencere farkı alınır. $\tau_c$ 6TiSCH ile aynıdır (§1.4). `channel_scan` slotları açıkça tam slot (10 ms) sayılır; desync olay geri çatımı gerekmez.
 - **EB sayımı:** Yalnızca DEBUG seviyesinde mümkün (`will tx an EB packet`, `node.mjs:1186`). Bu yüzden `LOG_LEVELS.TSCH=4` kullanıldı.
 - **Katılım durumu:** TSCH `joined/associated` / `leaving network` ve RPL `parent switch: X -> Y` (Y = `null` ise ebeveyn yok).
+
+---
+
+## 6. PoC v3 eki: stresli senaryo, düğüm düzeyi çok değişkenli grey-box, heteroskedastik UQ
+
+Bu bölüm 120 koşuluk matris sonuçlarına bakılmadan önce yazıldı (2026-12-09). Uygulama: `scripts/analyze_poc_v3.py`.
+
+### 6.1 Senaryo ve rejim seçimi `[VERIFIED]`
+
+**Uyumlaştırma:** v2 ile aynı (§5.1). Slotframe 29.
+
+**Topoloji:** 16 düğüm. Kökün yalnızca 2 tek-hop komşusu var (darboğaz). Derinlik histogramı {1: 2, 2: 6, 3: 6, 4: 1}, $\bar h = 2.4$.
+
+**İlk yerleşim (40 m grid, köşegen komşuluklu) bütün yüklerde çöktü:**
+- Cooja, T=60 s, seed 3001: 30 dk'da 28 uygulama paketi, 424 `NOTREACH`, 6675 unicast deneme.
+- Paylaşımlı hücre başına 1,27 gönderim düştü. Gizli terminal çarpışmaları yeniden denemeleri ve ebeveyn değişimlerini besledi.
+- Arşiv: `experiments/pilot_v3_probe/grid40_sf29/`.
+
+**Seçim kuralı (sonuçlardan önce sabitlendi):** En hafif yükte üç simülatörde de katılım@600 s ≥ %90 ve PDR ≥ %97 sağlayan seçenekler arasından spesifikasyona en yakın olan seçilir.
+- Seçenek A (`lines45`: 45 m dal yerleşimi, slotframe 29): kuralı sağladı (T=60: katılım 93 / 100 / 100 %, PDR 99,6 / 100 / 100 %).
+- Seçenek B (grid40, slotframe 17): yedekti, gerek kalmadı.
+- Çıktılar: `experiments/pilot_v3_probe/{A,B}/`.
+
+**Rejim kuralı:**
+- R1: Cooja'nın kusursuz çalıştığı en hafif nokta (T=60).
+- R4: Cooja ağ PDR'ının %75–85 bandına düştüğü en hafif nokta (T=25, %78).
+- R2 ve R3: ρ ekseninde eşit aralıklı (T=40 ve T=30).
+- Sonuç: ρ = 0.174 / 0.261 / 0.348 / 0.418.
+
+`[VERIFIED]` Cooja, tek seed'de yük ekseninde iki kararlı durumlu (bistable) davranıyor: T=50'de çöküş, T=40'ta %100, T=30'da %76. Çöküş olasılığı yükle artıyor. Bu nedenle R3–R4'te katılım@600 ≥ %90 her koşuda garanti edilemez; koşu başına raporlanır.
+
+### 6.2 Öğrenme birimi ve öznitelikler `[PROPOSED]`
+
+Ağ düzeyi kaynak öznitelikleri yalnızca rejimle değişir. 4 rejim, 4 farklı öznitelik vektörü verir; ≥ 5 katsayılı bir model bu kadar noktadan öğrenilemez. Bu yüzden birim **(rejim r, düğüm i)** seçildi. Düğümler üç simülatörde aynı koordinatta olduğundan eşleştirme anlamlıdır ve 15 × 4 = 60 farklı öznitelik vektörü elde edilir.
+
+**Hedef:** $z = g(y^{c}_{r,i,k})$, her Cooja koşusu k için.
+
+**Taban öznitelikleri** (yalnızca a priori bilgi): $\phi_0 = [\rho_r,\ d_i,\ \rho_r d_i]$; $d_i$ topolojik derinlik.
+
+**Grey-box öznitelikleri:** $\phi = [\phi_0,\ \bar z^{s}_{r,i},\ \mathrm{sd}_k(z^{s}_{r,i,k}),\ \bar h^{s}_{r,i},\ \overline{\mathrm{retx}}^{s}_{r,i},\ \bar\rho^{s}_{\mathrm{eff},r}]$. Açılımı:
+- $\bar z^s$: kaynağın aynı metriği; sd: tohumlar arası düğüm sapması.
+- $\bar h^s$: gözlenen hop. 6TiSCH'te `hop_limit`, TSCH-Sim'de 60 s'de bir örneklenen RPL ebeveyn zinciri.
+- $\mathrm{retx}$: unicast denemelerinden ACK'lenmeyenlerin oranı. 6TiSCH `tsch.txdone.isACKed`, TSCH-Sim `tx done … acked=`.
+- $\rho_{\mathrm{eff}}$: penceredeki toplam TX slotu / paylaşımlı hücre sayısı.
+
+Grey-box ⊇ taban olduğundan kıyas "kaynak simülatör bilgisi a priori bilginin üzerine değer katıyor mu?" sorusunu sınar.
+
+**Model:** Standartlaştırılmış özniteliklerle Ridge. $\lambda \in \{10^{-3}, \dots, 10^{3}\}$, iç gruplu çapraz doğrulamayla seçilir: LOSO dış katında iç LOSO, LORO dış katında iç LORO. Dış kat verisi λ seçimine girmez.
+
+**Ağ düzeyi tahmin:** $\hat y_k = \frac{1}{15}\sum_i g^{-1}(\hat z_{r,i})$; hedef, Cooja koşusunun düğüm ortalaması.
+
+### 6.3 UQ `[PROPOSED]`
+
+Her dış kat için, eğitim koşularının iç çapraz doğrulama artıkları $r_j$ ağ düzeyinde hesaplanır (aynı λ ile). LORO'da iç LORO artıkları rejim transfer hatasını içerir.
+
+- **Homoskedastik PI:** $\hat y \pm t_{0.975,\,n-1}\, s$, burada $s^2 = \overline{r^2}$.
+- **Heteroskedastik PI:** $\log|r_j| = a + b\,c_j$; tıkanıklık göstergesi $c$ = kaynak $\bar\rho_{\mathrm{eff}}$ (taban için ρ). $\sigma(c) = \kappa\, e^{a + b c}$ ve $\kappa^2 = \overline{r^2 / e^{2(a + b c)}}$. PI: $\hat y \pm t\,\sigma(c_0)$.
+
+Kapsama hedefi %85–95 bir değerlendirme ölçütüdür, ayar hedefi değildir. Yöntem sonuçlara göre değiştirilmez.
+
+### 6.4 Anlamlılık `[PROPOSED]`
+
+40 Cooja koşusunun her biri için $\Delta_k = |e^{gb}_k| - |e^{taban}_k|$ hesaplanır.
+- Rejim içinde tabakalı bootstrap ile %95 GA (B = 10 000).
+- Wilcoxon işaretli sıra testi.
+
+"Anlamlı üstünlük" = GA'nın tamamı < 0 ve p < 0,05.

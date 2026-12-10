@@ -38,6 +38,17 @@ class ProtectedKeyError(ValueError):
     pass
 
 
+def fill(value, spec):
+    """Expand {scenario} and {ws} in strings (recursively in lists/dicts)."""
+    if isinstance(value, str):
+        return value.replace("{scenario}", spec.scenario["id"]).replace("{ws}", WS)
+    if isinstance(value, list):
+        return [fill(v, spec) for v in value]
+    if isinstance(value, dict):
+        return {k: fill(v, spec) for k, v in value.items()}
+    return value
+
+
 def overlay(base, extra, protected):
     bad = sorted(k for k in extra if k in protected)
     if bad:

@@ -28,3 +28,4 @@ experiments/**/sweep/*/
 
 # --- benchmark raw outputs (large; regenerate with benchmark/harness/run_benchmark.py) ---
 benchmark/results/runs/
+benchmark/results/.tschsim_overlay/

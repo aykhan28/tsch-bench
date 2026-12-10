@@ -1,4 +1,4 @@
-# TSCH Benchmark & Leaderboard (core, v0.1)
+# TSCH Benchmark & Leaderboard (v1.0 benchmark suite)
 
 This benchmark runs a TSCH scheduling algorithm in three simulators (6TiSCH Simulator, TSCH-Sim and Cooja/Contiki-NG) on the same scenario. Each scheduler is scored with the three-component evaluation established in PoC v4.
 **Cooja/Contiki-NG is the high-fidelity reference simulator**: ranks are computed from Cooja results only. The other two simulators are scored on how well they agree with Cooja for that scheduler (CSCS).
@@ -13,19 +13,32 @@ benchmark/
   schemas/submission.schema.json    scheduler metadata + per-simulator adapter overlay (fidelity: native|port|unavailable) [PROPOSED]
   scenarios/tree16_v3.json          PoC v3/v4 16-node stressed scenario (materialized in experiments/pilot_v3_3sim)
   submissions/<id>/submission.json  one folder per scheduler (+ optional plugin code)
-  adapters/                         6tisch.py · tschsim.py · cooja.py · sixtisch_launcher.py (plugin SF loader)
+  adapters/                         sixtisch.py · tschsim.py (plugin overlay) · cooja.py · sixtisch_launcher.py · sixtisch_sdk.py
   harness/run_benchmark.py          matrix runner -> results/<scenario>/<submission>/{runs.jsonl,scores.json}
-  harness/kpi.py                    KPIs via the PoC v3 parsers (scripts/analyze_poc_v3.py)
+  harness/kpi.py                    KPIs via the PoC v3 parsers (scripts/analyze_poc_v3.py) + RPL-Classic log fix
+  harness/verify_cells.py           share of unicast frames sent in the rule's own cells, per simulator
   metrics/tri_modal_scorer.py       P_collapse · healthy mode · collapse mode · CSCS
   leaderboard/build_leaderboard.py  -> leaderboard/{LEADERBOARD.md, index.html, leaderboard.json}
   results/                          scores (tracked) and raw runs (results/runs/, git-ignored)
+  CONTRIBUTING_SCHEDULER.md         step-by-step guide with a template for new schedulers
 ```
+
+## Reference schedulers
+
+| id | Scheduler | 6TiSCH Simulator | TSCH-Sim | Cooja/Contiki-NG |
+|---|---|---|---|---|
+| `minimal` | 6TiSCH Minimal (RFC 8180) | native | native | native |
+| `orchestra` | Orchestra, receiver-based (rpl_ns) | port (MSF autonomous cells, 6P off) | native | native |
+| `orchestra_sender` | Orchestra, sender-based (rpl_storing) | port (children from DAOs) | native | native, RPL Classic storing |
+| `orchestra_link` | Orchestra link-based (ALICE-inspired) | port (children from DAOs) | native | native, RPL Classic storing |
+| `dedicated_static` | Centralized collision-free dedicated schedule | port | port (plugin) | port (Orchestra rule) |
 
 ## Quick start
 
 ```bash
-python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 --submissions minimal orchestra \
-    --profiles R1_light R3_heavy --seeds 3 -P 6      # 36 runs, ~3 min on 8 cores
+python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 \
+    --submissions minimal orchestra orchestra_sender orchestra_link dedicated_static \
+    --profiles R1_light R2_mod R3_heavy --seeds 10 -P 2 --max-cooja 6   # 450 runs
 python3 benchmark/leaderboard/build_leaderboard.py    # open benchmark/leaderboard/index.html
 ```
 
@@ -33,11 +46,13 @@ Completed runs (`run_meta.json` with exit code 0) are reused. Use `--score-only`
 
 ## Adding a scheduler
 
+Full guide with a template: [`CONTRIBUTING_SCHEDULER.md`](CONTRIBUTING_SCHEDULER.md). In short:
+
 1. Create `benchmark/submissions/<id>/submission.json`; it is validated against `schemas/submission.schema.json`.
 2. Declare one adapter per simulator. Adapters may set **only scheduler settings**; overlays on protected scenario keys (topology, radio, traffic, MAC retries/backoff/queue, timing, seed) are rejected.
    - **6TiSCH Simulator:** `sf_class`, optional `plugin: "path.py:SchedulingFunction<Name>"` (registered in `SimEngine.Mote.sf` at launch, so no fork is needed), `settings` overlay.
-   - **TSCH-Sim:** `scheduling_algorithm` (a scheduler's `plugin_name`), `config` overlay.
-   - **Cooja:** `modules`, `sources` (extra `.c` files), `defines` (project-conf.h; replaced or appended), `cflags`.
+   - **TSCH-Sim:** `scheduling_algorithm` (a scheduler's `plugin_name`), optional `plugin` (`.mjs`, run in a private overlay copy of TSCH-Sim), `config` overlay.
+   - **Cooja:** `modules`, `sources` (extra `.c` files), `files`, `defines` (project-conf.h; replaced or appended), `conf_lines`, `cflags`, `routing` (declared deviation).
 3. Mark each adapter `native`, `port` or `unavailable`. For a `port`, list known behavioural `deviations`; they are shown on the leaderboard. An `unavailable` simulator gives N/A cells and a partial CSCS.
 4. Run the harness with `--submissions <id>`, then rebuild the leaderboard.
 
@@ -56,3 +71,5 @@ Completed runs (`run_meta.json` with exit code 0) are reused. Use `--score-only`
 - `[VERIFIED]` The Minimal adapter reproduces the PoC v3 runs exactly: 18/18 runs (3 simulators × R1_light, R3_heavy × seeds 3001–3003) give the same PDR_net, PDR, latency, duty cycle and control rate as `experiments/pilot_v3_3sim/analysis/per_run.csv` (maximum absolute difference 0).
 - `[VERIFIED]` Orchestra is active in all three simulators. Contiki-NG and TSCH-Sim logs show the EB/unicast/common rules with sizes 397/17/31. The 6TiSCH port installs slotframe-1 cells and sends no 6P messages.
 - `[PROPOSED]` CSCS and the ranking rule have not yet been checked against an external criterion. With n = 3 per cell, every result is preliminary.
+- `[VERIFIED]` v1.0 full run: 5 schedulers × 3 profiles (R1_light, R2_mod, R3_heavy) × 10 seeds × 3 simulators = 450 runs, `n_failed = 0`. Two runs had to be repeated: a KeyError in `sixtisch_sdk.py`, fixed, and a Cooja shutdown NPE that occurred after `TEST OK`. Minimal's Cooja collapse counts (2/10, 6/10, 8/10) match `docs/POC_V4_RESULTS.md` Table V4-1.
+- `[VERIFIED]` In all three simulators the new schedulers' own cells carry ≥ 99.5 % of the unicast frames (`harness/verify_cells.py`, R1_light, seed 3001; see `docs/BENCHMARK_SCHEDULER_INVENTORY.md` §2).

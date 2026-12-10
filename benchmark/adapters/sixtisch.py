@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-from .base import WS, Adapter, overlay, register
+from .base import WS, Adapter, fill, overlay, register
 
 SIM = os.path.join(WS, "repos", "6tisch-simulator")
 PROTECTED = {"exec_numMotes", "conn_class", "conn_trace", "phy_numChans", "tsch_max_payload_len", "tsch_probBcast_ebProb",
@@ -19,7 +19,7 @@ class SixTischAdapter(Adapter):
         a = spec.adapter_cfg(self.sim)
         cfg = json.load(open(spec.base_path("6tisch", "config")))
         r = cfg["settings"]["regular"]
-        extra = dict(a.get("settings", {}))
+        extra = fill(dict(a.get("settings", {})), spec)
         if "sf_class" in a:
             extra["sf_class"] = a["sf_class"]
         r = overlay(r, extra, PROTECTED)

@@ -25,17 +25,24 @@ Cooja/Contiki-NG, **high-fidelity reference simulator** olarak kullanılır.
 
 **Sonuç `[VERIFIED]`:** Üç simülatörde de *yerleşik* olan tek çizelgeleyici **6TiSCH Minimal**'dir. Orchestra yalnızca TSCH-Sim ve Contiki-NG'de var. MSF ise yalnızca 6TiSCH Simulator'da var. Bu yüzden ikinci ortak çizelgeleyici için bir **port** gerekiyordu.
 
-## 2. Önerilen 5 referans çizelgeleyici `[PROPOSED]`
+## 2. v1.0 referans çizelgeleyici seti
 
-| # | Çizelgeleyici | 6TiSCH | TSCH-Sim | Cooja | Durum | Gerekçe |
+İlk öneride 5. sırada MSF vardı. MSF'yi C'ye ve JS'ye sıfırdan taşımak yerine, beşinci referans olarak statik adanmış bir çizelge seçildi. Bu karar kullanıcı tarafından verildi (2026-12-10).
+
+| # | id | Çizelgeleyici | 6TiSCH | TSCH-Sim | Cooja | Hücre kullanım doğrulaması (R1_light, seed 3001, t ≥ 600 s) |
 |---|---|---|---|---|---|---|
-| 1 | **6TiSCH Minimal** | native | native | native | **bağlı, v3 ile birebir aynı sonuç** `[VERIFIED]` | Tek paylaşımlı hücre; tıkanma/çöküş eşiği için alt sınır. |
-| 2 | **Orchestra RB (rpl_ns)** | **port** (`benchmark/submissions/orchestra/sixtisch_orchestra_port.py`) | native | native | **bağlı, 3 simülatörde çalışıyor** `[VERIFIED]` | Contiki-NG'nin varsayılan Orchestra kural seti; otonom çizelgelemenin referansı. |
-| 3 | Orchestra SB (rpl_storing, gönderici tabanlı) | port gerekli | native | native (`MAKE_WITH_STORING_ROUTING=1` → RPL Classic) | önerilen | Aynı çatıda gönderici ve alıcı tabanlı yaklaşımları karşılaştırır. Storing yönlendirme gerektirdiği için rota modu senaryoya bağlı. |
-| 4 | Orchestra link-based (ALICE'den esinlenen) | port gerekli | native | native (`MAKE_WITH_LINK_BASED_ORCHESTRA=1`) | önerilen | Bağlantı tabanlı hash ile çarpışma azaltımını ölçer. Tam ALICE (ASFN döndürmeli) hiçbir simülatörde yok. |
-| 5 | MSF (RFC 9033) | native | port gerekli (6P yok, büyük iş) | port gerekli (`sixtop_sf_t` sürücüsü olarak) | önerilen, en maliyetli | 6TiSCH'in standart dağıtık SF'si. Platformun 6P'li kategoriyi kapsaması için gerekli. |
+| 1 | `minimal` | 6TiSCH Minimal | native | native | native | v3 koşularıyla birebir aynı (18/18, fark 0) `[VERIFIED]` |
+| 2 | `orchestra` | Orchestra RB (`rpl_ns`) | port | native | native | 3 simülatörde de kural logları ve slotframe 1 hücreleri görülüyor `[VERIFIED]` |
+| 3 | `orchestra_sender` | Orchestra SB (`rpl_storing`, `SENDER_BASED=1`) | port | native | native (RPL Classic storing) | Kuralın atadığı slotta gönderilen unicast payı: 6TiSCH %99,8 · TSCH-Sim %100 · Cooja %100 `[VERIFIED]` |
+| 4 | `orchestra_link` | Orchestra link-based | port | native | native (RPL Classic storing) | 6TiSCH %99,5 · TSCH-Sim %100 · Cooja %100 `[VERIFIED]` |
+| 5 | `dedicated_static` | Merkezi, çakışmasız, adanmış statik çizelge | port | port | port (Orchestra kuralı) | 6TiSCH %100 · TSCH-Sim %100 · Cooja %100 `[VERIFIED]` |
 
-Port maliyeti yüksek bulunursa 5. sıra için yedek önerim `[PROPOSED]` şu: **düğüm kimliğine bağlı statik özel çizelge** (Contiki `examples/6tisch/custom-schedule` ve TSCH-Sim `LeafAndForwarder` desenleri). Bu çizelge üç simülatöre de kolayca taşınır.
+Notlar:
+- Doğrulama betiği `benchmark/harness/verify_cells.py`. Her unicast çerçevenin slotu, kuralın verdiği slotla karşılaştırılır: SB'de `id mod 17`, link-based'de `(src + 264·dst) mod 17`, statik çizelgede çizelge tablosu. 6TiSCH portlarındaki %0,2–0,5'lik kalan, ebeveyn çocuğu henüz tanımadan önce ortak hücreden yapılan gönderimlerdir (tasarım gereği).
+- **SB ve link-based için Cooja'da senaryo sapması** `[VERIFIED]`: Contiki-NG'de bu iki kural, çocuk kümesini `uip-ds6-route` callback'lerinden alır (`uip-ds6-route.c:406-428`). Bu yüzden RPL Classic storing modu (MOP 2) gerekiyor. OF0 ve DIS 30 s korundu. Sapma `submission.json` içinde beyan edildi ve leaderboard'da işaretli. TSCH-Sim'in RPL'i zaten yalnızca storing modunda çalışıyor.
+- **RPL Classic log uyumu** `[VERIFIED]`: v3 Cooja ayrıştırıcısı yalnızca RPL-Lite mesajlarını tanıyor. `benchmark/harness/kpi.py` içindeki `_rpl_classic_fix`, DIO/DAO/DIS ve ebeveyn olaylarını RPL Classic biçim dizgelerinden sayar (`rpl-classic/rpl-icmp6.c`, `rpl-dag.c:246-258`). PDR, gecikme ve DC uygulama ile Energest loglarından geldiği için bu düzeltmeden etkilenmez.
+- **6TiSCH portları ve çocuk öğrenimi** `[PROPOSED]`: 6TiSCH Simulator'ın RPL'i non-storing çalışıyor. SB ve link-based portları çocukları, çocuğun ebeveyne unicast gönderdiği ve ebeveyni adıyla belirten DAO'lardan öğreniyor. Bir çocuk 3 DAO periyodu boyunca (180 s) DAO göndermezse listeden düşüyor. "Ebeveyn bizi tanıyor" bayrağı, kendi DAO'muz link katmanında onaylandığında açılıyor (Contiki-NG/TSCH-Sim'deki `orchestra_parent_knows_us` ile aynı mantık).
+- **`dedicated_static`** `[PROPOSED]`: `gen_schedule.py`, tree16_v3 için 36 uplink ve 15 downlink hücresi üretiyor. Hücreler 28 slotun 19'unu ve 4 kanalı kullanıyor. Her akışın yol boyunca slotları artan sırada, bu yüzden bir paket tek slotframe içinde köke ulaşabiliyor. Çizelge, her düğümün tek bir min-hop ebeveyni olmasına dayanıyor; tree16_v3'te bu koşul sağlanıyor (betik bunu kontrol ediyor).
 
 ## 3. 6TiSCH için Orchestra portu: tasarım ve doğrulama
 

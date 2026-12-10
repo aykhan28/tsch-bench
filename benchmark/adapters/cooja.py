@@ -9,10 +9,14 @@ import os
 import re
 import shutil
 
-from .base import WS, Adapter, register
+from .base import WS, Adapter, fill, register
 
 CONTIKI = os.path.join(WS, "repos", "contiki-ng")
 COOJA = os.path.join(CONTIKI, "tools", "cooja")
+ROUTING = {  # adapter 'routing' -> Makefile MAKE_ROUTING + project-conf defines (a declared scenario deviation)
+    "rpl-lite": ("MAKE_ROUTING_RPL_LITE", {}),
+    "rpl-classic-storing": ("MAKE_ROUTING_RPL_CLASSIC", {"RPL_CONF_MOP": "RPL_MOP_STORING_NO_MULTICAST"}),
+}
 PROTECTED_DEFINES = {"TSCH_CONF_DEFAULT_TIMESLOT_TIMING", "TSCH_CONF_DEFAULT_HOPPING_SEQUENCE", "TSCH_CONF_MAC_MAX_FRAME_RETRIES",
                      "TSCH_CONF_MAC_MIN_BE", "TSCH_CONF_MAC_MAX_BE", "QUEUEBUF_CONF_NUM", "RPL_CONF_OF_OCP",
                      "RPL_CONF_DIS_INTERVAL", "SEND_INTERVAL_S"}
@@ -23,6 +27,13 @@ def java():
         return os.environ["COOJA_JAVA"]
     jdks = sorted(glob.glob(os.path.expanduser("~/.gradle/jdks/eclipse_adoptium-25-*/")))
     return os.path.join(jdks[0], "bin", "java") if jdks else "java"
+
+
+def apply_conf_lines(text, lines):
+    if not lines:
+        return text
+    block = "#ifndef __ASSEMBLER__\n%s\n#endif\n" % "\n".join(lines)
+    return text.replace("#endif /* PROJECT_CONF_H_ */", block + "#endif /* PROJECT_CONF_H_ */")
 
 
 def apply_defines(text, defines):
@@ -49,10 +60,17 @@ class CoojaAdapter(Adapter):
         os.makedirs(fw, exist_ok=True)
         for f in ("node-root.c", "node-sender.c"):
             shutil.copy(os.path.join(src, f), fw)
-        conf = apply_defines(open(os.path.join(src, "project-conf.h")).read(), a.get("defines", {}))
+        a = fill(a, spec)
+        routing = a.get("routing", "rpl-lite")
+        make_routing, rdefs = ROUTING[routing]
+        conf = apply_defines(open(os.path.join(src, "project-conf.h")).read(), dict(rdefs, **a.get("defines", {})))
+        conf = apply_conf_lines(conf, a.get("conf_lines", []))
         open(os.path.join(fw, "project-conf.h"), "w").write(conf)
         mk = open(os.path.join(src, "Makefile")).read()
         mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + CONTIKI, mk, flags=re.M)
+        mk = re.sub(r"^MAKE_ROUTING = .*$", "MAKE_ROUTING = " + make_routing, mk, flags=re.M)
+        for dst, f in a.get("files", {}).items():
+            shutil.copy(os.path.join(WS, f), os.path.join(fw, dst))
         extra = ["# --- benchmark submission: %s ---" % spec.submission["id"]]
         extra += ["MODULES += %s" % m for m in a.get("modules", [])]
         for s in a.get("sources", []):

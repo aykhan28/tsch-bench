@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1",
+  "id": "dedicated_static",
+  "name": "Dedicated static (centralized, collision-free)",
+  "version": "0.1",
+  "category": "centralized",
+  "authors": ["TSCH benchmark maintainers"],
+  "references": ["benchmark/submissions/dedicated_static/gen_schedule.py"],
+  "description": "Topology-aware centralized schedule computed offline: one dedicated uplink cell per (source, hop) with increasing slot offsets along each path, one downlink cell per tree link, half-duplex and interference-aware channel reuse. A shared Minimal cell at slot 0 carries EBs, DIOs and DIS. Upper-bound reference: it assumes the static tree matches the routing tree (true for tree16_v3, where every node has a unique min-hop parent).",
+  "slotframes": [
+    {"handle": 0, "length": 29, "purpose": "shared cell (EB, DIO, DIS, fallback unicast)", "cell_options": "TX|RX|SHARED at slot 0"},
+    {"handle": 1, "length": 29, "purpose": "dedicated cells (tree16_v3: 36 up + 15 down in 19 slots)", "cell_options": "TX / RX, not shared"}
+  ],
+  "requires": {"routing": "static tree must equal the RPL tree", "sixp": false, "traffic_patterns": ["convergecast_periodic"]},
+  "adapters": {
+    "6tisch": {
+      "fidelity": "port",
+      "sf_class": "DedicatedStatic",
+      "plugin": "benchmark/submissions/dedicated_static/sixtisch_plugin.py:SchedulingFunctionDedicatedStatic",
+      "settings": {"bench_static_schedule": "{ws}/benchmark/submissions/dedicated_static/schedule_{scenario}.json"},
+      "source": "benchmark/submissions/dedicated_static/sixtisch_plugin.py",
+      "deviations": ["Slotframe 0 Minimal cell wins over a dedicated cell on coincident slots (slot 0 is never used by dedicated cells, so this never happens)."]
+    },
+    "tschsim": {
+      "fidelity": "port",
+      "scheduling_algorithm": "DedicatedStatic",
+      "plugin": "benchmark/submissions/dedicated_static/scheduler_dedicated_static.mjs",
+      "config": {"BENCH_STATIC_SCHEDULE": "{ws}/benchmark/submissions/dedicated_static/schedule_{scenario}.json"},
+      "source": "benchmark/submissions/dedicated_static/scheduler_dedicated_static.mjs"
+    },
+    "cooja": {
+      "fidelity": "port",
+      "modules": ["os/services/orchestra"],
+      "sources": ["benchmark/submissions/dedicated_static/orchestra-rule-dedicated-static.c"],
+      "files": {"ds-schedule.h": "benchmark/submissions/dedicated_static/schedule_{scenario}.h"},
+      "conf_lines": ["struct orchestra_rule;", "extern struct orchestra_rule dedicated_static;"],
+      "defines": {"TSCH_SCHEDULE_CONF_WITH_6TISCH_MINIMAL": 0,
+                  "ORCHESTRA_CONF_RULES": "{ &dedicated_static, &default_common }",
+                  "ORCHESTRA_CONF_EBSF_PERIOD": 0, "ORCHESTRA_CONF_COMMON_SHARED_PERIOD": 29},
+      "source": "benchmark/submissions/dedicated_static/orchestra-rule-dedicated-static.c (custom Orchestra rule)",
+      "deviations": ["Shared cell is Orchestra default_common (slot 0, channel offset 0, link type ADVERTISING because EBSF_PERIOD = 0) instead of tsch_schedule_create_minimal; equivalent single shared cell."]
+    }
+  }
+}

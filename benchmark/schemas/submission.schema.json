@@ -2,32 +2,87 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://tsch-bench.local/schemas/submission.schema.json",
   "title": "TSCH Scheduler Submission",
-  "description": "[PROPOSED] Metadata and three-simulator adapter interface that a scheduling algorithm declares to enter the benchmark. Each adapter only overlays scheduler-specific settings on the scenario's base configuration; it must not change topology, radio, traffic or MAC parameters (the harness rejects overlays on protected keys).",
+  "description": "[PROPOSED] Metadata and three-simulator adapter interface that a scheduling algorithm declares to enter the benchmark. Each adapter only overlays scheduler-specific settings on the scenario's base configuration; it must not change topology, radio, traffic or MAC parameters (the harness rejects overlays on protected keys). String values may use {scenario} (scenario id) and {ws} (workspace root).",
   "type": "object",
-  "required": ["schema_version", "id", "name", "version", "category", "authors", "adapters"],
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "version",
+    "category",
+    "authors",
+    "adapters"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": {"const": "0.1"},
-    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
-    "name": {"type": "string"},
-    "version": {"type": "string"},
-    "category": {"enum": ["static", "autonomous", "distributed_6p", "centralized", "hybrid"]},
-    "authors": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-    "references": {"type": "array", "items": {"type": "string"}, "description": "RFCs, papers, DOIs."},
-    "description": {"type": "string"},
-    "license": {"type": "string"},
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "static",
+        "autonomous",
+        "distributed_6p",
+        "centralized",
+        "hybrid"
+      ]
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "RFCs, papers, DOIs."
+    },
+    "description": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
     "slotframes": {
       "type": "array",
       "description": "Declared slotframe structure (informative; shown on the leaderboard).",
       "items": {
         "type": "object",
-        "required": ["handle", "length", "purpose"],
+        "required": [
+          "handle",
+          "length",
+          "purpose"
+        ],
         "additionalProperties": false,
         "properties": {
-          "handle": {"type": "integer", "minimum": 0},
-          "length": {"type": "integer", "minimum": 1},
-          "purpose": {"type": "string"},
-          "cell_options": {"type": "string"}
+          "handle": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "cell_options": {
+            "type": "string"
+          }
         }
       }
     },
@@ -35,9 +90,18 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "routing": {"type": "string"},
-        "sixp": {"type": "boolean"},
-        "traffic_patterns": {"type": "array", "items": {"type": "string"}}
+        "routing": {
+          "type": "string"
+        },
+        "sixp": {
+          "type": "boolean"
+        },
+        "traffic_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "adapters": {
@@ -46,57 +110,164 @@
       "minProperties": 1,
       "additionalProperties": false,
       "properties": {
-        "6tisch": {"$ref": "#/$defs/adapter_6tisch"},
-        "tschsim": {"$ref": "#/$defs/adapter_tschsim"},
-        "cooja": {"$ref": "#/$defs/adapter_cooja"}
+        "6tisch": {
+          "$ref": "#/$defs/adapter_6tisch"
+        },
+        "tschsim": {
+          "$ref": "#/$defs/adapter_tschsim"
+        },
+        "cooja": {
+          "$ref": "#/$defs/adapter_cooja"
+        }
       }
     }
   },
   "$defs": {
     "fidelity": {
-      "enum": ["native", "port", "unavailable"],
+      "enum": [
+        "native",
+        "port",
+        "unavailable"
+      ],
       "description": "native: simulator's own built-in implementation; port: re-implementation supplied with the submission; unavailable: not runnable in this simulator."
     },
     "common": {
       "type": "object",
-      "required": ["fidelity"],
+      "required": [
+        "fidelity"
+      ],
       "properties": {
-        "fidelity": {"$ref": "#/$defs/fidelity"},
-        "source": {"type": "string", "description": "Repo-relative path(:lines) of the implementation used."},
-        "deviations": {"type": "array", "items": {"type": "string"}, "description": "Known behavioural differences w.r.t. the reference implementation."}
+        "fidelity": {
+          "$ref": "#/$defs/fidelity"
+        },
+        "source": {
+          "type": "string",
+          "description": "Repo-relative path(:lines) of the implementation used."
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Known behavioural differences w.r.t. the reference implementation."
+        }
       }
     },
     "adapter_6tisch": {
-      "allOf": [{"$ref": "#/$defs/common"}],
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
       "type": "object",
       "properties": {
-        "fidelity": true, "source": true, "deviations": true,
-        "sf_class": {"type": "string", "description": "Value of settings.regular.sf_class (class SchedulingFunction<sf_class>)."},
-        "plugin": {"type": "string", "description": "Optional 'path/to/file.py:ClassName' injected into SimEngine.Mote.sf at launch (no fork of the simulator needed)."},
-        "settings": {"type": "object", "description": "Overlay on settings.regular (e.g. tsch_slotframeLength)."}
+        "fidelity": true,
+        "source": true,
+        "deviations": true,
+        "sf_class": {
+          "type": "string",
+          "description": "Value of settings.regular.sf_class (class SchedulingFunction<sf_class>)."
+        },
+        "plugin": {
+          "type": "string",
+          "description": "Optional 'path/to/file.py:ClassName' injected into SimEngine.Mote.sf at launch (no fork of the simulator needed)."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Overlay on settings.regular (e.g. tsch_slotframeLength)."
+        }
       },
       "additionalProperties": false
     },
     "adapter_tschsim": {
-      "allOf": [{"$ref": "#/$defs/common"}],
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
       "type": "object",
       "properties": {
-        "fidelity": true, "source": true, "deviations": true,
-        "scheduling_algorithm": {"type": "string", "description": "Value of SCHEDULING_ALGORITHM (plugin_name of a source/scheduler_*.mjs)."},
-        "plugin": {"type": "string", "description": "Optional .mjs scheduler file copied into source/ under a benchmark-owned name [PROPOSED, not used in v0.1]."},
-        "config": {"type": "object", "description": "Overlay on the TSCH-Sim JSON config (e.g. ORCHESTRA_*)."}
+        "fidelity": true,
+        "source": true,
+        "deviations": true,
+        "scheduling_algorithm": {
+          "type": "string",
+          "description": "Value of SCHEDULING_ALGORITHM (plugin_name of a source/scheduler_*.mjs)."
+        },
+        "plugin": {
+          "type": "string",
+          "description": "Repo-relative .mjs implementing the TSCH-Sim scheduler API; installed into a private overlay copy of TSCH-Sim."
+        },
+        "config": {
+          "type": "object",
+          "description": "Overlay on the TSCH-Sim JSON config (e.g. ORCHESTRA_*)."
+        }
       },
       "additionalProperties": false
     },
     "adapter_cooja": {
-      "allOf": [{"$ref": "#/$defs/common"}],
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
       "type": "object",
       "properties": {
-        "fidelity": true, "source": true, "deviations": true,
-        "modules": {"type": "array", "items": {"type": "string"}, "description": "Contiki-NG MODULES appended to the firmware Makefile."},
-        "sources": {"type": "array", "items": {"type": "string"}, "description": "Extra .c files (repo-relative) copied into the firmware dir and added to PROJECT_SOURCEFILES."},
-        "defines": {"type": "object", "additionalProperties": {"type": ["string", "integer"]}, "description": "project-conf.h macros; existing #defines are replaced."},
-        "cflags": {"type": "array", "items": {"type": "string"}}
+        "fidelity": true,
+        "source": true,
+        "deviations": true,
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Contiki-NG MODULES appended to the firmware Makefile."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra .c files (repo-relative) copied into the firmware dir and added to PROJECT_SOURCEFILES."
+        },
+        "defines": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "description": "project-conf.h macros; existing #defines are replaced."
+        },
+        "cflags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "routing": {
+          "enum": [
+            "rpl-lite",
+            "rpl-classic-storing"
+          ],
+          "default": "rpl-lite",
+          "description": "Routing stack. Anything but the scenario's rpl-lite is a scenario deviation and must be listed in 'deviations'."
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra files copied into the firmware dir: {dest_name: repo-relative source}; {scenario} is expanded."
+        },
+        "conf_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Raw C lines appended to project-conf.h (guarded by #ifndef __ASSEMBLER__), e.g. extern declarations of custom Orchestra rules."
+        }
       },
       "additionalProperties": false
     }

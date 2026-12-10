@@ -19,6 +19,7 @@ def main():
     plugin = [a for a in sys.argv[1:] if a.startswith("--plugin=")]
     rest = [a for a in sys.argv[1:] if not a.startswith("--plugin=")]
     sys.path.insert(0, SIM)
+    sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))  # sixtisch_sdk for plugins
     if plugin:
         path, cls_name = plugin[0].split("=", 1)[1].rsplit(":", 1)
         import SimEngine.Mote.sf as sfmod

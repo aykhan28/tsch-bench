@@ -60,18 +60,17 @@ def main():
     ap.add_argument("--profiles", nargs="+")
     ap.add_argument("--seeds", type=int, default=3, help="first N seeds of the scenario seed list")
     ap.add_argument("--sims", nargs="+", default=SIMS)
-    ap.add_argument("-P", type=int, default=6)
+    ap.add_argument("-P", type=int, default=2, help="workers for 6TiSCH/TSCH-Sim runs")
+    ap.add_argument("--max-cooja", type=int, default=4, help="workers for Cooja runs (one JVM + firmware build each)")
     ap.add_argument("--score-only", action="store_true")
     a = ap.parse_args()
     sc = load("scenario", a.scenario)
     profiles = a.profiles or list(sc["traffic"]["profiles"])
     seeds = sc["seeds"]["list"][:a.seeds]
-    for sid in a.submissions:
-        sub = load("submission", sid)
-        res_dir = os.path.join(BENCH, "results", sc["id"], sid)
-        os.makedirs(res_dir, exist_ok=True)
-        if not a.score_only:
-            jobs = []
+    subs = {sid: load("submission", sid) for sid in a.submissions}
+    if not a.score_only:
+        jobs = []
+        for sid, sub in subs.items():
             for sim in a.sims:
                 for pr in profiles:
                     for s in seeds:
@@ -79,13 +78,21 @@ def main():
                         spec = RunSpec(sc, pr, s, sub, out)
                         if ADAPTERS[sim].available(spec):
                             jobs.append((spec, sim))
-            # Cooja first (longest), then the source simulators
-            jobs.sort(key=lambda j: SIMS.index(j[1]) * -1)
-            with ThreadPoolExecutor(a.P) as ex:
-                recs = list(ex.map(one, jobs))
+        jobs.sort(key=lambda j: (j[0].seed, j[0].profile, j[0].submission["id"]))
+        print("%d jobs (%d submissions)" % (len(jobs), len(subs)), flush=True)
+        # two pools: Cooja (memory/CPU heavy) and the source simulators run side by side
+        with ThreadPoolExecutor(a.max_cooja) as exc, ThreadPoolExecutor(a.P) as exo:
+            futs = [(exc if sim == "cooja" else exo).submit(one, (spec, sim)) for spec, sim in jobs]
+            recs = [f.result() for f in futs]
+        for sid in subs:
+            res_dir = os.path.join(BENCH, "results", sc["id"], sid)
+            os.makedirs(res_dir, exist_ok=True)
+            mine = sorted([r for r in recs if r["submission"] == sid], key=lambda r: (r["sim"], r["profile"], r["seed"]))
             with open(os.path.join(res_dir, "runs.jsonl"), "w") as f:
-                for r in sorted(recs, key=lambda r: (r["sim"], r["profile"], r["seed"])):
+                for r in mine:
                     f.write(json.dumps(r) + "\n")
+    for sid, sub in subs.items():
+        res_dir = os.path.join(BENCH, "results", sc["id"], sid)
         recs = [json.loads(l) for l in open(os.path.join(res_dir, "runs.jsonl"))]
         scores = score_submission(sc, sub, recs)
         json.dump(scores, open(os.path.join(res_dir, "scores.json"), "w"), indent=1)

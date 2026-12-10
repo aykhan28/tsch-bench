@@ -153,6 +153,7 @@ def score_submission(scenario, submission, records):
         "category": submission["category"], "version": submission["version"],
         "fidelity": {s: submission["adapters"].get(s, {}).get("fidelity", "unavailable") for s in SIMS},
         "deviations": {s: submission["adapters"].get(s, {}).get("deviations", []) for s in SIMS},
+        "cooja_routing": submission["adapters"].get("cooja", {}).get("routing", "rpl-lite"),
         "reference_simulator": "cooja (high-fidelity reference simulator)",
         "collapse_rule": scenario["measurement"]["collapse_rule"],
         "seeds": sorted({r["seed"] for r in records}),

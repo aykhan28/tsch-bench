@@ -33,7 +33,7 @@ def rows_from(scores):
             ref = S["cells"][p]["cooja"]
             row = {"scenario": S["scenario"], "submission": S["submission"], "name": S["name"],
                    "category": S["category"], "version": S["version"], "fidelity": S["fidelity"],
-                   "deviations": S["deviations"], "profile": p, "seeds": S["seeds"], "sims": {}, "cscs": {}}
+                   "deviations": S["deviations"], "cooja_routing": S.get("cooja_routing", "rpl-lite"), "profile": p, "seeds": S["seeds"], "sims": {}, "cscs": {}}
             for sim in SIMS:
                 c = S["cells"][p][sim]
                 row["sims"][sim] = {
@@ -122,14 +122,40 @@ def markdown(doc):
                 ci[0], ci[1], f(_g(h, "pdr_net", "median"), "%.3f", "—"), f(_g(h, "lat_s", "median"), "%.2f", "—"),
                 f(_g(h, "dc", "median") and 100 * h["dc"]["median"], "%.2f", "—"),
                 f(_g(s["cooja"]["collapse"], "pdr_net", "median"), "%.3f", "—"), cs("6tisch"), cs("tschsim")))
+    def dist(x, d, k=1.0, rng=False):
+        if not x:
+            return "—"
+        lo, hi = (x["min"], x["max"]) if rng else (x["q25"], x["q75"])
+        return "%s [%s–%s]" % (("%%.%df" % d) % (x["median"] * k), ("%%.%df" % d) % (lo * k), ("%%.%df" % d) % (hi * k))
+
+    L += ["", "## Component details (all simulators)", "",
+          "Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency in s; control in packets/node/min.", ""]
+    for (sc, pr) in sorted({(r["scenario"], r["profile"]) for r in doc["rows"]}):
+        grp = sorted([r for r in doc["rows"] if r["scenario"] == sc and r["profile"] == pr], key=lambda r: r["rank"])
+        L += ["### %s / %s" % (sc, pr), "",
+              "| Scheduler | Simulator | Adapter | n | P_collapse [Jeffreys 95% CI] | Healthy PDR_net | Healthy latency | Healthy DC | Healthy control | Collapse PDR_net | Collapse latency |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in grp:
+            for sim in SIMS:
+                c = r["sims"][sim]
+                if not c["n"]:
+                    L.append("| %s | %s | %s | 0 | N/A | | | | | | |" % (r["name"], SIM_LABEL[sim], c["fidelity"]))
+                    continue
+                h, k = c["healthy"], c["collapse"]
+                L.append("| %s | %s | %s | %d | %d/%d = %.2f [%.2f, %.2f] | %s | %s | %s | %s | %s | %s |" % (
+                    r["name"], SIM_LABEL[sim], c["fidelity"], c["n"], c["k"], c["n"], c["p"], c["ci"][0], c["ci"][1],
+                    dist(h["pdr_net"], 3), dist(h["lat_s"], 2), dist(h["dc"], 2, 100), dist(h["ctrl_rate"], 1),
+                    dist(k["pdr_net"], 3, rng=True), dist(k["lat_s"], 1, rng=True)))
+        L.append("")
     devs = {(r["name"], sim): r["deviations"][sim] for r in doc["rows"] for sim in SIMS if r["deviations"][sim]}
     if devs:
         L += ["", "## Declared adapter deviations", ""]
         for (name, sim), d in sorted(devs.items()):
             L.append("- **%s — %s:** %s" % (name, SIM_LABEL[sim], " ".join(d)))
     L += ["", "## Reproduce", "", "```bash",
-          "python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 --submissions minimal orchestra \\",
-          "    --profiles R1_light R3_heavy --seeds 3 -P 6",
+          "python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 \\",
+          "    --submissions minimal orchestra orchestra_sender orchestra_link dedicated_static \\",
+          "    --profiles R1_light R2_mod R3_heavy --seeds 10 -P 8 --max-cooja 4",
           "python3 benchmark/leaderboard/build_leaderboard.py", "```", ""]
     return "\n".join(L)
 

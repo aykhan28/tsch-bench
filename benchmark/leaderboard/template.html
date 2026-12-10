@@ -218,7 +218,8 @@ function cscsBars(r) {
 }
 function chips(r) {
   return SIMS.map(s => `<span class="chip ${r.fidelity[s] === "port" ? "port" : ""} ${r.fidelity[s] === "unavailable" ? "na" : ""}" ` +
-    `title="${LABEL[s]}: ${r.fidelity[s]}">${SHORT[s]}: ${r.fidelity[s]}</span>`).join("");
+    `title="${LABEL[s]}: ${r.fidelity[s]}">${SHORT[s]}: ${r.fidelity[s]}</span>`).join("") +
+    (r.cooja_routing && r.cooja_routing !== "rpl-lite" ? `<span class="chip" title="Scenario deviation declared by the submission: Cooja firmware uses ${esc(r.cooja_routing)} instead of RPL-Lite">Cooja routing: ${esc(r.cooja_routing)}</span>` : "");
 }
 function detail(r) {
   const ms = [["pdr_net", "PDR_net", 3, 1], ["pdr", "PDR (node mean)", 3, 1], ["lat_s", "Latency [s]", 2, 1], ["dc", "Duty cycle [%]", 2, 100], ["ctrl_rate", "Control [/node/min]", 1, 1]];

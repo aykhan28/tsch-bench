@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1",
+  "id": "orchestra_link",
+  "name": "Orchestra link-based (ALICE-inspired, RPL storing)",
+  "version": "contiki-ng-builtin",
+  "category": "autonomous",
+  "authors": [
+    "Duquennoy, Al Nahas, Landsiedel, Watteyne (SenSys 2015)"
+  ],
+  "references": [
+    "doi:10.1145/2809695.2809714",
+    "ALICE: Kim et al., IPSN 2019, doi:10.1145/3302506.3310394"
+  ],
+  "description": "Orchestra with the unicast_per_neighbor_link_based rule: one cell per directed parent-child link at HASH2(from,to) = from + 264*to (mod 17), so different links of the same node do not share a slot. ALICE-inspired, without ALICE's per-slotframe rotation.",
+  "slotframes": [
+    {
+      "handle": 0,
+      "length": 397,
+      "purpose": "EB per time source",
+      "cell_options": "TX own / RX time source"
+    },
+    {
+      "handle": 1,
+      "length": 17,
+      "purpose": "unicast, link-based (HASH2 per directed link)",
+      "cell_options": "TX|SHARED to parent / RX from each child"
+    },
+    {
+      "handle": 2,
+      "length": 31,
+      "purpose": "default common",
+      "cell_options": "TX|RX|SHARED"
+    }
+  ],
+  "requires": {
+    "routing": "RPL storing mode (child set)",
+    "sixp": false
+  },
+  "adapters": {
+    "6tisch": {
+      "fidelity": "port",
+      "sf_class": "OrchestraLinkPort",
+      "plugin": "benchmark/submissions/orchestra_link/sixtisch_port.py:SchedulingFunctionOrchestraLinkPort",
+      "settings": {
+        "tsch_slotframeLength": 31
+      },
+      "source": "benchmark/submissions/orchestra_link/sixtisch_port.py + benchmark/adapters/sixtisch_sdk.py",
+      "deviations": [
+        "Non-storing RPL in the 6TiSCH Simulator: the parent learns its children from DAOs that a child unicasts to it naming it as parent (storing-mode RPL learns them the same way); children expire after 3 DAO periods (180 s).",
+        "No EB slotframe: EBs and DIOs use the Minimal cell of slotframe 0 (length 31) in the default_common role; slotframe 0 has priority over slotframe 1 on coincident slots.",
+        "Downward unicast uses the common cell (no downward data in the scenario)."
+      ]
+    },
+    "tschsim": {
+      "fidelity": "native",
+      "scheduling_algorithm": "Orchestra",
+      "config": {
+        "ORCHESTRA_RULES": [
+          "orchestra_rule_eb_per_time_source",
+          "orchestra_rule_unicast_per_neighbor_link_based",
+          "orchestra_rule_default_common"
+        ],
+        "ORCHESTRA_EBSF_PERIOD": 397,
+        "ORCHESTRA_UNICAST_PERIOD": 17,
+        "ORCHESTRA_UNICAST_ACTIVE_PERIOD": 17,
+        "ORCHESTRA_COMMON_SHARED_PERIOD": 31
+      },
+      "source": "repos/tsch-sim/source/scheduler_orchestra.mjs:554-677",
+      "deviations": [
+        "TSCH-Sim RPL is storing-only (no MOP switch; docs/tmp/bench_v1_tschsim_audit_20261210.md q5) - the same for every submission."
+      ]
+    },
+    "cooja": {
+      "fidelity": "native",
+      "routing": "rpl-classic-storing",
+      "modules": [
+        "os/services/orchestra"
+      ],
+      "defines": {
+        "TSCH_SCHEDULE_CONF_WITH_6TISCH_MINIMAL": 0,
+        "ORCHESTRA_CONF_RULES": "{ &eb_per_time_source, &unicast_per_neighbor_link_based, &default_common }",
+        "ORCHESTRA_CONF_EBSF_PERIOD": 397,
+        "ORCHESTRA_CONF_UNICAST_PERIOD": 17,
+        "ORCHESTRA_CONF_COMMON_SHARED_PERIOD": 31
+      },
+      "source": "repos/contiki-ng/os/services/orchestra/orchestra-rule-unicast-link-based.c:106-223",
+      "deviations": [
+        "Scenario deviation: RPL Classic in storing mode (MOP 2) instead of RPL-Lite, because the rule needs the child set (uip-ds6-route callbacks); OF0 and DIS 30 s are kept."
+      ]
+    }
+  }
+}

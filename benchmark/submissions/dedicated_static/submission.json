@@ -6,7 +6,7 @@
   "category": "centralized",
   "authors": ["TSCH benchmark maintainers"],
   "references": ["benchmark/submissions/dedicated_static/gen_schedule.py"],
-  "description": "Topology-aware centralized schedule computed offline: one dedicated uplink cell per (source, hop) with increasing slot offsets along each path, one downlink cell per tree link, half-duplex and interference-aware channel reuse. A shared Minimal cell at slot 0 carries EBs, DIOs and DIS. Upper-bound reference: it assumes the static tree matches the routing tree (true for tree16_v3, where every node has a unique min-hop parent).",
+  "description": "Topology-aware centralized schedule computed offline: one dedicated uplink cell per (source, hop) with increasing slot offsets along each path, one downlink cell per tree link, half-duplex and interference-aware channel reuse. A shared Minimal cell at slot 0 carries EBs, DIOs and DIS. Upper-bound reference: it assumes the static tree matches the routing tree (true for tree16_v3, where every node has a unique min-hop parent). On t_dense_24n (v1.2) the half-duplex root needs 23 of 28 slots for uplink, so 5 of its 8 downlink cells do not fit and those links use the shared cell (schedule_t_dense_24n.json: down_on_shared_cell).",
   "slotframes": [
     {"handle": 0, "length": 29, "purpose": "shared cell (EB, DIO, DIS, fallback unicast)", "cell_options": "TX|RX|SHARED at slot 0"},
     {"handle": 1, "length": 29, "purpose": "dedicated cells (tree16_v3: 36 up + 15 down in 19 slots)", "cell_options": "TX / RX, not shared"}

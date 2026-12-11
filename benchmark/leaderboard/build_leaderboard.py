@@ -187,6 +187,10 @@ def main():
     doc = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "n_seeds": "/".join(map(str, seeds)),
            "sims": SIMS, "sim_label": SIM_LABEL, "rows": rows, "overall": overall(rows)}
     doc["case_studies"], doc["translator"] = case_studies()
+    gp = os.path.join(BENCH, "results", "generalization", "generalization.json")
+    if os.path.exists(gp):   # v1.2 topology generalization (benchmark/scenarios/generalization/analyze_generalization.py)
+        g = json.load(open(gp))
+        doc["generalization"] = {k: g[k] for k in ("ranking", "rank_consistency", "cscs", "cscs_summary", "m2_agg")}
     json.dump(doc, open(os.path.join(LB, "leaderboard.json"), "w"), indent=1)
     open(os.path.join(LB, "LEADERBOARD.md"), "w").write(markdown(doc))
     tpl = open(os.path.join(LB, "template.html")).read()

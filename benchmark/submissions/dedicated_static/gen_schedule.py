@@ -18,10 +18,13 @@ Construction (all ids are the common 1-based Cooja/TSCH-Sim ids; the root is sce
     interference link in the positions file) of an endpoint of the other. Slot 0 is left free for the
     shared Minimal/common cell; dedicated cells use slots 1..L-1 and channel offsets 0..C-1.
   * Sources are placed deepest first; slots and channels are chosen first-fit.
+  * If a downlink cell does not fit (e.g. a root with many children: the half-duplex root needs one slot per
+    uplink flow), that link falls back to the shared cell and is listed in "down_on_shared_cell".
 """
 import argparse
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -78,13 +81,18 @@ def build(scenario):
             if s is None:
                 raise SystemExit("no room for flow %d hop %d->%d after slot %d (L=%d, C=%d)" % (src, n, parent[n], last, L, C))
             last, n = s, parent[n]
+    skipped = []
     for child in sorted(parent, key=lambda n: (depth[n], n)):
         if place(parent[child], child, 0, "down", None) is None:
-            raise SystemExit("no room for downlink %d->%d" % (parent[child], child))
+            # Downlink carries only DAO-ACKs/keep-alives/downward unicast; without a dedicated cell it uses the
+            # shared cell at slot 0 (the plugins' fallback). Uplink cells are never skipped.  [PROPOSED, v1.2]
+            skipped.append([parent[child], child])
+    if skipped:
+        print("note: %d downlink cell(s) did not fit and use the shared cell: %s" % (len(skipped), skipped))
     cells.sort(key=lambda c: (c["slot"], c["ch"]))
     return {"scenario": scenario["id"], "slotframe": L, "channels": C, "root": root, "parent": parent,
             "n_up": sum(c["dir"] == "up" for c in cells), "n_down": sum(c["dir"] == "down" for c in cells),
-            "slots_used": len(used), "cells": cells}
+            "slots_used": len(used), "cells": cells, **({"down_on_shared_cell": skipped} if skipped else {})}
 
 
 def header(s):
@@ -103,7 +111,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", required=True)
     a = ap.parse_args()
-    sc = json.load(open(os.path.join(WS, "benchmark", "scenarios", a.scenario + ".json")))
+    sys.path.insert(0, os.path.join(WS, "benchmark"))
+    from adapters.base import scenario_path
+    sc = json.load(open(scenario_path(a.scenario)))
     s = build(sc)
     json.dump(s, open(os.path.join(HERE, "schedule_%s.json" % a.scenario), "w"), indent=1)
     open(os.path.join(HERE, "schedule_%s.h" % a.scenario), "w").write(header(s))

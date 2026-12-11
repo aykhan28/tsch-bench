@@ -1,0 +1,230 @@
+{
+ "scenario": "t_small_10n",
+ "slotframe": 29,
+ "channels": 4,
+ "root": 1,
+ "parent": {
+  "2": 1,
+  "3": 1,
+  "4": 1,
+  "5": 2,
+  "6": 3,
+  "7": 4,
+  "8": 2,
+  "9": 5,
+  "10": 6
+ },
+ "n_up": 17,
+ "n_down": 9,
+ "slots_used": 12,
+ "cells": [
+  {
+   "slot": 1,
+   "ch": 0,
+   "tx": 9,
+   "rx": 5,
+   "dir": "up",
+   "flow": 9
+  },
+  {
+   "slot": 1,
+   "ch": 0,
+   "tx": 10,
+   "rx": 6,
+   "dir": "up",
+   "flow": 10
+  },
+  {
+   "slot": 1,
+   "ch": 0,
+   "tx": 7,
+   "rx": 4,
+   "dir": "up",
+   "flow": 7
+  },
+  {
+   "slot": 1,
+   "ch": 1,
+   "tx": 8,
+   "rx": 2,
+   "dir": "up",
+   "flow": 8
+  },
+  {
+   "slot": 1,
+   "ch": 2,
+   "tx": 3,
+   "rx": 1,
+   "dir": "up",
+   "flow": 3
+  },
+  {
+   "slot": 2,
+   "ch": 0,
+   "tx": 5,
+   "rx": 2,
+   "dir": "up",
+   "flow": 9
+  },
+  {
+   "slot": 2,
+   "ch": 1,
+   "tx": 6,
+   "rx": 3,
+   "dir": "up",
+   "flow": 10
+  },
+  {
+   "slot": 2,
+   "ch": 2,
+   "tx": 4,
+   "rx": 1,
+   "dir": "up",
+   "flow": 7
+  },
+  {
+   "slot": 3,
+   "ch": 0,
+   "tx": 2,
+   "rx": 1,
+   "dir": "up",
+   "flow": 9
+  },
+  {
+   "slot": 3,
+   "ch": 1,
+   "tx": 6,
+   "rx": 3,
+   "dir": "up",
+   "flow": 6
+  },
+  {
+   "slot": 3,
+   "ch": 1,
+   "tx": 5,
+   "rx": 9,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 3,
+   "ch": 2,
+   "tx": 4,
+   "rx": 7,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 4,
+   "ch": 0,
+   "tx": 3,
+   "rx": 1,
+   "dir": "up",
+   "flow": 10
+  },
+  {
+   "slot": 4,
+   "ch": 1,
+   "tx": 5,
+   "rx": 2,
+   "dir": "up",
+   "flow": 5
+  },
+  {
+   "slot": 4,
+   "ch": 1,
+   "tx": 6,
+   "rx": 10,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 5,
+   "ch": 0,
+   "tx": 2,
+   "rx": 1,
+   "dir": "up",
+   "flow": 5
+  },
+  {
+   "slot": 5,
+   "ch": 1,
+   "tx": 3,
+   "rx": 6,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 6,
+   "ch": 0,
+   "tx": 3,
+   "rx": 1,
+   "dir": "up",
+   "flow": 6
+  },
+  {
+   "slot": 6,
+   "ch": 1,
+   "tx": 2,
+   "rx": 5,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 7,
+   "ch": 0,
+   "tx": 2,
+   "rx": 1,
+   "dir": "up",
+   "flow": 8
+  },
+  {
+   "slot": 8,
+   "ch": 0,
+   "tx": 2,
+   "rx": 1,
+   "dir": "up",
+   "flow": 2
+  },
+  {
+   "slot": 9,
+   "ch": 0,
+   "tx": 4,
+   "rx": 1,
+   "dir": "up",
+   "flow": 4
+  },
+  {
+   "slot": 9,
+   "ch": 1,
+   "tx": 2,
+   "rx": 8,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 10,
+   "ch": 0,
+   "tx": 1,
+   "rx": 2,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 11,
+   "ch": 0,
+   "tx": 1,
+   "rx": 3,
+   "dir": "down",
+   "flow": null
+  },
+  {
+   "slot": 12,
+   "ch": 0,
+   "tx": 1,
+   "rx": 4,
+   "dir": "down",
+   "flow": null
+  }
+ ]
+}

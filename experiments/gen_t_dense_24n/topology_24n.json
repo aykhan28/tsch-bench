@@ -1,0 +1,2228 @@
+{
+ "description": "T_dense_24n: 24 nodes, 4-hop tree, dense 8-node ring around the root",
+ "units": "meters",
+ "id_mapping": "6tisch_id = i (root 0) <-> cooja_id = tschsim_id = i+1 (root 1)",
+ "radio_rule": "UDGM 50/100 m, comm pdr 1, interference pdr 0 rssi -95 (as tree16_v3)",
+ "nodes": [
+  {
+   "sixtisch_id": 0,
+   "cooja_id": 1,
+   "x": 0,
+   "y": 0,
+   "min_hops": 0
+  },
+  {
+   "sixtisch_id": 1,
+   "cooja_id": 2,
+   "x": 40.0,
+   "y": 0.0,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 2,
+   "cooja_id": 3,
+   "x": 28.28,
+   "y": 28.28,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 3,
+   "cooja_id": 4,
+   "x": 0.0,
+   "y": 40.0,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 4,
+   "cooja_id": 5,
+   "x": -28.28,
+   "y": 28.28,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 5,
+   "cooja_id": 6,
+   "x": -40.0,
+   "y": 0.0,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 6,
+   "cooja_id": 7,
+   "x": -28.28,
+   "y": -28.28,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 7,
+   "cooja_id": 8,
+   "x": -0.0,
+   "y": -40.0,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 8,
+   "cooja_id": 9,
+   "x": 28.28,
+   "y": -28.28,
+   "min_hops": 1
+  },
+  {
+   "sixtisch_id": 9,
+   "cooja_id": 10,
+   "x": 80.0,
+   "y": 0.0,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 10,
+   "cooja_id": 11,
+   "x": 56.57,
+   "y": 56.57,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 11,
+   "cooja_id": 12,
+   "x": 0.0,
+   "y": 80.0,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 12,
+   "cooja_id": 13,
+   "x": -56.57,
+   "y": 56.57,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 13,
+   "cooja_id": 14,
+   "x": -80.0,
+   "y": 0.0,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 14,
+   "cooja_id": 15,
+   "x": -56.57,
+   "y": -56.57,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 15,
+   "cooja_id": 16,
+   "x": -0.0,
+   "y": -80.0,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 16,
+   "cooja_id": 17,
+   "x": 56.57,
+   "y": -56.57,
+   "min_hops": 2
+  },
+  {
+   "sixtisch_id": 17,
+   "cooja_id": 18,
+   "x": 120.0,
+   "y": 0.0,
+   "min_hops": 3
+  },
+  {
+   "sixtisch_id": 18,
+   "cooja_id": 19,
+   "x": 0.0,
+   "y": 120.0,
+   "min_hops": 3
+  },
+  {
+   "sixtisch_id": 19,
+   "cooja_id": 20,
+   "x": -120.0,
+   "y": 0.0,
+   "min_hops": 3
+  },
+  {
+   "sixtisch_id": 20,
+   "cooja_id": 21,
+   "x": -0.0,
+   "y": -120.0,
+   "min_hops": 3
+  },
+  {
+   "sixtisch_id": 21,
+   "cooja_id": 22,
+   "x": 84.85,
+   "y": 84.85,
+   "min_hops": 3
+  },
+  {
+   "sixtisch_id": 22,
+   "cooja_id": 23,
+   "x": 160.0,
+   "y": 0.0,
+   "min_hops": 4
+  },
+  {
+   "sixtisch_id": 23,
+   "cooja_id": 24,
+   "x": -160.0,
+   "y": 0.0,
+   "min_hops": 4
+  }
+ ],
+ "mean_min_hops_non_root": 2.0435,
+ "max_hops": 4,
+ "links": [
+  {
+   "src": 0,
+   "dst": 1,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 2,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 3,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 4,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 5,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 6,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 7,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 8,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 0,
+   "dst": 9,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 10,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 11,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 12,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 13,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 14,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 15,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 0,
+   "dst": 16,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 0,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 1,
+   "dst": 3,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 4,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 5,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 6,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 7,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 8,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 1,
+   "dst": 9,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 1,
+   "dst": 10,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 11,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 15,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 16,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 17,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 1,
+   "dst": 21,
+   "dist_m": 95.97,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 0,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 2,
+   "dst": 1,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 2,
+   "dst": 4,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 5,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 6,
+   "dist_m": 79.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 7,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 8,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 9,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 10,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 2,
+   "dst": 11,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 12,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 16,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 17,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 18,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 2,
+   "dst": 21,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 0,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 3,
+   "dst": 1,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 2,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 3,
+   "dst": 4,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 3,
+   "dst": 5,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 6,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 7,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 8,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 9,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 10,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 11,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 3,
+   "dst": 12,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 13,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 18,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 3,
+   "dst": 21,
+   "dist_m": 95.97,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 0,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 4,
+   "dst": 1,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 2,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 3,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 4,
+   "dst": 6,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 7,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 8,
+   "dist_m": 79.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 10,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 11,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 12,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 4,
+   "dst": 13,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 14,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 18,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 4,
+   "dst": 19,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 0,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 5,
+   "dst": 1,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 2,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 3,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 4,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 5,
+   "dst": 7,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 8,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 11,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 12,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 13,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 5,
+   "dst": 14,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 15,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 5,
+   "dst": 19,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 0,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 6,
+   "dst": 1,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 2,
+   "dist_m": 79.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 3,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 4,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 5,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 6,
+   "dst": 8,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 12,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 13,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 14,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 6,
+   "dst": 15,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 16,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 19,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 6,
+   "dst": 20,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 0,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 7,
+   "dst": 1,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 2,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 3,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 4,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 5,
+   "dist_m": 56.57,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 6,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 7,
+   "dst": 8,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 7,
+   "dst": 9,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 13,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 14,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 15,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 7,
+   "dst": 16,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 7,
+   "dst": 20,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 0,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 8,
+   "dst": 1,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 8,
+   "dst": 2,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 3,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 4,
+   "dist_m": 79.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 5,
+   "dist_m": 73.9,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 6,
+   "dist_m": 56.56,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 7,
+   "dist_m": 30.61,
+   "pdr": 1.0,
+   "rssi": -62.04,
+   "kind": "comm"
+  },
+  {
+   "src": 8,
+   "dst": 9,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 10,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 14,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 15,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 16,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 8,
+   "dst": 17,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 8,
+   "dst": 20,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 1,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 9,
+   "dst": 2,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 3,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 7,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 8,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 10,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 16,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 17,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 9,
+   "dst": 21,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 9,
+   "dst": 22,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 1,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 2,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 10,
+   "dst": 3,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 4,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 8,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 9,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 11,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 17,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 18,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 10,
+   "dst": 21,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 11,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 1,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 2,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 3,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 11,
+   "dst": 4,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 5,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 10,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 12,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 11,
+   "dst": 18,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 11,
+   "dst": 21,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 2,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 3,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 4,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 12,
+   "dst": 5,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 6,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 11,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 13,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 18,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 12,
+   "dst": 19,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 3,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 4,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 5,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 13,
+   "dst": 6,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 7,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 12,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 14,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 13,
+   "dst": 19,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 13,
+   "dst": 23,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 4,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 5,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 6,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 14,
+   "dst": 7,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 8,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 13,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 15,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 19,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 14,
+   "dst": 20,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 1,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 5,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 6,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 7,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 15,
+   "dst": 8,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 14,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 16,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 15,
+   "dst": 20,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 16,
+   "dst": 0,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 1,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 2,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 6,
+   "dist_m": 89.44,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 7,
+   "dist_m": 58.95,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 8,
+   "dist_m": 40.01,
+   "pdr": 1.0,
+   "rssi": -78.01,
+   "kind": "comm"
+  },
+  {
+   "src": 16,
+   "dst": 9,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 15,
+   "dist_m": 61.23,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 17,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 16,
+   "dst": 20,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 1,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 2,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 8,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 9,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 17,
+   "dst": 10,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 16,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 21,
+   "dist_m": 91.84,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 17,
+   "dst": 22,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 18,
+   "dst": 2,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 18,
+   "dst": 3,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 18,
+   "dst": 4,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 18,
+   "dst": 10,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 18,
+   "dst": 11,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 18,
+   "dst": 12,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 18,
+   "dst": 21,
+   "dist_m": 91.84,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 19,
+   "dst": 4,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 19,
+   "dst": 5,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 19,
+   "dst": 6,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 19,
+   "dst": 12,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 19,
+   "dst": 13,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 19,
+   "dst": 14,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 19,
+   "dst": 23,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 20,
+   "dst": 6,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 20,
+   "dst": 7,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 20,
+   "dst": 8,
+   "dist_m": 95.98,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 20,
+   "dst": 14,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 20,
+   "dst": 15,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 20,
+   "dst": 16,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 1,
+   "dist_m": 95.97,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 2,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 3,
+   "dist_m": 95.97,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 9,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 10,
+   "dist_m": 39.99,
+   "pdr": 1.0,
+   "rssi": -77.99,
+   "kind": "comm"
+  },
+  {
+   "src": 21,
+   "dst": 11,
+   "dist_m": 84.99,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 17,
+   "dist_m": 91.84,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 21,
+   "dst": 18,
+   "dist_m": 91.84,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 22,
+   "dst": 9,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 22,
+   "dst": 17,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  },
+  {
+   "src": 23,
+   "dst": 13,
+   "dist_m": 80.0,
+   "pdr": 0.0,
+   "rssi": -95.0,
+   "kind": "interference"
+  },
+  {
+   "src": 23,
+   "dst": 19,
+   "dist_m": 40.0,
+   "pdr": 1.0,
+   "rssi": -78.0,
+   "kind": "comm"
+  }
+ ]
+}

@@ -20,6 +20,7 @@ import jsonschema
 BENCH = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BENCH)
 from adapters import ADAPTERS, RunSpec          # noqa: E402
+from adapters.base import scenario_path         # noqa: E402
 from adapters import sixtisch, tschsim, cooja   # noqa: E402,F401  (registration)
 from harness.kpi import run_kpis                 # noqa: E402
 from metrics.tri_modal_scorer import score_submission  # noqa: E402
@@ -29,7 +30,7 @@ SIMS = ["6tisch", "tschsim", "cooja"]
 
 def load(kind, ident):
     schema = json.load(open(os.path.join(BENCH, "schemas", "%s.schema.json" % kind)))
-    path = (os.path.join(BENCH, "scenarios", ident + ".json") if kind == "scenario"
+    path = (scenario_path(ident) if kind == "scenario"
             else os.path.join(BENCH, "submissions", ident, "submission.json"))
     doc = json.load(open(path))
     jsonschema.validate(doc, schema)

@@ -1,0 +1,103 @@
+{
+  "schema_version": "0.1",
+  "id": "t_dense_24n",
+  "title": "T_dense_24n: 24 nodes, 4-hop tree, dense 8-node ring around the root",
+  "description": "Generalization topology (v1.2). Same radio, MAC, routing, traffic periods, firmware and measurement window as tree16_v3; only node count and geometry differ.",
+  "provenance": "benchmark/scenarios/generalization/gen_topologies.py (layouts.py) -> experiments/gen_t_dense_24n/",
+  "topology": {
+    "kind": "explicit",
+    "nodes": 24,
+    "root_id": 1,
+    "id_mapping": "6tisch_id = i (root 0) <-> cooja_id = tschsim_id = i+1 (root 1)",
+    "positions_file": "experiments/gen_t_dense_24n/topology_24n.json",
+    "max_hops": 4,
+    "mean_hops": 2.0435
+  },
+  "radio": {
+    "model": "UDGM",
+    "tx_range_m": 50,
+    "interference_range_m": 100,
+    "link_pdr": 1.0,
+    "collisions": true
+  },
+  "traffic": {
+    "pattern": "convergecast_periodic",
+    "payload_B": 10,
+    "senders": "all_non_root",
+    "profiles": {
+      "R1_light": {
+        "period_s": 60,
+        "rho_minimal": 0.2272,
+        "label": "light"
+      },
+      "R3_heavy": {
+        "period_s": 30,
+        "rho_minimal": 0.4543,
+        "label": "heavy"
+      }
+    }
+  },
+  "tsch": {
+    "slot_ms": 10,
+    "channels": 4,
+    "hopping_sequence": "TSCH_HOPPING_SEQUENCE_4_4",
+    "default_slotframe": 29,
+    "max_retries": 7,
+    "min_be": 1,
+    "max_be": 5,
+    "queue_len": 10,
+    "eb_period_s": 16,
+    "keepalive_s": 60,
+    "desync_s": 120,
+    "routing": "RPL non-storing (RPL-Lite in Contiki-NG), OF0",
+    "dis_s": 30
+  },
+  "measurement": {
+    "duration_s": 1800,
+    "warmup_s": 600,
+    "drain_s": 30,
+    "metrics": [
+      "pdr",
+      "pdr_net",
+      "lat_s",
+      "dc",
+      "ctrl_rate",
+      "join_600",
+      "rho_eff"
+    ],
+    "collapse_rule": {
+      "pdr_net_below": 0.95,
+      "lat_s_above": 10.0
+    }
+  },
+  "seeds": {
+    "list": [
+      4001,
+      4002,
+      4003,
+      4004,
+      4005
+    ],
+    "rule": "same seed list in all three simulators; RNG streams differ, so comparison is distributional"
+  },
+  "simulators": [
+    "6tisch",
+    "tschsim",
+    "cooja"
+  ],
+  "reference_simulator": "cooja",
+  "materialization": {
+    "generator": "benchmark/scenarios/generalization/gen_topologies.py",
+    "6tisch": {
+      "config": "experiments/gen_t_dense_24n/6tisch/config_{profile}.json"
+    },
+    "tschsim": {
+      "config": "experiments/gen_t_dense_24n/tschsim/config_{profile}.json"
+    },
+    "cooja": {
+      "csc": "experiments/gen_t_dense_24n/cooja/pilot_{profile}.csc",
+      "firmware_dir": "experiments/gen_t_dense_24n/contiki"
+    },
+    "kpi_parser": "scripts/analyze_poc_v3.py"
+  }
+}

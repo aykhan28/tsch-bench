@@ -1,0 +1,10 @@
+{
+ "rule": "same seed list in all three simulators; streams differ, comparison is distributional",
+ "seeds": [
+  4001,
+  4002,
+  4003,
+  4004,
+  4005
+ ]
+}

@@ -15,6 +15,19 @@ WS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ADAPTERS = {}
 
 
+def scenario_path(ident):
+    """benchmark/scenarios/<id>.json, or one level down (e.g. scenarios/generalization/<id>.json)."""
+    import glob
+    root = os.path.join(WS, "benchmark", "scenarios")
+    p = os.path.join(root, ident + ".json")
+    if os.path.exists(p):
+        return p
+    hits = glob.glob(os.path.join(root, "*", ident + ".json"))
+    if len(hits) != 1:
+        raise FileNotFoundError("scenario %s: %d matches under benchmark/scenarios/" % (ident, len(hits)))
+    return hits[0]
+
+
 @dataclass
 class RunSpec:
     scenario: dict

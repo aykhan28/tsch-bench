@@ -1,4 +1,4 @@
-# TSCH Benchmark & Leaderboard (v1.1 platform release)
+# TSCH Benchmark & Leaderboard (v1.2 generalization suite)
 
 This benchmark runs a TSCH scheduling algorithm in three simulators (6TiSCH Simulator, TSCH-Sim and Cooja/Contiki-NG) on the same scenario. Each scheduler is scored with the three-component evaluation established in PoC v4.
 **Cooja/Contiki-NG is the high-fidelity reference simulator**: ranks are computed from Cooja results only. The other two simulators are scored on how well they agree with Cooja for that scheduler (CSCS).
@@ -53,6 +53,22 @@ Completed runs (`run_meta.json` with exit code 0) are reused. Use `--score-only`
   - **Case studies.**
   - **Paper Metric Translator**: a 6TiSCH → Cooja calculator that runs in the browser.
 - Publishing on GitHub Pages: [`../docs/GITHUB_PAGES.md`](../docs/GITHUB_PAGES.md) (`build_leaderboard.py --pages`).
+
+## v1.2: topology generalization
+
+- `scenarios/generalization/` adds three new topologies (`t_small_10n`, `t_dense_24n`, `t_deep_20n`). Each has the same radio, MAC, traffic and firmware settings as tree16_v3, and the three simulators use identical coordinates.
+  - `gen_topologies.py` materializes them for all three simulators and builds their dedicated schedules.
+  - `check_connectivity.py` runs the 1-seed delivery check.
+  - `analyze_generalization.py` checks ranking and CSCS consistency, and tests the frozen tree16 M2 calibration zero-shot on the new topologies.
+- Scenario files may live one folder below `scenarios/`; `adapters.base.scenario_path` resolves them.
+- `harness/kpi.py` loads a separate parser instance for each experiment, so several scenarios can be parsed in one process.
+- Running the matrix (270 runs):
+  ```bash
+  for sc in t_small_10n t_dense_24n t_deep_20n; do
+    python3 benchmark/harness/run_benchmark.py --scenario $sc --submissions dedicated_static orchestra minimal \
+        --profiles R1_light R3_heavy --seeds 5 -P 4 --max-cooja 6; done
+  ```
+- Results: [`../docs/GENERALIZATION_RESULTS.md`](../docs/GENERALIZATION_RESULTS.md). The leaderboard's *Scenario / topology* selector and its *Generalization* tab show the same data.
 
 ## Adding a scheduler
 

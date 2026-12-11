@@ -110,6 +110,7 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
     <button role="tab" data-tab="lb" aria-selected="true">Leaderboard</button>
     <button role="tab" data-tab="cs" aria-selected="false">Case studies</button>
     <button role="tab" data-tab="tr" aria-selected="false">Paper Metric Translator</button>
+    <button role="tab" data-tab="gen" aria-selected="false">Generalization (topologies)</button>
   </nav>
 
   <section id="tab-lb" role="tabpanel">
@@ -120,7 +121,7 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
       <option value="energy">Energy-focused (duty cycle)</option>
       <option value="pareto">Balanced Pareto (latency + energy + reliability)</option>
     </select></label>
-    <label>Scenario <select id="f-scenario"></select></label>
+    <label>Scenario / topology <select id="f-scenario"></select></label>
     <label>Traffic profile <select id="f-profile"></select></label>
     <label>Category <select id="f-category"></select></label>
     <label>Search <input type="search" id="f-q" placeholder="scheduler name"></label>
@@ -171,6 +172,10 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
 
   <section id="tab-tr" role="tabpanel" hidden>
     <div id="tr-root"></div>
+  </section>
+
+  <section id="tab-gen" role="tabpanel" hidden>
+    <div id="gen-root"></div>
   </section>
   <div id="tip" role="tooltip"></div>
 </div>
@@ -261,6 +266,7 @@ function opts(sel, vals, all) {
 }
 const uniq = a => [...new Set(a)].sort();
 opts($("#f-scenario"), uniq(DATA.rows.map(r => r.scenario)));
+if (DATA.rows.some(r => r.scenario === "tree16_v3")) $("#f-scenario").value = "tree16_v3";   // reference scenario first
 opts($("#f-profile"), uniq(DATA.rows.map(r => r.profile)), "All profiles");
 opts($("#f-category"), uniq(DATA.rows.map(r => r.category)), "All categories");
 ["#f-scenario", "#f-profile", "#f-category", "#f-native"].forEach(s => $(s).addEventListener("change", render));
@@ -386,8 +392,8 @@ render();
 // ================= tabs
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-  ["lb", "cs", "tr"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
-  if (location.hash !== "#" + b.dataset.tab) history.replaceState(null, "", "#" + b.dataset.tab);
+  ["lb", "cs", "tr", "gen"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+  try { if (location.hash !== "#" + b.dataset.tab) history.replaceState(null, "", "#" + b.dataset.tab); } catch (e) { /* some file:// contexts refuse */ }
 });
 const PROFS = ["R1_light", "R2_mod", "R3_heavy"];
 const MET = [["pdr", "PDR (node mean)", "%"], ["lat_s", "Latency", "s"], ["dc", "Duty cycle", "%"], ["ctrl_rate", "Control", "/node/min"]];
@@ -553,7 +559,55 @@ function renderTR() {
   if (presets.length) fill(presets[1][0]);
 }
 renderCS(); renderTR();
-const h0 = location.hash.slice(1); if (["cs", "tr"].includes(h0)) document.querySelector(`.tabs button[data-tab="${h0}"]`).click();
+// ================= Generalization (v1.2): rankings, CSCS and zero-shot M2 across topologies
+function renderGEN() {
+  const G = DATA.generalization, root = $("#gen-root");
+  if (!G) { root.innerHTML = `<p class="empty">No generalization results embedded. Run <code>benchmark/scenarios/generalization/analyze_generalization.py</code> and rebuild.</p>`; return; }
+  const TOP = ["tree16_v3", "t_small_10n", "t_dense_24n", "t_deep_20n"];
+  const TL = {tree16_v3: "tree16_v3 (16 n, 4 hop, ref.)", t_small_10n: "T_small_10n (10 n, 3 hop)", t_dense_24n: "T_dense_24n (24 n, 4 hop, dense)", t_deep_20n: "T_deep_20n (20 n, 6 hop)"};
+  const SUB = ["dedicated_static", "orchestra", "minimal"], SL = {dedicated_static: "Dedicated static", orchestra: "Orchestra RB (rpl_ns)", minimal: "6TiSCH Minimal"};
+  const PR = ["R1_light", "R3_heavy"], ML = {pdr: "PDR", lat_s: "Latency", dc: "Duty cycle", ctrl_rate: "Control"};
+  const sel = $("#g-topo") ? $("#g-topo").value : "all";
+  const shown = sel === "all" ? TOP : ["tree16_v3", sel];
+  const A = G.m2_agg, S = G.cscs_summary;
+  const sameN = Object.values(G.rank_consistency.cells).filter(c => c.same_order).length, nC = Object.keys(G.rank_consistency.cells).length;
+  let h = `<p class="sub">Do rankings and the 6TiSCH → Cooja calibration carry over to network sizes and geometries never used for fitting? Three new topologies,
+    three schedulers (one per paradigm), R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). The M2 calibration is applied <b>zero-shot</b>: frozen from tree16_v3, not refitted.
+    Full write-up: <code>docs/GENERALIZATION_RESULTS.md</code>.</p>
+  <div class="filters"><label>Topology <select id="g-topo"><option value="all">All topologies</option>${TOP.slice(1).map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${TL[t]}</option>`).join("")}</select></label>
+  <span class="meta">The Leaderboard tab also has a <b>Scenario / topology</b> selector for full per-topology tables.</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${sameN}/${nC}</div><div class="l">topology × profile cells with the same 3-scheduler order as tree16_v3</div></div>
+    <div class="kpi"><div class="v">${A.all.cspa_healthy.toFixed(2)}</div><div class="l">zero-shot CSPA, M2 healthy mode (nominal 0.95)</div></div>
+    <div class="kpi"><div class="v">${A.all.cspa_mixture.toFixed(2)}</div><div class="l">zero-shot CSPA, M2 + V4-C1 mixture (all runs)</div></div>
+    <div class="kpi"><div class="v">${A.all.cspa_naive.toFixed(2)}</div><div class="l">naive (6TiSCH runs taken as Cooja)</div></div>
+    <div class="kpi"><div class="v">${S.spearman.toFixed(2)}</div><div class="l">Spearman of CSCS, tree16 vs new topologies (n = ${S.n})</div></div>
+  </div>
+  <div class="card"><h3>Official rank and Cooja collapse per topology</h3>
+  <table><thead><tr><th>Profile</th><th>Scheduler</th>${shown.map(t => `<th class="num">${TL[t]}<br><span class="meta">rank · Cooja k/n [95% CI]</span></th>`).join("")}</tr></thead><tbody>` +
+    PR.flatMap(p => SUB.map(s => `<tr><td>${p}</td><td>${SL[s]}</td>` + shown.map(t => { const x = G.ranking[t][p][s];
+      return `<td class="num"><b>#${x.rank}</b> · ${x.k}/${x.n} <span class="meta">[${x.ci[0].toFixed(2)}, ${x.ci[1].toFixed(2)}]</span></td>`; }).join("") + `</tr>`)).join("") +
+  `</tbody></table></div>
+  <div class="card"><h3>CSCS vs Cooja: tree16_v3 → new topology</h3>
+  <table><thead><tr><th>Topology</th><th>Profile</th><th>Scheduler</th><th class="num">6TiSCH</th><th class="num">TSCH-Sim</th></tr></thead><tbody>` +
+    G.cscs.filter(p => p.sim === "6tisch" && shown.includes(p.scenario)).map(p => { const q = G.cscs.find(z => z.sim === "tschsim" && z.scenario === p.scenario && z.profile === p.profile && z.submission === p.submission);
+      return `<tr><td>${TL[p.scenario]}</td><td>${p.profile}</td><td>${SL[p.submission]}</td><td class="num">${p.ref.toFixed(2)} → <b>${p.new.toFixed(2)}</b></td><td class="num">${q ? q.ref.toFixed(2) + " → <b>" + q.new.toFixed(2) + "</b>" : "—"}</td></tr>`; }).join("") +
+  `</tbody></table><p class="meta">tree16 value → new-topology value. Spearman across all pairs ${S.spearman.toFixed(2)}, mean |Δ| ${S.mean_abs_diff.toFixed(3)}. New topologies have 5 seeds (tree16: 10), so their CSCS intervals are wider.</p></div>
+  <div class="card"><h3>Zero-shot out-of-topology M2 (frozen tree16 calibration)</h3>
+  <table><thead><tr><th>Topology</th><th class="num">CSPA healthy (M2)</th><th class="num">CSPA mixture</th><th class="num">CSPA naive</th><th class="num">|P̂−p|</th><th class="num">cells with c outside training range</th></tr></thead><tbody>` +
+    Object.entries(A).filter(([t]) => sel === "all" || t === sel).map(([t, a]) => `<tr><td>${TL[t] || "All three"}</td><td class="num"><b>${a.cspa_healthy.toFixed(2)}</b></td><td class="num">${a.cspa_mixture.toFixed(2)}</td>` +
+      `<td class="num">${a.cspa_naive.toFixed(2)}</td><td class="num">${a.p_abs_err.toFixed(2)}</td><td class="num">${a.n_c_extrap}/${a.n_cells}</td></tr>`).join("") +
+  `</tbody></table>
+  <table style="margin-top:10px"><thead><tr><th>Metric</th><th class="num">healthy coverage</th><th class="num">mixture coverage</th><th class="num">naive coverage</th><th class="num">median error M2</th><th class="num">median error naive</th></tr></thead><tbody>` +
+    Object.entries((sel === "all" ? A.all : A[sel]).per_metric).map(([m, x]) => `<tr><td>${ML[m]}</td><td class="num">${x.healthy_cov == null ? "—" : x.healthy_cov.toFixed(2)}</td><td class="num">${x.mix_cov.toFixed(2)}</td><td class="num">${x.naive_cov.toFixed(2)}</td>` +
+      `<td class="num">${x.healthy_rel_err == null ? "—" : (100 * x.healthy_rel_err).toFixed(0) + "%"}</td><td class="num">${x.naive_rel_err == null ? "—" : (100 * x.naive_rel_err).toFixed(0) + "%"}</td></tr>`).join("") +
+  `</tbody></table></div>`;
+  root.innerHTML = h;
+  $("#g-topo").onchange = renderGEN;
+}
+renderGEN();
+
+const h0 = location.hash.slice(1); if (["cs", "tr", "gen"].includes(h0)) document.querySelector(`.tabs button[data-tab="${h0}"]`).click();
 </script>
 </body>
 </html>

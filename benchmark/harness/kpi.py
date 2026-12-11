@@ -19,13 +19,20 @@ _MOD = {}
 def _module(scenario):
     exp = scenario["materialization"]["6tisch"]["config"].split("/")[1]
     if exp not in _MOD:
+        # analyze_poc_v3 reads its scenario at import time (V3_EXP), so each experiment gets its own module
+        # instance; otherwise a second scenario in the same process would be parsed with the first one's nodes.
+        import importlib.util
         os.environ["V3_EXP"] = exp
         sys.path.insert(0, os.path.join(WS, "scripts"))
         import matplotlib
         matplotlib.use("Agg")
-        import analyze_poc_v3 as a3
+        spec = importlib.util.spec_from_file_location("analyze_poc_v3__" + exp, os.path.join(WS, "scripts", "analyze_poc_v3.py"))
+        a3 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(a3)
         a3.set_run(scenario["measurement"]["duration_s"])
         summ = os.path.join(WS, "experiments", exp, "analysis", "summary.json")
+        if not os.path.exists(summ):   # new scenarios: same constant as the tree16_v3 Cooja corpus [PROPOSED]
+            summ = os.path.join(WS, "experiments", "pilot_v3_3sim", "analysis", "summary.json")
         l_data = json.load(open(summ))["l_data_mac_B"] if os.path.exists(summ) else a3.L_DATA_B
         _MOD[exp] = (a3, l_data)
     return _MOD[exp]

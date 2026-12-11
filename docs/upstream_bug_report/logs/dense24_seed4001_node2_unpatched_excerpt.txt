@@ -1,0 +1,21 @@
+# T_dense_24n (24 nodes), Orchestra, unpatched, Cooja seed 4001, node 2: chronological excerpt of benchmark/results/runs/t_dense_24n/orchestra/cooja/R1_light/seed_4001/COOJA.testlog
+28598000 ID:2 [INFO: TSCH Queue] update time source: (NULL LL addr) -> 0003.0003.0003.0003
+28598000 ID:2 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=3 ch=0 addr=ffff.ffff.ffff.ffff
+28598000 ID:2 [INFO: TSCH      ] association done (1), sec 0, PAN ID abcd, asn-0.ade, jp 6, timeslot id 0, hopping id 0, slotframe len 0 with 0 links, from 0003.0003.0003.0003
+37666128 ID:2 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=1 ch=0 addr=ffff.ffff.ffff.ffff
+38596128 ID:2 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=3 ch=0 addr=ffff.ffff.ffff.ffff
+51107960 ID:2 [INFO: RPL       ] parent switch: (NULL IP addr) -> fe80::201:1:1:1
+51107960 ID:2 [INFO: TSCH Queue] update time source: 0003.0003.0003.0003 -> 0001.0001.0001.0001
+51107960 ID:2 [INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=3 ch=0 addr=ffff.ffff.ffff.ffff
+51107960 ID:2 [INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=3 ch=0 addr=ffff.ffff.ffff.ffff
+51107960 ID:2 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=1 ch=0 addr=ffff.ffff.ffff.ffff
+57747960 ID:2 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=9 ch=0 addr=ffff.ffff.ffff.ffff
+1372957000 ID:2 [INFO: TSCH      ] send packet to 0003.0003.0003.0003 with seqno 236, queue 10/16 10/10, len 21 100
+1384717000 ID:2 [ERR : TSCH Queue] ! add packet failed: 0 0x7c0694435380 1 (nil) (nil)
+1391396712 ID:2 [ERR : TSCH Queue] ! add packet failed: 0 0x7c0694435530 6 (nil) (nil)
+1391396712 ID:2 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 237, queue 0/16 10/10
+1391396712 ID:2 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 136
+1396496712 ID:2 [ERR : TSCH Queue] ! add packet failed: 0 0x7c0694435530 6 (nil) (nil)
+1396496712 ID:2 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 238, queue 0/16 10/10
+1396496712 ID:2 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 136
+1396761000 ID:2 [ERR : TSCH Queue] ! add packet failed: 0 0x7c0694435380 1 (nil) (nil)

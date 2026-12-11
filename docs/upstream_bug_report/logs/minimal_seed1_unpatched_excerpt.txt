@@ -1,0 +1,67 @@
+# Unpatched minimal reproducer, Cooja --random-seed=1, node 3 (N) only; chronological excerpt of COOJA.testlog
+294364000 ID:3 [INFO: TSCH Queue] update time source: (NULL LL addr) -> 0002.0002.0002.0002
+294364000 ID:3 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=2 ch=0 addr=ffff.ffff.ffff.ffff
+294364000 ID:3 [INFO: TSCH      ] association done (1), sec 0, PAN ID abcd, asn-0.72c4, jp 2, timeslot id 0, hopping id 0, slotframe len 0 with 0 links, from 0002.0002.0002.0002
+322654128 ID:3 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=2 ch=0 addr=ffff.ffff.ffff.ffff
+326305960 ID:3 [INFO: RPL       ] parent switch: (NULL IP addr) -> fe80::202:2:2:2
+356440000 SCRIPT: moved node 3 to (30,30)
+437354128 ID:3 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=1 ch=0 addr=ffff.ffff.ffff.ffff
+446485960 ID:3 [INFO: RPL       ] parent switch: fe80::202:2:2:2 -> fe80::201:1:1:1
+446485960 ID:3 [INFO: TSCH Queue] update time source: 0002.0002.0002.0002 -> 0001.0001.0001.0001
+446485960 ID:3 [INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=2 ch=0 addr=ffff.ffff.ffff.ffff
+446485960 ID:3 [INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=2 ch=0 addr=ffff.ffff.ffff.ffff
+446485960 ID:3 [INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=1 ch=0 addr=ffff.ffff.ffff.ffff
+1107327000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 11 min ago
+1107327000 ID:3 [INFO: TSCH      ] send packet to 0002.0002.0002.0002 with seqno 161, queue 6/16 7/10, len 21 100
+1120744000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 11 min ago
+1120744000 ID:3 [INFO: TSCH      ] send packet to 0002.0002.0002.0002 with seqno 163, queue 7/16 7/10, len 21 100
+1128900000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 11 min ago
+1128900000 ID:3 [INFO: TSCH      ] send packet to 0002.0002.0002.0002 with seqno 165, queue 8/16 8/10, len 21 100
+1143067000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 11 min ago
+1143067000 ID:3 [INFO: TSCH      ] send packet to 0002.0002.0002.0002 with seqno 167, queue 9/16 9/10, len 21 100
+1153919000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 11 min ago
+1153919000 ID:3 [INFO: TSCH      ] send packet to 0002.0002.0002.0002 with seqno 169, queue 10/16 10/10, len 21 100
+1156633000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+1156633000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 170, queue 0/16 10/10
+1156633000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+1162604000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523c980 13 (nil) (nil)
+1162604000 ID:3 [ERR : TSCH      ] ! could not enqueue EB packet
+1165899000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 12 min ago
+1165899000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523caa0 10 (nil) (nil)
+1165899000 ID:3 [ERR : TSCH      ] ! can't send packet to 0002.0002.0002.0002 with seqno 171, queue 10/16 10/10
+1165899000 ID:3 [INFO: RPL       ] packet sent to 0002.0002.0002.0002, status 6, tx 1, new link metric 128
+1166395000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+1166395000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 172, queue 0/16 10/10
+1166395000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+1176853000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523c980 13 (nil) (nil)
+1176853000 ID:3 [ERR : TSCH      ] ! could not enqueue EB packet
+1177171000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+1177171000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 173, queue 0/16 10/10
+1177171000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+1178355000 ID:3 [INFO: RPL       ] probing fe80::202:2:2:2  last tx 12 min ago
+1178355000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523caa0 10 (nil) (nil)
+1178355000 ID:3 [ERR : TSCH      ] ! can't send packet to 0002.0002.0002.0002 with seqno 174, queue 10/16 10/10
+1178355000 ID:3 [INFO: RPL       ] packet sent to 0002.0002.0002.0002, status 6, tx 1, new link metric 128
+2152485000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+2152485000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 17, queue 0/16 10/10
+2152485000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+2154270000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+2154270000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 18, queue 0/16 10/10
+2154270000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+2154947000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+2154947000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 19, queue 0/16 10/10
+2154947000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+2158053000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+2158053000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 20, queue 0/16 10/10
+2158053000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+2159407000 ID:3 [ERR : TSCH Queue] ! add packet failed: 0 0x7b161523cb30 8 (nil) (nil)
+2159407000 ID:3 [ERR : TSCH      ] ! can't send packet to 0001.0001.0001.0001 with seqno 21, queue 0/16 10/10
+2159407000 ID:3 [INFO: RPL       ] packet sent to 0001.0001.0001.0001, status 6, tx 1, new link metric 128
+2159408000 ID:3 [WARN: RPL       ] local repair (DAO max rtx)
+2159408000 ID:3 [INFO: RPL       ] parent switch: fe80::201:1:1:1 -> (NULL IP addr)
+2159408000 ID:3 [INFO: TSCH Queue] update time source: 0001.0001.0001.0001 -> (NULL LL addr)
+2159408000 ID:3 [INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=1 ch=0 addr=ffff.ffff.ffff.ffff
+2159408000 ID:3 [INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=1 ch=0 addr=ffff.ffff.ffff.ffff
+...
+REPRO queue_errors=1828 first_error_s=1156.6 eb_enqueue_errors=152 moved_s=356.3 N_parent_switch_s=446.5 N_app_tx=305 root_rx_from_N=97 N_app_tx_after2700s=89 root_rx_from_N_after2700s=11
+REPRO RESULT: FAIL (bug reproduced)

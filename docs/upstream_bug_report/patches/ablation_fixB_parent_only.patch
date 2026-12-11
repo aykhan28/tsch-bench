@@ -1,0 +1,21 @@
+diff --git a/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c b/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
+index f1c0884af..c1af19be1 100644
+--- a/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
++++ b/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
+@@ -109,11 +109,14 @@ neighbor_updated(const linkaddr_t *linkaddr, uint8_t is_added)
+ static int
+ select_packet(uint16_t *slotframe, uint16_t *timeslot, uint16_t *channel_offset)
+ {
+-  /* Select data packets we have a unicast link to */
++  /* Select only data packets to the time source (RPL parent). Unicast to other
++   * neighbors (siblings, children) falls through to default_common. */
+   const linkaddr_t *dest = packetbuf_addr(PACKETBUF_ADDR_RECEIVER);
++  const linkaddr_t *ts_addr = tsch_queue_get_nbr_address(tsch_queue_get_time_source());
+   if(packetbuf_attr(PACKETBUF_ATTR_FRAME_TYPE) == FRAME802154_DATAFRAME
+      && !orchestra_is_root_schedule_active(dest)
+-     && !linkaddr_cmp(dest, &linkaddr_null)) {
++     && !linkaddr_cmp(dest, &linkaddr_null)
++     && ts_addr != NULL && linkaddr_cmp(dest, ts_addr)) {
+     if(slotframe != NULL) {
+       *slotframe = slotframe_handle;
+     }

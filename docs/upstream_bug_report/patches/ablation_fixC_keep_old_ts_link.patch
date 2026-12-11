@@ -1,0 +1,26 @@
+diff --git a/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c b/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
+index f1c0884af..4eaa63e1b 100644
+--- a/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
++++ b/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
+@@ -44,6 +44,7 @@
+ #include "orchestra.h"
+ #include "net/ipv6/uip-ds6-route.h"
+ #include "net/packetbuf.h"
++#include "net/ipv6/uip-ds6-nbr.h"
+ 
+ static uint16_t slotframe_handle = 0;
+ static struct tsch_slotframe *sf_unicast;
+@@ -135,7 +136,12 @@ new_time_source(const struct tsch_neighbor *old, const struct tsch_neighbor *new
+   if(new != old) {
+     const linkaddr_t *old_addr = tsch_queue_get_nbr_address(old);
+     const linkaddr_t *new_addr = tsch_queue_get_nbr_address(new);
+-    remove_uc_link(old_addr);
++    /* Keep the Tx link of the old time source if it is still a neighbor: it was
++     * also installed by neighbor_updated(), and remove_uc_link() removes every
++     * link at that timeslot. */
++    if(old_addr != NULL && uip_ds6_nbr_ll_lookup((const uip_lladdr_t *)old_addr) == NULL) {
++      remove_uc_link(old_addr);
++    }
+     add_uc_link(new_addr);
+   }
+ }

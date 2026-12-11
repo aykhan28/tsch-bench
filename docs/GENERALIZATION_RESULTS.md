@@ -171,15 +171,18 @@ Tarih: 2026-12-11. Cooja/Contiki-NG bu çalışmada **high-fidelity reference si
   - Kök tarafında hiç hata yok. Hava arayüzünde max-retry'dan düşen paket de yok.
   - Bu durum T_dense_24n'deki Orchestra Cooja koşularının **10/10'unda** görülüyor. tree16_v3 (30 koşu), T_small_10n ve T_deep_20n'de (10'ar koşu) Orchestra Cooja koşularının **hiçbirinde** görülmüyor.
 - **Mekanizma (kod)** `[VERIFIED]`:
-  - Kaynak: agy, `docs/tmp/orchestra_rpl_ns_nonparent_unicast_20261211.md`. İki kritik aralığı `sed -n` ile kendim okudum.
-  - `orchestra-rule-unicast-per-neighbor-rpl-ns.c:109-130` (`select_packet`): Kural, TX bağı olup olmadığına bakmadan her unicast veri çerçevesine alıcının hash slotunu damgalıyor.
-  - TX bağı yalnızca zaman kaynağı (ebeveyn) için ve `uip-ds6-nbr` komşu tablosu callback'leriyle kuruluyor.
-  - `TSCH_WITH_LINK_SELECTOR` etkin olduğu için damgalı paket `default_common` paylaşımlı hücresinden gönderilemiyor (`tsch-queue.c:463-484`, `tsch-slot-operation.c:241-254`).
-  - Sonuç: Bağı olmayan bir komşuya giden paket kuyrukta süresiz bekliyor ve düğümün ortak `QUEUEBUF_NUM` havuzunu tüketiyor.
-- **Yorum** `[HYPOTHESIS]`:
-  - **Neden yalnızca bu topolojide?** Halka geometrisinde derinlik-1 düğümleri birbirini duyuyor. Bu yüzden RPL kardeşleri yokluyor, ve kardeş o an DS6 komşu tablosunda değilse TX bağı oluşmuyor. tree16, small ve deep topolojilerinde aynı derinlikteki düğümler arasında iletişim bağı yok, dolayısıyla tetikleyici de yok.
-  - **Neden TSCH-Sim'de yok?** TSCH-Sim'in `rpl_ns` kuralı her unicast slota TX|SHARED kuruyor. Bu, v1.0'da `submission.json` içinde beyan edilmiş bir sapma ve TSCH-Sim'in bu çöküşü üretmemesini açıklıyor.
-  - **Neden 6TiSCH portunda yok?** Port, TX hücresini talep üzerine açıyor.
+  - Kaynak: `docs/upstream_bug_report/VALIDATION_REPORT.md` §1. Kod yolu satır satır okundu, loglarla eşleştirildi ve 3 düğümlü minimal reproducer ile ayrıca doğrulandı (yamasız 5/5 FAIL). Bu madde v1.2'deki "kardeş DS6 tablosunda değil" hipotezinin yerini alıyor; o hipotez yanlıştı.
+  - **Çift bağ:** `add_uc_link()` (`orchestra-rule-unicast-per-neighbor-rpl-ns.c:73-87`) TX|SHARED bağını `do_remove = 0` ile ekliyor. Kardeş hem zaman kaynağı (`new_time_source()`, satır 139) hem DS6 komşusu (`neighbor_updated()`, satır 100-107) olduğu için aynı hücreye iki bağ kuruluyor.
+    - Seed 4001, ID 2: t = 28,6 s ve 38,6 s'de ts=3'e iki ayrı `add_link sf=1 opt=Tx|Sh` satırı var.
+  - **İkisinin birden silinmesi:** İlk RPL ebeveyni kök olunca (t = 51,1 s) `new_time_source()` → `remove_uc_link(ID 3)` (satır 138) → `tsch_schedule_remove_link_by_offsets()` (satır 94; `tsch-schedule.c:345-364`) o hücredeki **iki bağı birden** siliyor. Logda aynı zaman damgalı iki `remove_link sf=1 ... ts=3` satırı var.
+  - **Bağ geri gelmiyor:** ID 3 DS6 komşusu olarak kaldığı için `neighbor_updated()` bir daha çağrılmıyor.
+  - **Paketler takılıyor:** `select_packet()` (satır 109-130) TX bağı olup olmadığına bakmadan çerçeveyi sf=1 ve kardeşin slotuyla damgalıyor. `TSCH_WITH_LINK_SELECTOR` etkin olduğu için damgalı paket `default_common` hücresinden gönderilemiyor (`tsch-queue.c:434-443`).
+    - Kardeşin link istatistikleri 10 dk sonra bayatlayınca (`link-stats.c:50`) RPL-Lite onu unicast DIO ile yokluyor (`rpl-timers.c:375-`). Bu paketler süresiz bekliyor ve `QUEUEBUF_NUM` havuzunu tüketiyor.
+  - **Düzeltme:** `docs/upstream_bug_report/fix_orchestra_rpl_ns.patch` (`select_packet` için TX bağı kontrolü + eski zaman kaynağı hâlâ DS6 komşusuysa bağını koruma). T_dense_24n R1_light'ta çöküş 5/5 → 0/5. tree16_v3'te seed başına KPI'lar değişmedi.
+- **Yorum**:
+  - **Neden yalnızca bu topolojide?** `[VERIFIED]` Halka geometrisinde derinlik-1 düğümleri birbirini duyuyor. Bir düğüm TSCH'ye bir kardeşin EB'si üzerinden katılıyor (zaman kaynağı kardeş), ama ilk RPL ebeveyni olarak kökü seçiyor. Yukarıdaki zincir bu zaman kaynağı değişiminde tetikleniyor. tree16, small ve deep topolojilerinde aynı derinlikteki düğümler birbirini duymuyor, bu yüzden "kardeş üzerinden katıl, kökü ebeveyn seç" sırası oluşmuyor.
+  - **Neden TSCH-Sim'de yok?** `[HYPOTHESIS]` TSCH-Sim'in `rpl_ns` kuralı her unicast slota TX|SHARED kuruyor. Bu, v1.0'da `submission.json` içinde beyan edilmiş bir sapma ve TSCH-Sim'in bu çöküşü üretmemesini açıklıyor.
+  - **Neden 6TiSCH portunda yok?** `[HYPOTHESIS]` Port, TX hücresini talep üzerine açıyor.
   - **Değerlendirme:** Bu çöküş, "kaynak simülatörün bir çizelgeleyicinin çöküş riskini göremediği" durumun somut ve kaynak koduna kadar izlenmiş bir örneği. Beyan edilen port sapmalarının topolojiye bağlı sonuçları olabileceğini gösteriyor.
 
 ## 5. Sıfır-ayar (zero-shot) out-of-topology M2 testi (Adım 3.2)
@@ -244,6 +247,6 @@ Hücre bazında tahmin ve gözlem karşılaştırması `tables.md` Tablo G-7'de.
 
 ## 7. Sonraki adımlar `[PROPOSED]`
 
-- **Orchestra `rpl_ns` tıkanması:** Contiki-NG'de iki düzeltme sınanabilir. (i) `select_packet` yalnızca TX bağı olan komşular için 1 döndürsün. (ii) Kardeşlere giden unicast paketler `default_common`'a düşsün. Bunun ardından T_dense_24n yeniden koşulmalı. Bu düzeltme bir upstream hata raporu adayı.
+- **Orchestra `rpl_ns` tıkanması:** Tamamlandı (`v1.3-upstream-bug-report`). İki aday ve kök neden düzeltmesi sınandı; sonuçlar `docs/upstream_bug_report/VALIDATION_REPORT.md` dosyasında. Upstream issue ve PR gönderimi bekliyor.
 - **Çöküş indeksi:** V4-C1 için ρ_eff'i düğüm başına normalize etmek ve kök komşuluğu yoğunluğunu öznitelik olarak eklemek. Ardından 4 topoloji ile leave-one-topology-out testi yapmak.
 - **DC kalibrasyonu:** Bir topoloji ve çizelgeleyici sınıfı ortak değişkeniyle (ör. adanmış / otonom / paylaşımlı) hiyerarşik bir M2-DC modeli kurmak.

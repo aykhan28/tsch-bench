@@ -1,6 +1,6 @@
 # Orchestra `rpl_ns`: unicast to a former time source is never sent and blocks the whole TSCH queue
 
-## Summary
+## Bug description
 
 The Orchestra rule `unicast_per_neighbor_rpl_ns` can leave a node with a neighbor for which no Tx link exists in the unicast slotframe.
 
@@ -10,41 +10,18 @@ The frames stay in the neighbor queue for good. They use up the node-wide `QUEUE
 
 The usual trigger is a time-source change away from a neighbor that is still a neighbor. A node joins TSCH through a sibling, then picks a different node as RPL parent, and `new_time_source()` removes the Tx link at the sibling's timeslot. Later RPL-Lite probes the sibling with unicast DIOs, and those probes are the frames that get stuck.
 
-## Version
+## Environment / version
 
-- Contiki-NG `develop` @ `0c5e78b9f08f6a022acb09847865619155271bb8` (2026-12-08, merge of #3347)
+- Contiki-NG `develop` @ `0c5e78b9f08f6a022acb09847865619155271bb8` (2026-12-08, merge of #3347). Re-checked on the current `develop` @ `b6492b297` (2026-12-09): the reproducer fails there in the same way (5/5 seeds, identical numbers), and with the proposed patch applied it passes (5/5).
 - Cooja submodule @ `fabff3ee41eeeb6f3de7bd11f7c9cdf0a7d7dfc4`
 - Target `cooja` (native motes), RPL-Lite (non-storing), default Orchestra rules (`eb_per_time_source`, `unicast_per_neighbor_rpl_ns`, `default_common`), `TSCH_WITH_LINK_SELECTOR` = 1 (default with Orchestra)
 - Host: Ubuntu 24.04 (WSL2), gcc for the `cooja` target, Cooja run with OpenJDK 25
 
-## Root cause
-
-All line numbers refer to the commit above.
-
-1. **Duplicate Tx links at one cell.**
-   - `add_uc_link()` (`os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c:73-87`) adds a `TX|SHARED` link at the neighbor's timeslot with `do_remove = 0`.
-   - It is called both from `new_time_source()` (line 139) and from `neighbor_updated()` (lines 100-107, through the DS6 callback in `os/net/ipv6/uip-ds6-nbr.c:69-72,193-194`).
-   - So a neighbor that is both the time source and a DS6 neighbor gets two identical links at `(ts, 0)`.
-2. **The time-source change removes all of them.**
-   - `new_time_source()` calls `remove_uc_link(old_addr)` (line 138), which calls `tsch_schedule_remove_link_by_offsets()` (line 94).
-   - That function removes *every* link at that timeslot and channel offset (`os/net/mac/tsch/tsch-schedule.c:345-364`, "remove all matching links").
-   - The old time source is usually still a DS6 neighbor, so `neighbor_updated()` is never called again and its link is never restored. (The same removal also takes out the link of any other neighbor that hashes to the same timeslot.)
-3. **The rule keeps claiming frames for that neighbor.**
-   - `select_packet()` (lines 109-130) returns 1 for any unicast data frame whose receiver is non-null and not covered by the root rule. It does not check that a Tx link exists.
-   - `orchestra_callback_packet_ready()` stops at the first rule that returns 1 (`os/services/orchestra/orchestra.c:141-148`) and writes the stamp into packetbuf attributes (lines 150-154). `default_common` is never consulted.
-4. **The link selector will not use the shared cell.**
-   - `tsch_queue_get_packet_for_nbr()` (`os/net/mac/tsch/tsch-queue.c:434-443`) refuses a packet whose stamped slotframe or timeslot differs from the link's.
-   - The packet stays at the head of its neighbor queue. There is no timeout, and `tsch_queue_free_unused_neighbors()` does not free non-empty queues.
-5. **One stalled queue starves the node.**
-   - The per-neighbor ring is `QUEUEBUF_CONF_NUM` rounded up to a power of two (`os/net/mac/tsch/tsch-conf.h:290-306`). For 10 that gives 16, which holds 15, so a single stalled neighbor can absorb all 10 buffers.
-   - With a power-of-two `QUEUEBUF_CONF_NUM` (8, or Cooja's 64) it absorbs N−1 buffers, and the node keeps going with one free buffer, badly degraded.
-   - RPL-Lite keeps generating new frames for that neighbor. Its link statistics never refresh, so after `FRESHNESS_EXPIRATION_TIME` (10 min, `os/net/link-stats.c:50`) `get_probing_target()` (`os/net/routing/rpl-lite/rpl-timers.c:375-`) picks it again and again.
-
-For comparison, the storing-mode rule only claims frames for neighbors it has a link to: `neighbor_has_uc_link()` in `orchestra-rule-unicast-per-neighbor-rpl-storing.c:89-107,200`. Everything else falls through to `default_common`.
-
 ## Steps to reproduce (3 nodes, about 20 s wall-clock)
 
-The reproducer is attached (`reproducer/`). The application sources are unmodified copies of `examples/rpl-udp`.
+Reproducer files and log excerpts: GIST_URL
+
+The application sources are unmodified copies of `examples/rpl-udp`.
 
 `project-conf.h` (essential lines):
 
@@ -72,14 +49,15 @@ What happens during the run:
 
 1. N joins TSCH through S and takes S as its RPL parent.
 2. 30 s later the test script moves N to (30, 30), where it hears both the root and S.
-3. RPL switches N's parent to the root. The rest unfolds as described above.
+3. RPL switches N's parent to the root. The rest unfolds as described under "Root cause" below.
 
 The script fails the test if any node logs `! add packet failed` or `! can't send packet`.
 
 To run it:
 
 ```sh
-cp -r reproducer examples/orchestra-rpl-ns-repro && cd examples/orchestra-rpl-ns-repro
+# download the gist files into examples/orchestra-rpl-ns-repro/, then:
+cd examples/orchestra-rpl-ns-repro
 java --enable-native-access=ALL-UNNAMED -jar ../../tools/cooja/build/libs/cooja.jar --no-gui \
      --cooja=../../tools/cooja --contiki=../.. --logdir=. --random-seed=1 orchestra-rpl-ns-repro.csc
 grep REPRO COOJA.testlog
@@ -97,7 +75,7 @@ Unicast frames to a neighbor without a dedicated Tx link should go out in the `d
 
 ## Observed behavior
 
-Unpatched, node 3, Cooja `--random-seed=1`, excerpt (full excerpt in `logs/minimal_seed1_unpatched_excerpt.txt`):
+Unpatched, node 3, Cooja `--random-seed=1`, excerpt (full excerpt `minimal_seed1_unpatched_excerpt.txt` in the gist):
 
 ```
  294364000 ID:3 [INFO: TSCH Queue] update time source: (NULL LL addr) -> 0002.0002.0002.0002
@@ -128,7 +106,7 @@ Results over 5 seeds (60 min simulated):
 |---|---|---|---|
 | unpatched, probing 10 s | **5/5** | 810–1157 | 74–175 / 178–338 |
 | unpatched, stock probing 90 s | **5/5** | 1464–1924 | 175–242 / 206–335 |
-| patched (`fix_orchestra_rpl_ns.patch`) | 0/5 | – | 328–354 / 328–354 (100 %) |
+| patched (proposed fix below) | 0/5 | – | 328–354 / 328–354 (100 %) |
 
 ### Static topology (no mobility)
 
@@ -136,15 +114,107 @@ We first saw this in a 24-node static topology: root at the center, a dense ring
 
 - The failure appeared in **10 of 10** Cooja runs (5 seeds × 2 traffic loads).
 - In 2–4 depth-1 nodes per run, the whole subtree lost connectivity, and network PDR fell to 0.68–0.92.
-- The mechanism was identical: association through a ring neighbor, then the first RPL parent is the root, which removes the link to the ring neighbor (`logs/dense24_seed4001_node2_unpatched_excerpt.txt`). Later probes to that neighbor stall and the queue reads `queue 0/16 10/10`.
+- The mechanism was identical: association through a ring neighbor, then the first RPL parent is the root, which removes the link to the ring neighbor (`dense24_seed4001_node2_unpatched_excerpt.txt` in the gist). Later probes to that neighbor stall and the queue reads `queue 0/16 10/10`.
 - In topologies where nodes at the same depth do not hear each other, the failure never appeared (50 runs).
+
+## Root cause
+
+All line numbers refer to `0c5e78b9` (unchanged on current `develop`).
+
+1. **Duplicate Tx links at one cell.**
+   - `add_uc_link()` (`os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c:73-87`) adds a `TX|SHARED` link at the neighbor's timeslot with `do_remove = 0`.
+   - It is called both from `new_time_source()` (line 139) and from `neighbor_updated()` (lines 100-107, through the DS6 callback in `os/net/ipv6/uip-ds6-nbr.c:69-72,193-194`).
+   - So a neighbor that is both the time source and a DS6 neighbor gets two identical links at `(ts, 0)`.
+2. **The time-source change removes all of them.**
+   - `new_time_source()` calls `remove_uc_link(old_addr)` (line 138), which calls `tsch_schedule_remove_link_by_offsets()` (line 94).
+   - That function removes *every* link at that timeslot and channel offset (`os/net/mac/tsch/tsch-schedule.c:345-364`, "remove all matching links").
+   - The old time source is usually still a DS6 neighbor, so `neighbor_updated()` is never called again and its link is never restored. (The same removal also takes out the link of any other neighbor that hashes to the same timeslot.)
+3. **The rule keeps claiming frames for that neighbor.**
+   - `select_packet()` (lines 109-130) returns 1 for any unicast data frame whose receiver is non-null and not covered by the root rule. It does not check that a Tx link exists.
+   - `orchestra_callback_packet_ready()` stops at the first rule that returns 1 (`os/services/orchestra/orchestra.c:141-148`) and writes the stamp into packetbuf attributes (lines 150-154). `default_common` is never consulted.
+4. **The link selector will not use the shared cell.**
+   - `tsch_queue_get_packet_for_nbr()` (`os/net/mac/tsch/tsch-queue.c:434-443`) refuses a packet whose stamped slotframe or timeslot differs from the link's.
+   - The packet stays at the head of its neighbor queue. There is no timeout, and `tsch_queue_free_unused_neighbors()` does not free non-empty queues.
+5. **One stalled queue starves the node.**
+   - The per-neighbor ring is `QUEUEBUF_CONF_NUM` rounded up to a power of two (`os/net/mac/tsch/tsch-conf.h:290-306`). For 10 that gives 16, which holds 15, so a single stalled neighbor can absorb all 10 buffers.
+   - With a power-of-two `QUEUEBUF_CONF_NUM` (8, or Cooja's 64) it absorbs N−1 buffers, and the node keeps going with one free buffer, badly degraded.
+   - RPL-Lite keeps generating new frames for that neighbor. Its link statistics never refresh, so after `FRESHNESS_EXPIRATION_TIME` (10 min, `os/net/link-stats.c:50`) `get_probing_target()` (`os/net/routing/rpl-lite/rpl-timers.c:375-`) picks it again and again.
+
+For comparison, the storing-mode rule only claims frames for neighbors it has a link to: `neighbor_has_uc_link()` in `orchestra-rule-unicast-per-neighbor-rpl-storing.c:89-107,200`. Everything else falls through to `default_common`.
 
 ## Proposed fix
 
-Patch: `fix_orchestra_rpl_ns.patch` (one file, +26/−3):
+Patch (one file, `os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c`, +26/−3):
 
 - **`select_packet()` guard.** Claim a unicast frame only if a Tx link exists in the unicast slotframe at the receiver's timeslot (`has_tx_link_to()`). Otherwise return 0, so the frame falls through to `default_common`. This mirrors the storing rule, and it also covers hash collisions and any other path that removes links.
 - **`new_time_source()`.** Remove the old time source's link only if it is no longer a DS6 neighbor (`uip_ds6_nbr_ll_lookup()`). Its link was also installed by `neighbor_updated()`, and `remove_uc_link()` would otherwise delete that too.
+
+<details><summary>Patch</summary>
+
+```diff
+diff --git a/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c b/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
+index f1c0884af..678ee150e 100644
+--- a/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
++++ b/os/services/orchestra/orchestra-rule-unicast-per-neighbor-rpl-ns.c
+@@ -44,6 +44,7 @@
+ #include "orchestra.h"
+ #include "net/ipv6/uip-ds6-route.h"
+ #include "net/packetbuf.h"
++#include "net/ipv6/uip-ds6-nbr.h"
+ 
+ static uint16_t slotframe_handle = 0;
+ static struct tsch_slotframe *sf_unicast;
+@@ -106,14 +107,31 @@ neighbor_updated(const linkaddr_t *linkaddr, uint8_t is_added)
+   }
+ }
+ /*---------------------------------------------------------------------------*/
++/* Is there a Tx link in the unicast slotframe at the timeslot of this neighbor? */
++static int
++has_tx_link_to(const linkaddr_t *addr)
++{
++  uint16_t timeslot = get_node_timeslot(addr);
++  struct tsch_link *l = list_head(sf_unicast->links_list);
++  while(l != NULL) {
++    if(l->timeslot == timeslot && (l->link_options & LINK_OPTION_TX)) {
++      return 1;
++    }
++    l = list_item_next(l);
++  }
++  return 0;
++}
++/*---------------------------------------------------------------------------*/
+ static int
+ select_packet(uint16_t *slotframe, uint16_t *timeslot, uint16_t *channel_offset)
+ {
+-  /* Select data packets we have a unicast link to */
++  /* Select data packets we have a unicast link to. Packets to a neighbor without
++   * a Tx link fall through to the next rule (default_common). */
+   const linkaddr_t *dest = packetbuf_addr(PACKETBUF_ADDR_RECEIVER);
+   if(packetbuf_attr(PACKETBUF_ATTR_FRAME_TYPE) == FRAME802154_DATAFRAME
+      && !orchestra_is_root_schedule_active(dest)
+-     && !linkaddr_cmp(dest, &linkaddr_null)) {
++     && !linkaddr_cmp(dest, &linkaddr_null)
++     && has_tx_link_to(dest)) {
+     if(slotframe != NULL) {
+       *slotframe = slotframe_handle;
+     }
+@@ -135,7 +153,12 @@ new_time_source(const struct tsch_neighbor *old, const struct tsch_neighbor *new
+   if(new != old) {
+     const linkaddr_t *old_addr = tsch_queue_get_nbr_address(old);
+     const linkaddr_t *new_addr = tsch_queue_get_nbr_address(new);
+-    remove_uc_link(old_addr);
++    /* Keep the Tx link of the old time source if it is still a neighbor: it was
++     * also installed by neighbor_updated(), and remove_uc_link() removes every
++     * link at that timeslot. */
++    if(old_addr != NULL && uip_ds6_nbr_ll_lookup((const uip_lladdr_t *)old_addr) == NULL) {
++      remove_uc_link(old_addr);
++    }
+     add_uc_link(new_addr);
+   }
+ }
+```
+
+</details>
 
 We validated each part separately and together.
 
@@ -152,7 +222,7 @@ We validated each part separately and together.
 
 - Each part on its own, and both together, take the failure rate from 5/5 to 0/5.
 
-**24-node topology above (Cooja, 5 seeds, light load):**
+**24-node static topology (Cooja, 5 seeds, light load):**
 
 - Collapse goes from 5/5 to 0/5 for each part alone and for the combination. Network PDR is 1.000 in every run, with zero queue errors.
 - Latency is unchanged (median 0.24 s), and so are duty cycle (2.76 %) and control-traffic rate.
@@ -163,4 +233,4 @@ We validated each part separately and together.
 
 We also tried a third variant: let the rule claim only frames to the time source, and send everything else, children included, through `default_common`. It fixes the stall too, but it moves all non-parent unicast into the shared cell. On the 24-node topology median latency rose by about 23 ms (0.263 s vs 0.240 s), and per-seed latencies changed on the 16-node tree. We do not propose it.
 
-A PR with the patch can follow if this direction looks right to the maintainers.
+I will open a PR with this patch and link it here.

@@ -97,7 +97,8 @@ Notlar:
 
 | Dosya | İçerik |
 |---|---|
-| `GITHUB_ISSUE.md` | İngilizce upstream issue metni |
+| `GITHUB_ISSUE.md` | İngilizce upstream issue metni (ilk satır başlık, gövde 3. satırdan başlıyor) |
+| `PR_DESCRIPTION.md`, `PR_COMMIT_MSG.txt` | PR açıklaması (`ISSUE_NUMBER` yer tutucusu) ve commit mesajı |
 | `fix_orchestra_rpl_ns.patch` | Önerilen yama (Fix A+C; `git apply --check` temiz, +26/−3) |
 | `patches/ablation_fix{A,B,C}_*.patch` | Ablasyon yamaları |
 | `reproducer/` | Minimal Cooja reproducer (`.csc`, `project-conf.h`, `Makefile`, rpl-udp kaynakları, README) |
@@ -105,6 +106,22 @@ Notlar:
 | `data/` | Minimal koşu özetleri, dense ve tree16 KPI kayıtları (jsonl) |
 | `scripts/` | `run_repro.sh` (minimal koşucu, overlay destekli), `dense_fix.py` (adaptör tabanlı dense/tree16 koşucusu). İkisi de scratchpad yollarını sabit kodluyor; yeniden kullanırken `S=` / `OVL` değişkenleri düzenlenmeli. |
 
-## 5. Açık nokta
+## 5. Upstream öncesi kontroller (2026-12-11) `[VERIFIED]`
 
-`docs/GENERALIZATION_RESULTS.md` §4'teki "Yorum" maddesi (DS6 tablosunda olmama hipotezi) bu raporla düzeltilmiş oldu. O dosyanın kendisi bu commit'te değiştirilmedi.
+- **Güncel upstream:** `origin/develop` @ `b6492b297` (2026-12-09), pinimizden 14 commit ileride. Aradaki commit'ler Orchestra, TSCH, RPL-Lite, `uip-ds6-nbr` veya link-stats dosyalarına dokunmuyor.
+  - Temiz bir `git archive` kopyasında reproducer'ı 5 seed ile yeniden koştum: yamasız 5/5 FAIL, yamalı 5/5 PASS. Sayılar pin üzerindeki koşularla birebir aynı.
+- **`git apply --check --whitespace=error`:** Pin üzerinde de, `origin/develop` üzerinde de uyarısız uygulanıyor.
+- **Derleme:** Yamalı `examples/6tisch/simple-node` (`MAKE_WITH_ORCHESTRA=1 WERROR=1`) `cooja`, `zoul` ve `nrf52840` hedeflerinde 0 uyarıyla derleniyor. Ardından depo `git checkout -- .` ile geri alındı.
+- **Kod stili** (`doc/project/Code-style.md`, mevcut dosya stili):
+  - 2 boşluk girinti, tab yok.
+  - Yalnızca `/* */` yorumlar. Contiki-NG örnek dosyası `//` kullanmıyor.
+  - `if(` ve `while(` parantezden önce boşluksuz.
+  - Yeni fonksiyon `static`, adı küçük harf ve alt çizgiyle.
+  - Ayırıcı yorum satırları mevcut dosyadakiyle aynı.
+  - Dosyadaki 100 karakteri aşan tek satır (67) yamadan önce de vardı.
+  - Uncrustify bu makinede kurulu değil. `tools/code-style/uncrustify-check-style.sh` **çalıştırılmadı** `[OPEN]`. Upstream CI'da stil kontrolü yapan bir iş akışı yok (`.github/workflows` içinde uncrustify geçmiyor).
+- **Issue şablonu:** `contiki-ng/contiki-ng` deposunda da, organizasyon düzeyindeki `.github` deposunda da issue şablonu yok (GitHub API, 2026-12-11). `GITHUB_ISSUE.md` bu yüzden standart başlıklarla yapılandırıldı: Bug description, Environment / version, Steps to reproduce, Expected behavior, Observed behavior, Root cause, Proposed fix.
+  - Reproducer dosyaları issue'ya gist bağlantısıyla eklenecek (`GIST_URL` yer tutucusu). Yama issue'da `<details>` bloğu içinde de veriliyor.
+- **Hedef dal:** `CONTRIBUTING`'e göre hata düzeltmeleri, aktif bir `release-X.Y` dalı varsa oraya gidiyor. `release-5.2` Ağustos 2026'da `master`'a birleştirilmiş, yani aktif değil. Hedef: `develop`.
+- **Reproducer temizliği:** `/home`, kullanıcı adı, scratchpad ya da `/tmp` yolu yok. Yollar yalnızca `[CONFIG_DIR]` ve `CONTIKI ?= ../..`. `udp-client.c` / `udp-server.c` upstream `examples/rpl-udp` ile bayt bayt aynı. Satır sonları LF.
+- `docs/GENERALIZATION_RESULTS.md` §4 bu rapordaki kök nedene göre güncellendi, §7 ise durum notuyla güncellendi.

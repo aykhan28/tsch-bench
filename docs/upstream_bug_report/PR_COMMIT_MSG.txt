@@ -1,0 +1,18 @@
+Orchestra rpl_ns: do not stall unicast to neighbors without a Tx link
+
+On a time-source change, new_time_source() calls remove_uc_link() for
+the old time source. tsch_schedule_remove_link_by_offsets() removes
+every link at that timeslot, including the one installed by
+neighbor_updated() for the same neighbor, which usually is still a DS6
+neighbor. Its Tx link is then never restored.
+
+select_packet() still stamps every unicast frame to that neighbor with
+the unicast slotframe and the neighbor's timeslot. With the TSCH link
+selector such frames cannot use the default_common cell, so they stay
+queued forever (e.g. RPL-Lite probing DIOs) and exhaust QUEUEBUF_NUM,
+after which all traffic of the node fails with MAC_TX_QUEUE_FULL.
+
+- Keep the old time source's link if it is still a DS6 neighbor.
+- Only claim frames for which a Tx link exists at the receiver's
+  timeslot; other frames fall through to the next rule (default_common),
+  as in the rpl_storing rule.

@@ -44,7 +44,7 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 | java | openjdk version "21.0.13.1" 2026-11-17 |
 | gradle (sistem) | YOK — sistemde kurulu değil. Cooja kendi wrapper'ını kullanır: `tools/cooja/gradlew` → Gradle 9.6.1 (doğrulandı, JVM 21) |
 | arm-none-eabi-gcc | arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009 |
-| agy CLI | `/home/ayhan/.local/bin/agy`, `agy --version` → 1.5.27; `agy -p` etkileşimsiz mod testi başarılı |
+| agy CLI | `~/.local/bin/agy`, `agy --version` → 1.5.27; `agy -p` etkileşimsiz mod testi başarılı |
 | git | git version 2.43.0 |
 
 ## 3. Çalışma Ortamı Notları (2026-12-09, Faz 2)

@@ -104,7 +104,7 @@ Notlar:
 | `reproducer/` | Minimal Cooja reproducer (`.csc`, `project-conf.h`, `Makefile`, rpl-udp kaynakları, README) |
 | `logs/` | Yamasız log kesitleri (minimal seed 1; dense seed 4001 ID:2) |
 | `data/` | Minimal koşu özetleri, dense ve tree16 KPI kayıtları (jsonl) |
-| `scripts/` | `run_repro.sh` (minimal koşucu, overlay destekli), `dense_fix.py` (adaptör tabanlı dense/tree16 koşucusu). İkisi de scratchpad yollarını sabit kodluyor; yeniden kullanırken `S=` / `OVL` değişkenleri düzenlenmeli. |
+| `scripts/` | `run_repro.sh` (minimal koşucu, overlay destekli), `dense_fix.py` (adaptör tabanlı dense/tree16 koşucusu). Çalışma alanı yolunu betiğin konumundan türetiyorlar. `dense_fix.py`, overlay ve çıktı kökünü `OVERLAY_ROOT` ortam değişkeninden alıyor (varsayılan `/tmp/tsch_overlay`). |
 
 ## 5. Upstream öncesi kontroller (2026-12-11) `[VERIFIED]`
 

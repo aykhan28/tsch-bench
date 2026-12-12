@@ -1,13 +1,13 @@
-"""Run T_dense_24n / R1_light / Orchestra on Cooja with an overlay rpl-ns rule file. Outputs -> scratchpad."""
+"""Run T_dense_24n / R1_light / Orchestra on Cooja with an overlay rpl-ns rule file. Overlays and outputs under $OVERLAY_ROOT."""
 import copy, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
-WS = "/home/ayhan/tsch_poc_workspace"
+WS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(WS, "benchmark"))
 from adapters import ADAPTERS, RunSpec
 from adapters.base import scenario_path
 from adapters import cooja  # noqa
 from harness.kpi import run_kpis
-S = "/tmp/claude-1000/s/204057506185/scratchpad"
+S = os.environ.get("OVERLAY_ROOT", "/tmp/tsch_overlay")   # holds <fix>/<rule file> overlays and run outputs
 F = "orchestra-rule-unicast-per-neighbor-rpl-ns.c"
 SCN = os.environ.get("SCN", "t_dense_24n")
 sc = json.load(open(scenario_path(SCN)))

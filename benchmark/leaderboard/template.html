@@ -37,6 +37,8 @@ h2 { font-size: 16px; margin: 32px 0 8px; font-weight: 620; }
   color: var(--text-secondary); white-space: nowrap; }
 .filters { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; padding: 12px 14px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
+.filters .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.filters .fld .lbl { display: inline-flex; align-items: center; }
 .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
 .filters select, .filters input[type=search] { font: inherit; color: var(--text-primary); background: var(--surface-1);
   border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; min-width: 140px; }
@@ -45,7 +47,7 @@ h2 { font-size: 16px; margin: 32px 0 8px; font-weight: 620; }
 .legend { display: flex; gap: 16px; align-items: center; font-size: 13px; margin: 6px 0 12px; flex-wrap: wrap; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 th { font-size: 12px; font-weight: 600; color: var(--text-secondary); position: sticky; top: 0; background: var(--surface-1);
   cursor: pointer; user-select: none; white-space: nowrap; }
 th.nosort { cursor: default; }
@@ -95,43 +97,60 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
 .form input { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
 .presets button { font: inherit; font-size: 12.5px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border);
   border-radius: 6px; padding: 4px 10px; margin: 0 6px 6px 0; cursor: pointer; }
+.info { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin: 0 0 0 4px; padding: 0;
+  border: 1px solid var(--border); border-radius: 50%; background: var(--surface-2); color: var(--text-secondary);
+  font: italic 700 10px/1 Georgia, "Times New Roman", serif; cursor: pointer; vertical-align: 1px; flex: none; }
+.info:hover, .info[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.info:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (pointer: coarse) { .info { width: 22px; height: 22px; font-size: 12px; } }
+#pop { position: fixed; z-index: 20; max-width: min(340px, calc(100vw - 16px)); background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+  font-size: 13px; line-height: 1.5; display: none; text-align: left; white-space: normal; font-weight: 400; }
+#pop h4 { margin: 0 0 4px; font-size: 13px; font-weight: 650; }
+#pop p { margin: 0; color: var(--text-secondary); }
+.lede { font-size: 15px; max-width: 860px; margin: 6px 0 6px; }
+.byline { color: var(--text-secondary); font-size: 12.5px; margin: 0 0 18px; }
+.byline a { color: var(--accent); }
+details.method { margin: 28px 0 0; max-width: 1000px; }
+details.method summary { cursor: pointer; font-weight: 620; font-size: 15px; }
+.objv { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .themebtn { float: right; font: inherit; font-size: 12px; color: var(--text-secondary); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="viz-root">
   <button class="themebtn" id="themebtn" type="button">Theme</button>
-  <h1>TSCH Benchmark Leaderboard</h1>
-  <p class="sub">Schedulers are ranked only on results from <b>Cooja/Contiki-NG, the high-fidelity reference simulator</b>, using the three-component evaluation from PoC v4.
-    The 6TiSCH Simulator and TSCH-Sim columns show how each scheduler behaves in those simulators. CSCS shows how closely each one agrees with Cooja.
-    <span id="gen"></span></p>
+  <h1>TSCH Scheduler Benchmark</h1>
+  <p class="lede">This page compares scheduling algorithms for low-power wireless (IEEE 802.15.4e TSCH) networks, the rules that decide when each device may transmit, on how reliably, quickly and efficiently they deliver data.
+    Every scheduler runs in three simulators: the ranking uses the most realistic one (Cooja)<button type="button" class="info" data-info="sims" aria-label="What is High-fidelity reference (Cooja) vs. abstract simulators (6TiSCH / TSCH-Sim)?" aria-expanded="false" aria-controls="pop">i</button>, and the other two show how far faster, simpler simulators can be trusted.</p>
+  <p class="byline"><span id="gen"></span> · <a href="https://github.com/aykhan28/tsch-bench">Source and data on GitHub</a></p>
 
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="lb" aria-selected="true">Leaderboard</button>
-    <button role="tab" data-tab="cs" aria-selected="false">Case studies</button>
-    <button role="tab" data-tab="tr" aria-selected="false">Paper Metric Translator</button>
-    <button role="tab" data-tab="gen" aria-selected="false">Generalization (topologies)</button>
+    <button type="button" role="tab" data-tab="lb" aria-selected="true">Leaderboard</button>
+    <button type="button" role="tab" data-tab="cs" aria-selected="false">Case studies</button>
+    <button type="button" role="tab" data-tab="tr" aria-selected="false">Paper Metric Translator</button>
+    <button type="button" role="tab" data-tab="gen" aria-selected="false">Generalization (topologies)</button>
   </nav>
 
   <section id="tab-lb" role="tabpanel">
   <div class="filters" role="group" aria-label="Filters">
-    <label>Ranking mode <select id="f-mode">
+    <div class="fld"><span class="lbl"><label for="f-mode">Ranking mode</label><button type="button" class="info" data-info="pareto" aria-label="What is Ranking modes and Pareto score?" aria-expanded="false" aria-controls="pop">i</button></span><select id="f-mode">
       <option value="official">Official (reliability-first)</option>
       <option value="latency">Latency-focused</option>
       <option value="energy">Energy-focused (duty cycle)</option>
       <option value="pareto">Balanced Pareto (latency + energy + reliability)</option>
-    </select></label>
+    </select></div>
     <label>Scenario / topology <select id="f-scenario"></select></label>
-    <label>Traffic profile <select id="f-profile"></select></label>
+    <div class="fld"><span class="lbl"><label for="f-profile">Traffic profile</label><button type="button" class="info" data-info="profile" aria-label="What is Traffic profile?" aria-expanded="false" aria-controls="pop">i</button></span><select id="f-profile"></select></div>
     <label>Category <select id="f-category"></select></label>
     <label>Search <input type="search" id="f-q" placeholder="scheduler name"></label>
-    <div class="checks" aria-label="Simulators shown">
-      <span class="meta">Simulators:</span>
+    <div class="checks" role="group" aria-label="Simulators shown">
+      <span class="meta">Simulators<button type="button" class="info" data-info="sims" aria-label="What is High-fidelity reference (Cooja) vs. abstract simulators (6TiSCH / TSCH-Sim)?" aria-expanded="false" aria-controls="pop">i</button>:</span>
       <label><input type="checkbox" data-sim="6tisch" checked> 6TiSCH</label>
       <label><input type="checkbox" data-sim="tschsim" checked> TSCH-Sim</label>
       <label><input type="checkbox" data-sim="cooja" checked> Cooja</label>
     </div>
-    <div class="checks"><label><input type="checkbox" id="f-native"> Only native adapters</label></div>
+    <div class="checks"><label><input type="checkbox" id="f-native"> Only native adapters</label><button type="button" class="info" data-info="adapter" aria-label="What is Adapter status (native / port)?" aria-expanded="false" aria-controls="pop">i</button></div>
   </div>
 
   <p class="modenote" id="modenote"></p>
@@ -140,21 +159,21 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
   <table id="lb" aria-label="Leaderboard">
     <thead><tr>
       <th data-k="rank" class="num"># <span class="arr"></span></th>
-      <th data-k="mscore" title="Cooja mode-mixture expectations E[x] = (1 − p)·healthy median + p·collapse median; the active ranking objective is in bold">Mode objective (Cooja) <span class="arr"></span></th>
-      <th data-k="name">Scheduler <span class="arr"></span></th>
-      <th data-k="profile">Profile <span class="arr"></span></th>
-      <th data-k="p" title="Component 1: share of collapsed runs (k/n), with the Jeffreys 95% interval">P<sub>collapse</sub> per simulator, 95% CI <span class="arr"></span></th>
-      <th data-k="pdr" class="num" title="Component 2: median PDR_net over Cooja runs in the healthy mode">Healthy PDR<sub>net</sub> <span class="arr"></span></th>
-      <th data-k="lat" class="num" title="Component 2: median of node-mean latency over Cooja runs in the healthy mode">Healthy latency [s] <span class="arr"></span></th>
-      <th data-k="dc" class="num" title="Component 2: median duty cycle over Cooja runs in the healthy mode">Healthy DC [%] <span class="arr"></span></th>
-      <th data-k="cpdr" class="num" title="Component 3: median PDR_net over Cooja runs in the collapse mode">Collapse-mode PDR<sub>net</sub> <span class="arr"></span></th>
-      <th data-k="cscs" title="Cross-Simulator Consistency Score vs. Cooja (0–1), with a 90% bootstrap interval">CSCS vs. Cooja <span class="arr"></span></th>
+      <th data-k="mscore" title="Value of the active ranking objective on Cooja; hover a cell for all objectives">Ranking value <span class="arr"></span></th>
+      <th data-k="name">Scheduler<button type="button" class="info" data-info="adapter" aria-label="What is Adapter status (native / port)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="profile">Profile<button type="button" class="info" data-info="profile" aria-label="What is Traffic profile?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="p" title="Share of collapsed runs (k/n) per simulator, with a 95% interval">P<sub>collapse</sub><button type="button" class="info" data-info="pcollapse" aria-label="What is Collapse probability (P_collapse)?" aria-expanded="false" aria-controls="pop">i</button> per simulator <span class="arr"></span></th>
+      <th data-k="pdr" class="num" title="Median PDR_net over healthy Cooja runs">Healthy<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub><button type="button" class="info" data-info="pdr" aria-label="What is PDR_net (Packet Delivery Ratio)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="lat" class="num" title="Median end-to-end delay over healthy Cooja runs">Healthy latency [s] <span class="arr"></span></th>
+      <th data-k="dc" class="num" title="Median radio duty cycle over healthy Cooja runs">Healthy DC [%]<button type="button" class="info" data-info="dc" aria-label="What is Duty cycle (DC)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="cpdr" class="num" title="Median PDR_net over collapsed Cooja runs (— = never collapsed)">Collapse-mode<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub> <span class="arr"></span></th>
+      <th data-k="cscs" title="Cross-Simulator Consistency Score vs. Cooja (0–1)">CSCS<button type="button" class="info" data-info="cscs" aria-label="What is CSCS (Cross-Simulator Consistency Score)?" aria-expanded="false" aria-controls="pop">i</button> vs. Cooja <span class="arr"></span></th>
       <th class="nosort"></th>
     </tr></thead>
     <tbody></tbody>
   </table>
 
-  <h2>How to read this page</h2>
+  <details class="method"><summary>Methodology details</summary>
   <ul class="notes">
     <li><b>Collapse</b> <span class="tag">[VERIFIED]</span>: a run collapses when PDR<sub>net</sub> &lt; 0.95 or mean latency &gt; 10 s. This is the primary definition from <code>docs/POC_V4_RESULTS.md</code> §1, where run-level KPIs in this scenario turned out to be bimodal.</li>
     <li><b>Three components</b> <span class="tag">[VERIFIED]</span>: (1) P<sub>collapse</sub>; (2) the healthy-mode distribution; (3) the collapse-mode distribution. A "—" means no runs fell in that mode.</li>
@@ -164,6 +183,7 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
     <li><b>Ranking modes</b> <span class="tag">[PROPOSED]</span>: the official rank is reliability-first (above). The other modes re-rank within each profile on Cooja <i>mode-mixture expectations</i> E[x] = (1 − P<sub>collapse</sub>)·healthy median + P<sub>collapse</sub>·collapse median, so a scheduler that often collapses cannot win on its healthy runs alone. <i>Latency</i>: lower E[latency]. <i>Energy</i>: lower E[duty cycle]. <i>Balanced Pareto</i>: mean of three min–max-normalised scores within the profile (E[PDR<sub>net</sub>] higher is better, E[latency] on a log scale and E[DC] lower is better), 0–100. ★ marks schedulers on the Pareto front (no other scheduler is at least as good on all three and better on one).</li>
     <li><b>Preliminary</b>: <span id="nseeds"></span> seeds per cell. With 3 seeds, 0/3 collapses still has a Jeffreys 95% interval of [0, 0.54].</li>
   </ul>
+  </details>
   </section>
 
   <section id="tab-cs" role="tabpanel" hidden>
@@ -178,6 +198,7 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
     <div id="gen-root"></div>
   </section>
   <div id="tip" role="tooltip"></div>
+  <div id="pop" role="tooltip"></div>
 </div>
 <script>
 const DATA = /*__DATA__*/null;
@@ -232,15 +253,79 @@ function expect(c, m) {
   });
 })();
 function objCell(r) {
-  const o = r.obj, m = state.mode, b = (k, s) => m === k ? `<b>${s}</b>` : s;
+  const o = r.obj, m = state.mode;
   if (o.rel == null) return `<span class="meta">—</span>`;
   const ps = r.pscore == null ? "—" : r.pscore.toFixed(0);
   const t = `<b>${esc(r.name)}</b> · ${esc(r.profile)} · Cooja expectations<br>E[PDR_net] ${o.rel.toFixed(3)}<br>E[latency] ${o.lat.toFixed(2)} s<br>` +
     `E[DC] ${(100 * o.dc).toFixed(2)} %<br>Pareto score ${ps}${r.front ? " · on Pareto front" : ""}<br>` +
     `ranks: official ${r.mrank.official} · latency ${r.mrank.latency} · energy ${r.mrank.energy} · Pareto ${r.mrank.pareto}`;
-  return `<div class="obj" data-tip="${esc(t)}">${b("official", "PDR " + o.rel.toFixed(3))} · ${b("latency", o.lat.toFixed(2) + " s")}<br>` +
-    `${b("energy", "DC " + (100 * o.dc).toFixed(2) + "%")} · ${b("pareto", "score " + ps)}${r.front ? ' <span class="star" title="Pareto front">★</span>' : ""}</div>`;
+  const v = {official: "PDR " + o.rel.toFixed(3), latency: o.lat.toFixed(2) + " s", energy: "DC " + (100 * o.dc).toFixed(2) + "%", pareto: "score " + ps}[m];
+  return `<div class="obj objv" data-tip="${esc(t)}"><b>${v}</b>${r.front ? ' <span class="star" title="Pareto front">★</span>' : ""}</div>`;
 }
+
+// ---- glossary popovers: plain-English explanations behind every (i) badge
+const GLOSS = {
+  pcollapse: ["Collapse probability (P_collapse)",
+    "We run every scheduler many times with different random seeds. A run “collapses” when the network basically stops doing its job: fewer than 95% of messages arrive, or they take more than 10 seconds on average. P_collapse is the share of runs that collapsed: 0 means it never broke down, 1 means it always did. The line around each dot shows how unsure that number still is with a limited number of runs."],
+  modes: ["Healthy mode vs. collapse mode",
+    "These networks usually either work well or fall apart, with little in between. So results are split into two groups instead of one average: the healthy mode shows how a scheduler performs when things go right, and the collapse mode shows how bad it gets when it breaks down. Averaging both would describe a network that never actually occurs."],
+  cscs: ["CSCS (Cross-Simulator Consistency Score)",
+    "Fast, simplified simulators are convenient, but do they tell the same story as the realistic one? CSCS compares a scheduler’s results in a fast simulator with its results in Cooja, on a 0 to 1 scale. 1 means the same picture, close to 0 means the fast simulator is misleading for this scheduler. It rates how far you can trust the simulator, not how good the scheduler is."],
+  cspa: ["CSPA (Cross-Simulator Prediction Accuracy)",
+    "We use results from a fast simulator to predict a range where the realistic (Cooja) result should land. CSPA is how often the real Cooja result actually fell inside that predicted range. The ranges are meant to catch the truth 95% of the time, so a good value is close to 0.95; a much lower value means the predictions are too confident or simply wrong."],
+  sims: ["High-fidelity reference (Cooja) vs. abstract simulators (6TiSCH / TSCH-Sim)",
+    "Cooja runs the real Contiki-NG firmware that would go onto actual devices, so it is slow but closest to reality. It is the reference, and only its results decide the ranking. The 6TiSCH Simulator and TSCH-Sim model the protocol in a simplified way: much faster, but they can miss real-world effects. Their results show where cheaper simulation agrees with the reference and where it does not."],
+  dc: ["Duty cycle (DC)",
+    "The share of time a device’s radio is switched on. The radio is the biggest battery drain in these small wireless devices, so lower is better. For example, 1% means the radio is on for about 1 second out of every 100, which translates into longer battery life."],
+  pdr: ["PDR_net (Packet Delivery Ratio)",
+    "Of all the messages the devices sent to the central collector, the fraction that actually arrived. 1.000 means every single message got through; 0.90 means one in ten was lost. “net” means it is counted over the whole network at once."],
+  pareto: ["Ranking modes and Pareto score",
+    "The official ranking puts reliability first. The other modes rank by speed (latency) or by energy (duty cycle). The balanced Pareto score (0 to 100) combines reliability, speed and energy into one grade, where the best scheduler in each category gets full marks. A ★ means no other scheduler beats it on all three at once, so it is a sensible trade-off even if it does not win any single category. All modes also account for how often a scheduler collapses."],
+  adapter: ["Adapter status (native / port)",
+    "Each simulator needs its own copy of a scheduler. Native means the simulator’s own original implementation was used. Port means a re-implementation written for that simulator; it may behave slightly differently, and the known differences are listed in the row’s details. Chips are shown only for schedulers that are not native everywhere; N/A means the scheduler is not available in that simulator."],
+  zeroshot: ["Zero-shot generalization",
+    "We tuned the prediction model on one network layout, then froze it and tested it on new layouts it had never seen (different sizes and shapes) without any re-tuning. If the predictions still hold up, the method generalizes; if not, it only works for the layout it was trained on."],
+  profile: ["Traffic profile",
+    "How much data the devices send. R1_light: every device sends one message every 60 seconds. R2_mod: every 40 seconds. R3_heavy: every 30 seconds, which pushes the shared radio channel much closer to its limit. Schedulers that look fine under light load can break down under heavy load."]};
+const info = k => `<button type="button" class="info" data-info="${k}" aria-label="What is ${esc(GLOSS[k][0])}?" aria-expanded="false" aria-controls="pop">i</button>`;
+const pop = $("#pop");
+let popBtn = null, popPinned = false;
+function placePop() {
+  if (!popBtn || !popBtn.isConnected) return hidePop();
+  const r = popBtn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - w - 8)) + "px";
+  pop.style.top = (r.bottom + 8 + h > innerHeight && r.top - h - 8 > 0 ? r.top - h - 8 : r.bottom + 8) + "px";
+}
+function showPop(b, pin) {
+  if (popBtn && popBtn !== b) popBtn.setAttribute("aria-expanded", "false");
+  const [t, body] = GLOSS[b.dataset.info];
+  pop.innerHTML = `<h4>${esc(t)}</h4><p>${esc(body)}</p>`;
+  pop.style.display = "block"; popBtn = b; popPinned = pin; b.setAttribute("aria-expanded", "true"); placePop();
+}
+function hidePop() {
+  if (popBtn) popBtn.setAttribute("aria-expanded", "false");
+  pop.style.display = "none"; popBtn = null; popPinned = false;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".info");
+  if (b) {   // capture phase: keep the click from sorting a column or toggling a label's checkbox
+    e.preventDefault(); e.stopPropagation();
+    popBtn === b && popPinned ? hidePop() : showPop(b, true);
+  } else if (popBtn && !pop.contains(e.target)) hidePop();
+}, true);
+document.addEventListener("pointerover", e => {
+  const b = e.target.closest && e.target.closest(".info");
+  if (b && e.pointerType === "mouse" && !popPinned) showPop(b, false);
+});
+document.addEventListener("pointerout", e => {
+  const b = e.target.closest && e.target.closest(".info");
+  if (b && b === popBtn && !popPinned && !(e.relatedTarget && b.contains(e.relatedTarget))) hidePop();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && popBtn) { const b = popBtn; hidePop(); b.focus(); }
+});
+addEventListener("scroll", () => popBtn && placePop(), true);
+addEventListener("resize", () => popBtn && placePop());
 
 // ---- theme toggle (wins over OS setting both ways)
 $("#themebtn").onclick = () => {
@@ -283,7 +368,7 @@ document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click
 $("#gen").textContent = `Generated ${DATA.generated}.`;
 $("#nseeds").textContent = DATA.n_seeds;
 $("#legend").innerHTML = SIMS.map(s => `<span><span class="sw" style="background:var(--s-${s})"></span>${LABEL[s]}</span>`).join("") +
-  `<span class="meta">Dot = k/n collapsed runs · line = Jeffreys 95% interval · bars = CSCS of each source simulator vs. Cooja</span>`;
+  `<span class="meta">Dot = share of collapsed runs, line = 95% interval; bars = agreement with Cooja (CSCS)</span>`;
 
 // ---- marks
 function pcollapse(r) {
@@ -324,7 +409,7 @@ function cscsBars(r) {
   return s + "</svg>";
 }
 function chips(r) {
-  return SIMS.map(s => `<span class="chip ${r.fidelity[s] === "port" ? "port" : ""} ${r.fidelity[s] === "unavailable" ? "na" : ""}" ` +
+  return SIMS.filter(s => r.fidelity[s] !== "native").map(s => `<span class="chip ${r.fidelity[s] === "port" ? "port" : ""} ${r.fidelity[s] === "unavailable" ? "na" : ""}" ` +
     `title="${LABEL[s]}: ${r.fidelity[s]}">${SHORT[s]}: ${r.fidelity[s]}</span>`).join("") +
     (r.cooja_routing && r.cooja_routing !== "rpl-lite" ? `<span class="chip" title="Scenario deviation declared by the submission: Cooja firmware uses ${esc(r.cooja_routing)} instead of RPL-Lite">Cooja routing: ${esc(r.cooja_routing)}</span>` : "");
 }
@@ -344,6 +429,9 @@ function detail(r) {
   const dev = SIMS.filter(s => r.deviations[s] && r.deviations[s].length);
   if (dev.length) h += `<p class="meta" style="margin:10px 0 0"><b>Declared deviations</b></p><ul class="notes" style="margin:4px 0 0">` +
     dev.map(s => r.deviations[s].map(d => `<li><b>${LABEL[s]}:</b> ${esc(d)}</li>`).join("")).join("") + `</ul>`;
+  if (r.obj.rel != null) h += `<p class="meta" style="margin:10px 0 0"><b>Cooja expectations</b> (healthy and collapsed runs weighted by P<sub>collapse</sub>): ` +
+    `PDR<sub>net</sub> ${r.obj.rel.toFixed(3)} · latency ${r.obj.lat.toFixed(2)} s · DC ${(100 * r.obj.dc).toFixed(2)}% · Pareto score ${r.pscore == null ? "—" : r.pscore.toFixed(0)}${r.front ? " ★" : ""} · ` +
+    `ranks: official ${r.mrank.official}, latency ${r.mrank.latency}, energy ${r.mrank.energy}, Pareto ${r.mrank.pareto}</p>`;
   h += `<p class="meta" style="margin:8px 0 0">Seeds: ${r.seeds.join(", ")} · version ${esc(r.version)} · category ${esc(r.category)}</p>`;
   return h;
 }
@@ -446,7 +534,7 @@ function renderCS() {
   <div class="kpis">
     <div class="kpi"><div class="v">${k("msf/R1_light")} · ${k("msf/R2_mod")} · ${k("msf/R3_heavy")}</div><div class="l">6TiSCH MSF collapsed runs, R1 · R2 · R3 (L = 29)</div></div>
     <div class="kpi"><div class="v">${k("msf_l101/R1_light")} · ${k("msf_l101/R2_mod")} · ${k("msf_l101/R3_heavy")}</div><div class="l">same, slotframe length 101</div></div>
-    <div class="kpi"><div class="v">${C["msf/R1_light"].p_collapse.mean.toFixed(2)}</div><div class="l">M1 Cooja P<sub>collapse</sub>, R1 — <b>not usable</b>: c = ${C["msf/R1_light"].c.toFixed(1)} vs training range ${cr}</div></div>
+    <div class="kpi"><div class="v">${C["msf/R1_light"].p_collapse.mean.toFixed(2)}</div><div class="l">M1 Cooja P<sub>collapse</sub>${info("pcollapse")}, R1 — <b>not usable</b>: c = ${C["msf/R1_light"].c.toFixed(1)} vs training range ${cr}</div></div>
   </div>
   <div class="warn"><b>Collapse probability in Cooja is not identifiable with the current models.</b> MSF's congestion index lies far outside the Minimal training range (the 6TiSCH drop rate alone gives z ≈ +53…+69), so M1's P<sub>collapse</sub> ≈ 1.00 is an extrapolation, not a prediction. In 6TiSCH the L = 29 collapses all come from one node (6TiSCH mote 9) and vanish with L = 101.</div>
   <p class="meta" style="margin:12px 0 4px"><b>Healthy-mode Cooja prediction (M2), median [95% PI]</b></p>
@@ -461,11 +549,11 @@ function renderCS() {
     })), m, n + " — healthy mode (M2)")).join("")}</div></div>`;
   // ---- card B
   const L = A.orchestra_link;
-  h += `<div class="card"><h3>Case B — Orchestra link-based (ALICE-inspired): cross-simulator prediction accuracy, 6TiSCH → Cooja</h3>
+  h += `<div class="card"><h3>Case B — Orchestra link-based (ALICE-inspired): cross-simulator prediction accuracy${info("cspa")}, 6TiSCH → Cooja</h3>
   <p class="meta">6TiSCH port vs native Contiki-NG rule in Cooja (RPL Classic storing). The Contiki-NG rule is ALICE-inspired (link-based cells); full ALICE with ASFN-rotating hash is not in any of the three simulators.
   CSPA = share of the Cooja runs that fall inside the 95% predictive interval, averaged over PDR, latency, DC and control (nominal 0.95).</p>
   <div class="kpis">
-    <div class="kpi"><div class="v">${L.m2.cspa.toFixed(2)}</div><div class="l">CSPA, M2 (leave-one-scheduler-out)</div></div>
+    <div class="kpi"><div class="v">${L.m2.cspa.toFixed(2)}</div><div class="l">CSPA${info("cspa")}, M2 (leave-one-scheduler-out)</div></div>
     <div class="kpi"><div class="v">${L.m1.cspa.toFixed(2)}</div><div class="l">CSPA, M1 V4 transfer (DC coverage ${L.m1.dc.cov.toFixed(2)})</div></div>
     <div class="kpi"><div class="v">${L.naive.cspa.toFixed(2)}</div><div class="l">CSPA, naive (6TiSCH runs taken as Cooja)</div></div>
     <div class="kpi"><div class="v">${(100 * L.m2.lat_s.rel_err_median).toFixed(0)}% · ${(100 * L.m2.dc.rel_err_median).toFixed(0)}%</div><div class="l">M2 median error, latency · DC</div></div>
@@ -525,7 +613,7 @@ function renderTR() {
   const presets = [["minimal/R1_light", "Minimal, R1"], ["orchestra_link/R1_light", "Orchestra link-based, R1"], ["dedicated_static/R3_heavy", "Dedicated static, R3"],
                    ["msf/R1_light", "MSF L=29, R1"], ["msf_l101/R1_light", "MSF L=101, R1"]].filter(p => CS && CS.cells[p[0]]);
   const inpt = ([k, l, t, sc]) => `<label title="${esc(t)}">${l}<input type="number" step="any" id="tr-${k}" data-k="${k}" data-sc="${sc}"></label>`;
-  root.innerHTML = `<p class="sub">Enter results from your own 6TiSCH Simulator study and get the expected Cooja/Contiki-NG distribution with 95% prediction intervals: collapse probability, healthy mode, collapse mode and their mixture. Computed in your browser; nothing is sent anywhere.</p>
+  root.innerHTML = `<p class="sub">${info("sims")} Enter results from your own 6TiSCH Simulator study and get the expected Cooja/Contiki-NG distribution with 95% prediction intervals: collapse probability, healthy mode, collapse mode and their mixture. Computed in your browser; nothing is sent anywhere.</p>
   <div class="warn"><b>Scope</b> <span class="tag">[PROPOSED]</span>: trained on one scenario (${esc(TM.scenario)}: 16 nodes, 4 hops, UDGM, 30-min runs) and five schedulers. Outside that scenario, or for inputs flagged ⚠, the output is an extrapolation. The healthy-mode translation is informative for PDR and latency (slopes 0.89 and 0.84); for DC and control the slope is indistinguishable from 0, so those outputs are the pooled Cooja level, not a translation.</div>
   <div class="presets"><span class="meta">Fill from a benchmark cell:</span> ${presets.map(p => `<button type="button" data-p="${p[0]}">${p[1]}</button>`).join("")}</div>
   <p class="meta" style="margin:8px 0 0"><b>Your 6TiSCH results</b> (healthy runs)</p><div class="form">${TR_FIELDS.map(inpt).join("")}</div>
@@ -544,12 +632,12 @@ function renderTR() {
     const o = translate(inp, TM), cr = TM.c_train_range;
     const bci = m => CS && CS.cal_full[m].b_ci95, inf = m => { const b = bci(m); return b ? (b[0] > 0 || b[1] < 0) : null; };
     $("#tr-out").innerHTML = `<div class="kpis">
-      <div class="kpi"><div class="v">${o.p.mean.toFixed(2)}</div><div class="l">Cooja P<sub>collapse</sub> (95% range ${o.p.q[0].toFixed(2)}–${o.p.q[1].toFixed(2)})</div></div>
+      <div class="kpi"><div class="v">${o.p.mean.toFixed(2)}</div><div class="l">Cooja P<sub>collapse</sub>${info("pcollapse")} (95% range ${o.p.q[0].toFixed(2)}–${o.p.q[1].toFixed(2)})</div></div>
       <div class="kpi"><div class="v">${o.c.toFixed(2)}</div><div class="l">congestion index c (training range ${cr[0].toFixed(2)} … ${cr[1].toFixed(2)})</div></div></div>` +
       (o.extrap ? `<div class="warn">⚠ <b>c is outside the training range</b>: P<sub>collapse</sub> is extrapolated${o.offgrid ? " and clamped to the grid edge c = " + o.grid_c : ""}. Largest feature contributions: ` +
         Object.entries(o.z).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map(([k, z]) => `${k} z = ${z.toFixed(1)}`).join(", ") +
         `. In validation, low-side extrapolations (c ≈ −6 … −7.5) matched Cooja's 0/10 on all 12 non-Minimal cells; the high side has never been checked against Cooja.</div>` : "") +
-      `<table><thead><tr><th>Metric</th><th class="num">6TiSCH input</th><th class="num">Cooja healthy mode</th><th class="num">Cooja collapse mode</th><th class="num">Cooja mixture</th><th>Input informative?</th></tr></thead><tbody>` +
+      `<table><thead><tr><th>Metric</th><th class="num">6TiSCH input</th><th class="num">Cooja healthy mode${info("modes")}</th><th class="num">Cooja collapse mode</th><th class="num">Cooja mixture</th><th>Input informative?</th></tr></thead><tbody>` +
       MET.map(([m, n]) => `<tr><td>${n}</td><td class="num">${fm(inp.src[m], m)}</td><td class="num">${fq(o.m[m].healthy, m)}${o.m[m].x_extrap ? " ⚠" : ""}</td>` +
         `<td class="num">${fq(o.m[m].collapse, m)}</td><td class="num">${fq(o.m[m].mix, m)}</td>` +
         `<td>${inf(m) == null ? "—" : pill(inf(m), "yes, slope " + TM.cal[m].b.toFixed(2), "no, slope CI includes 0")}</td></tr>`).join("") +
@@ -572,13 +660,13 @@ function renderGEN() {
   const A = G.m2_agg, S = G.cscs_summary;
   const sameN = Object.values(G.rank_consistency.cells).filter(c => c.same_order).length, nC = Object.keys(G.rank_consistency.cells).length;
   let h = `<p class="sub">Do rankings and the 6TiSCH → Cooja calibration carry over to network sizes and geometries never used for fitting? Three new topologies,
-    three schedulers (one per paradigm), R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). The M2 calibration is applied <b>zero-shot</b>: frozen from tree16_v3, not refitted.
+    three schedulers (one per paradigm), R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). The M2 calibration is applied <b>zero-shot</b>${info("zeroshot")}: frozen from tree16_v3, not refitted.
     Full write-up: <code>docs/GENERALIZATION_RESULTS.md</code>.</p>
   <div class="filters"><label>Topology <select id="g-topo"><option value="all">All topologies</option>${TOP.slice(1).map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${TL[t]}</option>`).join("")}</select></label>
   <span class="meta">The Leaderboard tab also has a <b>Scenario / topology</b> selector for full per-topology tables.</span></div>
   <div class="kpis">
     <div class="kpi"><div class="v">${sameN}/${nC}</div><div class="l">topology × profile cells with the same 3-scheduler order as tree16_v3</div></div>
-    <div class="kpi"><div class="v">${A.all.cspa_healthy.toFixed(2)}</div><div class="l">zero-shot CSPA, M2 healthy mode (nominal 0.95)</div></div>
+    <div class="kpi"><div class="v">${A.all.cspa_healthy.toFixed(2)}</div><div class="l">zero-shot${info("zeroshot")} CSPA${info("cspa")}, M2 healthy mode (nominal 0.95)</div></div>
     <div class="kpi"><div class="v">${A.all.cspa_mixture.toFixed(2)}</div><div class="l">zero-shot CSPA, M2 + V4-C1 mixture (all runs)</div></div>
     <div class="kpi"><div class="v">${A.all.cspa_naive.toFixed(2)}</div><div class="l">naive (6TiSCH runs taken as Cooja)</div></div>
     <div class="kpi"><div class="v">${S.spearman.toFixed(2)}</div><div class="l">Spearman of CSCS, tree16 vs new topologies (n = ${S.n})</div></div>
@@ -588,12 +676,12 @@ function renderGEN() {
     PR.flatMap(p => SUB.map(s => `<tr><td>${p}</td><td>${SL[s]}</td>` + shown.map(t => { const x = G.ranking[t][p][s];
       return `<td class="num"><b>#${x.rank}</b> · ${x.k}/${x.n} <span class="meta">[${x.ci[0].toFixed(2)}, ${x.ci[1].toFixed(2)}]</span></td>`; }).join("") + `</tr>`)).join("") +
   `</tbody></table></div>
-  <div class="card"><h3>CSCS vs Cooja: tree16_v3 → new topology</h3>
+  <div class="card"><h3>CSCS${info("cscs")} vs Cooja: tree16_v3 → new topology</h3>
   <table><thead><tr><th>Topology</th><th>Profile</th><th>Scheduler</th><th class="num">6TiSCH</th><th class="num">TSCH-Sim</th></tr></thead><tbody>` +
     G.cscs.filter(p => p.sim === "6tisch" && shown.includes(p.scenario)).map(p => { const q = G.cscs.find(z => z.sim === "tschsim" && z.scenario === p.scenario && z.profile === p.profile && z.submission === p.submission);
       return `<tr><td>${TL[p.scenario]}</td><td>${p.profile}</td><td>${SL[p.submission]}</td><td class="num">${p.ref.toFixed(2)} → <b>${p.new.toFixed(2)}</b></td><td class="num">${q ? q.ref.toFixed(2) + " → <b>" + q.new.toFixed(2) + "</b>" : "—"}</td></tr>`; }).join("") +
   `</tbody></table><p class="meta">tree16 value → new-topology value. Spearman across all pairs ${S.spearman.toFixed(2)}, mean |Δ| ${S.mean_abs_diff.toFixed(3)}. New topologies have 5 seeds (tree16: 10), so their CSCS intervals are wider.</p></div>
-  <div class="card"><h3>Zero-shot out-of-topology M2 (frozen tree16 calibration)</h3>
+  <div class="card"><h3>Zero-shot${info("zeroshot")} out-of-topology M2 (frozen tree16 calibration)</h3>
   <table><thead><tr><th>Topology</th><th class="num">CSPA healthy (M2)</th><th class="num">CSPA mixture</th><th class="num">CSPA naive</th><th class="num">|P̂−p|</th><th class="num">cells with c outside training range</th></tr></thead><tbody>` +
     Object.entries(A).filter(([t]) => sel === "all" || t === sel).map(([t, a]) => `<tr><td>${TL[t] || "All three"}</td><td class="num"><b>${a.cspa_healthy.toFixed(2)}</b></td><td class="num">${a.cspa_mixture.toFixed(2)}</td>` +
       `<td class="num">${a.cspa_naive.toFixed(2)}</td><td class="num">${a.p_abs_err.toFixed(2)}</td><td class="num">${a.n_c_extrap}/${a.n_cells}</td></tr>`).join("") +

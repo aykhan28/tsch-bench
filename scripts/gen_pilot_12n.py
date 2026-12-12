@@ -106,7 +106,7 @@ def sixtisch_config(regime, period, k7path):
         "tsch_max_tx_retries": 5,
         "tsch_tx_queue_size": 10,
         "conn_class": "K7",
-        "conn_trace": k7path,
+        "conn_trace": "{ws}/" + os.path.relpath(k7path, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),   # resolved at run time
         "conn_simulate_ack_drop": False,
         "radio_stats_log_period_s": 60,
         "phy_numChans": 16,

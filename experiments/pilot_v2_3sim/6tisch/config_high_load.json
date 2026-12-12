@@ -43,7 +43,7 @@
       "radio_stats_log_period_s": 60,
       "conn_class": "K7",
       "conn_simulate_ack_drop": false,
-      "conn_trace": "/home/ayhan/tsch_poc_workspace/experiments/pilot_v2_3sim/6tisch/topology_12n.k7.gz",
+      "conn_trace": "{ws}/experiments/pilot_v2_3sim/6tisch/topology_12n.k7.gz",
       "conn_random_square_side": 2.0,
       "conn_random_init_min_pdr": 0.5,
       "conn_random_init_min_neighbors": 3,

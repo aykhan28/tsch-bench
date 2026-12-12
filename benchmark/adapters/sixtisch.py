@@ -19,6 +19,8 @@ class SixTischAdapter(Adapter):
         a = spec.adapter_cfg(self.sim)
         cfg = json.load(open(spec.base_path("6tisch", "config")))
         r = cfg["settings"]["regular"]
+        if isinstance(r.get("conn_trace"), str):   # configs store a workspace-relative "{ws}/..." path
+            r["conn_trace"] = r["conn_trace"].replace("{ws}", WS)
         extra = fill(dict(a.get("settings", {})), spec)
         if "sf_class" in a:
             extra["sf_class"] = a["sf_class"]

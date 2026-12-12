@@ -3,7 +3,7 @@
 # Copies the reproducer into a private dir (+ optional overlay .c files that shadow Contiki-NG module
 # files via the project-dir-first VPATH), runs headless Cooja, prints the REPRO summary.
 set -uo pipefail
-WS=/home/ayhan/tsch_poc_workspace; CONTIKI=$WS/repos/contiki-ng; COOJA=$CONTIKI/tools/cooja
+WS=$(cd "$(dirname "$0")/../../.." && pwd); CONTIKI=${CONTIKI:-$WS/repos/contiki-ng}; COOJA=$CONTIKI/tools/cooja
 JAVA=$(ls -d $HOME/.gradle/jdks/eclipse_adoptium-25-*/ | head -1)bin/java
 OUT=$1; OVL=${2:-}; FAST=${3:-1}; SEED=${4:-123456}
 rm -rf "$OUT"; mkdir -p "$OUT/fw"; cp $WS/docs/upstream_bug_report/reproducer/{Makefile,project-conf.h,udp-client.c,udp-server.c,orchestra-rpl-ns-repro.csc} "$OUT/fw/"

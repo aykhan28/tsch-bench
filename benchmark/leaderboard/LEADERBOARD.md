@@ -1,6 +1,6 @@
 # TSCH Benchmark Leaderboard
 
-_Generated 2026-12-12 08:10 by `benchmark/leaderboard/build_leaderboard.py`. Do not edit by hand._
+_Generated 2026-12-12 08:23 by `benchmark/leaderboard/build_leaderboard.py`. Do not edit by hand._
 
 Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Cooja results. 6TiSCH Simulator and TSCH-Sim columns show how each scheduler behaves there and how well they agree with Cooja (CSCS).
 

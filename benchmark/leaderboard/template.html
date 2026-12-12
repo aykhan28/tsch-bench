@@ -29,33 +29,42 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 .viz-root { background: var(--surface-1); color: var(--text-primary); min-height: 100vh;
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 28px 32px 48px; }
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px 20px 48px; }
+.page { max-width: 1280px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+.scrollx { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+svg { max-width: none; }
+@media (max-width: 600px) { .viz-root { padding: 16px 12px 40px; } }
 h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
 h2 { font-size: 16px; margin: 32px 0 8px; font-weight: 620; }
 .sub { color: var(--text-secondary); margin: 0 0 18px; max-width: 980px; }
 .tag { font: 600 11px/1 ui-monospace, monospace; padding: 3px 5px; border-radius: 4px; border: 1px solid var(--border);
   color: var(--text-secondary); white-space: nowrap; }
-.filters { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; padding: 12px 14px;
+.filters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; padding: 12px 14px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
 .filters .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
 .filters .fld .lbl { display: inline-flex; align-items: center; }
 .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
 .filters select, .filters input[type=search] { font: inherit; color: var(--text-primary); background: var(--surface-1);
-  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; min-width: 140px; }
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; min-width: 0; width: 100%; max-width: 260px; }
+.filters .fld, .filters > label { flex: 1 1 150px; min-width: 130px; max-width: 280px; }
+.filters .checks { flex: 0 1 auto; flex-wrap: wrap; }
+.filters .fld:first-child { flex-basis: 230px; max-width: 300px; }
+.filters .fld:first-child select { max-width: 300px; }
 .checks { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--text-primary); }
 .checks label { flex-direction: row; align-items: center; gap: 5px; color: var(--text-primary); font-size: 13px; }
 .legend { display: flex; gap: 16px; align-items: center; font-size: 13px; margin: 6px 0 12px; flex-wrap: wrap; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 th { font-size: 12px; font-weight: 600; color: var(--text-secondary); position: sticky; top: 0; background: var(--surface-1);
-  cursor: pointer; user-select: none; white-space: nowrap; }
+  cursor: pointer; user-select: none; white-space: normal; line-height: 1.3; }
 th.nosort { cursor: default; }
 th .arr { opacity: .6; font-size: 10px; }
 td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 th.num { text-align: right; }
 .rank { font-weight: 700; font-size: 15px; }
-.name { font-weight: 600; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+#lb td.sched { min-width: 140px; max-width: 220px; }
 .meta { color: var(--text-secondary); font-size: 12px; }
 .chip { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--border);
   color: var(--text-secondary); margin: 2px 3px 0 0; }
@@ -66,6 +75,8 @@ button.exp { font: inherit; color: var(--text-secondary); background: none; bord
   border-radius: 6px; padding: 2px 8px; cursor: pointer; }
 tr.detail td { background: var(--surface-2); padding: 12px 16px 16px; }
 tr.detail table th, tr.detail table td { padding: 5px 8px; font-size: 12.5px; position: static; background: none; cursor: default; }
+tr.detail td .meta.blk { display: block; }
+tr.detail > td { max-width: 0; }   /* the detail row never widens the leaderboard; its own table scrolls */
 svg text { fill: var(--text-primary); font: 11px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 svg text.muted { fill: var(--text-secondary); }
 svg .axis { stroke: var(--grid); stroke-width: 1; }
@@ -74,7 +85,8 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
 .notes li { margin: 4px 0; color: var(--text-secondary); max-width: 1000px; }
 .notes code, .sub code { font-size: 12px; }
 .empty { padding: 24px; color: var(--text-secondary); text-align: center; }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 16px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 16px; overflow-x: auto; scrollbar-width: thin; }
+.tabs button { white-space: nowrap; flex: none; }
 .tabs button { font: inherit; font-weight: 600; color: var(--text-secondary); background: none; border: none;
   border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer; margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
@@ -86,11 +98,12 @@ svg .axis { stroke: var(--grid); stroke-width: 1; }
 .card h3 { margin: 0 0 4px; font-size: 15px; }
 .card table th { position: static; cursor: default; }
 .kpis { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; }
-.kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; min-width: 170px; }
+.kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; min-width: 0; flex: 1 1 170px; }
 .kpi .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .kpi .l { font-size: 12px; color: var(--text-secondary); }
 .warn { border-left: 3px solid var(--text-secondary); padding: 6px 10px; background: var(--surface-2); font-size: 13px; margin: 8px 0; max-width: 1000px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px 22px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 10px 22px; }
+.grid2 > * { overflow-x: auto; }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; padding: 12px 14px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0 12px; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
@@ -118,7 +131,7 @@ details.method summary { cursor: pointer; font-weight: 620; font-size: 15px; }
 </style>
 </head>
 <body>
-<div class="viz-root">
+<div class="viz-root"><div class="page">
   <button class="themebtn" id="themebtn" type="button">Theme</button>
   <h1>TSCH Scheduler Benchmark</h1>
   <p class="lede">This page compares scheduling algorithms for low-power wireless (IEEE 802.15.4e TSCH) networks, the rules that decide when each device may transmit, on how reliably, quickly and efficiently they deliver data.
@@ -156,22 +169,22 @@ details.method summary { cursor: pointer; font-weight: 620; font-size: 15px; }
   <p class="modenote" id="modenote"></p>
   <div class="legend" id="legend"></div>
 
-  <table id="lb" aria-label="Leaderboard">
+  <div class="scrollx"><table id="lb" aria-label="Leaderboard">
     <thead><tr>
       <th data-k="rank" class="num"># <span class="arr"></span></th>
-      <th data-k="mscore" title="Value of the active ranking objective on Cooja; hover a cell for all objectives">Ranking value <span class="arr"></span></th>
+      <th data-k="mscore">Ranking value <span class="arr"></span></th>
       <th data-k="name">Scheduler<button type="button" class="info" data-info="adapter" aria-label="What is Adapter status (native / port)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
       <th data-k="profile">Profile<button type="button" class="info" data-info="profile" aria-label="What is Traffic profile?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
-      <th data-k="p" title="Share of collapsed runs (k/n) per simulator, with a 95% interval">P<sub>collapse</sub><button type="button" class="info" data-info="pcollapse" aria-label="What is Collapse probability (P_collapse)?" aria-expanded="false" aria-controls="pop">i</button> per simulator <span class="arr"></span></th>
-      <th data-k="pdr" class="num" title="Median PDR_net over healthy Cooja runs">Healthy<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub><button type="button" class="info" data-info="pdr" aria-label="What is PDR_net (Packet Delivery Ratio)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
-      <th data-k="lat" class="num" title="Median end-to-end delay over healthy Cooja runs">Healthy latency [s] <span class="arr"></span></th>
-      <th data-k="dc" class="num" title="Median radio duty cycle over healthy Cooja runs">Healthy DC [%]<button type="button" class="info" data-info="dc" aria-label="What is Duty cycle (DC)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
-      <th data-k="cpdr" class="num" title="Median PDR_net over collapsed Cooja runs (— = never collapsed)">Collapse-mode<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub> <span class="arr"></span></th>
-      <th data-k="cscs" title="Cross-Simulator Consistency Score vs. Cooja (0–1)">CSCS<button type="button" class="info" data-info="cscs" aria-label="What is CSCS (Cross-Simulator Consistency Score)?" aria-expanded="false" aria-controls="pop">i</button> vs. Cooja <span class="arr"></span></th>
+      <th data-k="p">P<sub>collapse</sub><button type="button" class="info" data-info="pcollapse" aria-label="What is Collapse probability (P_collapse)?" aria-expanded="false" aria-controls="pop">i</button> per simulator <span class="arr"></span></th>
+      <th data-k="pdr" class="num">Healthy<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub><button type="button" class="info" data-info="pdr" aria-label="What is PDR_net (Packet Delivery Ratio)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="lat" class="num">Healthy latency [s] <span class="arr"></span></th>
+      <th data-k="dc" class="num">Healthy DC [%]<button type="button" class="info" data-info="dc" aria-label="What is Duty cycle (DC)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="cpdr" class="num">Collapse-mode<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub> <span class="arr"></span></th>
+      <th data-k="cscs">CSCS<button type="button" class="info" data-info="cscs" aria-label="What is CSCS (Cross-Simulator Consistency Score)?" aria-expanded="false" aria-controls="pop">i</button> vs. Cooja <span class="arr"></span></th>
       <th class="nosort"></th>
     </tr></thead>
     <tbody></tbody>
-  </table>
+  </table></div>
 
   <details class="method"><summary>Methodology details</summary>
   <ul class="notes">
@@ -199,7 +212,7 @@ details.method summary { cursor: pointer; font-weight: 620; font-size: 15px; }
   </section>
   <div id="tip" role="tooltip"></div>
   <div id="pop" role="tooltip"></div>
-</div>
+</div></div>
 <script>
 const DATA = /*__DATA__*/null;
 const SIMS = ["6tisch", "tschsim", "cooja"];
@@ -260,7 +273,7 @@ function objCell(r) {
     `E[DC] ${(100 * o.dc).toFixed(2)} %<br>Pareto score ${ps}${r.front ? " · on Pareto front" : ""}<br>` +
     `ranks: official ${r.mrank.official} · latency ${r.mrank.latency} · energy ${r.mrank.energy} · Pareto ${r.mrank.pareto}`;
   const v = {official: "PDR " + o.rel.toFixed(3), latency: o.lat.toFixed(2) + " s", energy: "DC " + (100 * o.dc).toFixed(2) + "%", pareto: "score " + ps}[m];
-  return `<div class="obj objv" data-tip="${esc(t)}"><b>${v}</b>${r.front ? ' <span class="star" title="Pareto front">★</span>' : ""}</div>`;
+  return `<div class="obj objv" data-tip="${esc(t)}"><b>${v}</b>${r.front ? ' <span class="star" data-tip="On the Pareto front">★</span>' : ""}</div>`;
 }
 
 // ---- glossary popovers: plain-English explanations behind every (i) badge
@@ -296,7 +309,7 @@ function placePop() {
   pop.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - w - 8)) + "px";
   pop.style.top = (r.bottom + 8 + h > innerHeight && r.top - h - 8 > 0 ? r.top - h - 8 : r.bottom + 8) + "px";
 }
-function showPop(b, pin) {
+function showPop(b, pin = true) {
   if (popBtn && popBtn !== b) popBtn.setAttribute("aria-expanded", "false");
   const [t, body] = GLOSS[b.dataset.info];
   pop.innerHTML = `<h4>${esc(t)}</h4><p>${esc(body)}</p>`;
@@ -313,19 +326,18 @@ document.addEventListener("click", e => {
     popBtn === b && popPinned ? hidePop() : showPop(b, true);
   } else if (popBtn && !pop.contains(e.target)) hidePop();
 }, true);
-document.addEventListener("pointerover", e => {
-  const b = e.target.closest && e.target.closest(".info");
-  if (b && e.pointerType === "mouse" && !popPinned) showPop(b, false);
-});
-document.addEventListener("pointerout", e => {
-  const b = e.target.closest && e.target.closest(".info");
-  if (b && b === popBtn && !popPinned && !(e.relatedTarget && b.contains(e.relatedTarget))) hidePop();
-});
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && popBtn) { const b = popBtn; hidePop(); b.focus(); }
 });
 addEventListener("scroll", () => popBtn && placePop(), true);
 addEventListener("resize", () => popBtn && placePop());
+
+function wrapTables(root) {
+  root.querySelectorAll("table").forEach(t => {
+    if (t.parentElement.classList.contains("scrollx")) return;
+    const w = document.createElement("div"); w.className = "scrollx"; t.replaceWith(w); w.appendChild(t);
+  });
+}
 
 // ---- theme toggle (wins over OS setting both ways)
 $("#themebtn").onclick = () => {
@@ -338,7 +350,7 @@ $("#themebtn").onclick = () => {
 const tip = $("#tip");
 document.addEventListener("mousemove", e => {
   const t = e.target.closest("[data-tip]");
-  if (!t) { tip.style.display = "none"; return; }
+  if (!t || popBtn || e.target.closest(".info")) { tip.style.display = "none"; return; }
   tip.innerHTML = t.dataset.tip; tip.style.display = "block";
   const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
   const y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
@@ -373,7 +385,7 @@ $("#legend").innerHTML = SIMS.map(s => `<span><span class="sw" style="background
 // ---- marks
 function pcollapse(r) {
   const sims = SIMS.filter(s => state.sims.has(s));
-  const W = 230, x0 = 58, x1 = 182, rowH = 17, H = sims.length * rowH + 16;
+  const W = 196, x0 = 56, x1 = 152, rowH = 17, H = sims.length * rowH + 16;
   const X = v => x0 + v * (x1 - x0);
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="Collapse probability per simulator">`;
   [0, .5, 1].forEach(v => s += `<line class="axis" x1="${X(v)}" x2="${X(v)}" y1="2" y2="${H - 14}"/>` +
@@ -391,7 +403,7 @@ function pcollapse(r) {
   return s + "</svg>";
 }
 function cscsBars(r) {
-  const W = 200, x0 = 58, x1 = 150, rowH = 18;
+  const W = 168, x0 = 56, x1 = 126, rowH = 18;
   const rows = ["6tisch", "tschsim"].filter(s => state.sims.has(s) && state.sims.has("cooja"));
   if (!rows.length) return `<span class="meta">—</span>`;
   let s = `<svg width="${W}" height="${rows.length * rowH + 2}" role="img" aria-label="CSCS bars">`;
@@ -410,22 +422,22 @@ function cscsBars(r) {
 }
 function chips(r) {
   return SIMS.filter(s => r.fidelity[s] !== "native").map(s => `<span class="chip ${r.fidelity[s] === "port" ? "port" : ""} ${r.fidelity[s] === "unavailable" ? "na" : ""}" ` +
-    `title="${LABEL[s]}: ${r.fidelity[s]}">${SHORT[s]}: ${r.fidelity[s]}</span>`).join("") +
-    (r.cooja_routing && r.cooja_routing !== "rpl-lite" ? `<span class="chip" title="Scenario deviation declared by the submission: Cooja firmware uses ${esc(r.cooja_routing)} instead of RPL-Lite">Cooja routing: ${esc(r.cooja_routing)}</span>` : "");
+    `data-tip="${LABEL[s]}: ${r.fidelity[s]}">${SHORT[s]}: ${r.fidelity[s]}</span>`).join("") +
+    (r.cooja_routing && r.cooja_routing !== "rpl-lite" ? `<span class="chip" data-tip="Scenario deviation declared by the submission: Cooja firmware uses ${esc(r.cooja_routing)} instead of RPL-Lite">Cooja routing: ${esc(r.cooja_routing)}</span>` : "");
 }
 function detail(r) {
   const ms = [["pdr_net", "PDR_net", 3, 1], ["pdr", "PDR (node mean)", 3, 1], ["lat_s", "Latency [s]", 2, 1], ["dc", "Duty cycle [%]", 2, 100], ["ctrl_rate", "Control [/node/min]", 1, 1]];
-  let h = `<table><thead><tr><th>Simulator</th><th>Adapter</th><th>n</th><th>Collapsed</th>` +
+  let h = `<div class="scrollx"><table><thead><tr><th>Simulator</th><th>Adapter</th><th>n</th><th>Collapsed</th>` +
     ms.map(m => `<th class="num">Healthy ${m[1]}<br><span class="meta">median [min–max]</span></th>`).join("") +
     `<th class="num">Collapse-mode PDR_net</th><th class="num">Collapse-mode latency [s]</th></tr></thead><tbody>`;
   SIMS.forEach(s => {
     const c = r.sims[s];
-    const cell = (mode, m, d, k) => { const x = c[mode] && c[mode][m]; return x ? `${(x.median * k).toFixed(d)} <span class="meta">[${(x.min * k).toFixed(d)}–${(x.max * k).toFixed(d)}]</span>` : "—"; };
+    const cell = (mode, m, d, k) => { const x = c[mode] && c[mode][m]; return x ? `${(x.median * k).toFixed(d)} <span class="meta blk">[${(x.min * k).toFixed(d)}–${(x.max * k).toFixed(d)}]</span>` : "—"; };
     h += `<tr><td><span class="sw" style="background:var(--s-${s})"></span>${LABEL[s]}</td><td>${c.fidelity}</td><td>${c.n}</td>` +
       `<td>${c.n ? c.k + "/" + c.n : "N/A"}</td>` + ms.map(m => `<td class="num">${cell("healthy", m[0], m[2], m[3])}</td>`).join("") +
       `<td class="num">${cell("collapse", "pdr_net", 3, 1)}</td><td class="num">${cell("collapse", "lat_s", 2, 1)}</td></tr>`;
   });
-  h += `</tbody></table>`;
+  h += `</tbody></table></div>`;
   const dev = SIMS.filter(s => r.deviations[s] && r.deviations[s].length);
   if (dev.length) h += `<p class="meta" style="margin:10px 0 0"><b>Declared deviations</b></p><ul class="notes" style="margin:4px 0 0">` +
     dev.map(s => r.deviations[s].map(d => `<li><b>${LABEL[s]}:</b> ${esc(d)}</li>`).join("")).join("") + `</ul>`;
@@ -461,7 +473,7 @@ function render() {
     const id = r.scenario + "|" + r.submission + "|" + r.profile, h = r.sims.cooja.healthy, open = state.open.has(id);
     const ref = state.sims.has("cooja");
     return `<tr class="main"><td class="num rank">${r.mrank[state.mode]}</td><td>${objCell(r)}</td>` +
-      `<td><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.category)} · ${esc(r.submission)}</div>${chips(r)}</td>` +
+      `<td class="sched"><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.category)} · ${esc(r.submission)}</div>${chips(r)}</td>` +
       `<td>${esc(r.profile)}</td><td>${pcollapse(r)}</td>` +
       `<td class="num">${ref ? fmt(g(h, "pdr_net", "median")) : "—"}</td>` +
       `<td class="num">${ref ? fmt(g(h, "lat_s", "median"), 2) : "—"}</td>` +
@@ -568,7 +580,7 @@ function renderCS() {
       `<td class="num">${(100 * a[mm].lat_s.rel_err_median).toFixed(0)}%</td><td class="num">${(100 * a[mm].dc.rel_err_median).toFixed(0)}%</td><td class="num">${mm === "naive" ? "—" : a.p_abs_err.toFixed(2)}</td></tr>`)).join("") +
     `</tbody></table>
   <p class="meta">Coverage of 1.00 with n = 10 per profile does not show that the 95% intervals are calibrated; part of it reflects wide intervals (e.g. DC 1–13%). The four Orchestra-family/static schedulers are similar, so leave-one-scheduler-out is an optimistic test for a scheduler unlike them; for Minimal, held out, M2 reaches 0.79.</p></div>`;
-  root.innerHTML = h;
+  root.innerHTML = h; wrapTables(root);
 }
 
 // ================= Paper Metric Translator (M2 healthy mode + V4 collapse component), runs in the browser
@@ -612,7 +624,7 @@ function renderTR() {
   if (!TM) { root.innerHTML = `<p class="empty">No translator model embedded.</p>`; return; }
   const presets = [["minimal/R1_light", "Minimal, R1"], ["orchestra_link/R1_light", "Orchestra link-based, R1"], ["dedicated_static/R3_heavy", "Dedicated static, R3"],
                    ["msf/R1_light", "MSF L=29, R1"], ["msf_l101/R1_light", "MSF L=101, R1"]].filter(p => CS && CS.cells[p[0]]);
-  const inpt = ([k, l, t, sc]) => `<label title="${esc(t)}">${l}<input type="number" step="any" id="tr-${k}" data-k="${k}" data-sc="${sc}"></label>`;
+  const inpt = ([k, l, t, sc]) => `<label data-tip="${esc(t)}">${l}<input type="number" step="any" id="tr-${k}" data-k="${k}" data-sc="${sc}"></label>`;
   root.innerHTML = `<p class="sub">${info("sims")} Enter results from your own 6TiSCH Simulator study and get the expected Cooja/Contiki-NG distribution with 95% prediction intervals: collapse probability, healthy mode, collapse mode and their mixture. Computed in your browser; nothing is sent anywhere.</p>
   <div class="warn"><b>Scope</b> <span class="tag">[PROPOSED]</span>: trained on one scenario (${esc(TM.scenario)}: 16 nodes, 4 hops, UDGM, 30-min runs) and five schedulers. Outside that scenario, or for inputs flagged ⚠, the output is an extrapolation. The healthy-mode translation is informative for PDR and latency (slopes 0.89 and 0.84); for DC and control the slope is indistinguishable from 0, so those outputs are the pooled Cooja level, not a translation.</div>
   <div class="presets"><span class="meta">Fill from a benchmark cell:</span> ${presets.map(p => `<button type="button" data-p="${p[0]}">${p[1]}</button>`).join("")}</div>
@@ -643,6 +655,7 @@ function renderTR() {
         `<td>${inf(m) == null ? "—" : pill(inf(m), "yes, slope " + TM.cal[m].b.toFixed(2), "no, slope CI includes 0")}</td></tr>`).join("") +
       `</tbody></table><p class="meta">Median [95% PI]. ⚠ = input outside the range of the calibration data.</p>` + IVLEG +
       `<div class="grid2">${MET.map(([m, n]) => ivChart([{label: "healthy", src: inp.src[m], q: o.m[m].healthy, obs: null}, {label: "mixture", src: inp.src[m], q: o.m[m].mix, obs: null}], m, n)).join("")}</div>`;
+    wrapTables($("#tr-out"));
   }
   if (presets.length) fill(presets[1][0]);
 }
@@ -690,7 +703,7 @@ function renderGEN() {
     Object.entries((sel === "all" ? A.all : A[sel]).per_metric).map(([m, x]) => `<tr><td>${ML[m]}</td><td class="num">${x.healthy_cov == null ? "—" : x.healthy_cov.toFixed(2)}</td><td class="num">${x.mix_cov.toFixed(2)}</td><td class="num">${x.naive_cov.toFixed(2)}</td>` +
       `<td class="num">${x.healthy_rel_err == null ? "—" : (100 * x.healthy_rel_err).toFixed(0) + "%"}</td><td class="num">${x.naive_rel_err == null ? "—" : (100 * x.naive_rel_err).toFixed(0) + "%"}</td></tr>`).join("") +
   `</tbody></table></div>`;
-  root.innerHTML = h;
+  root.innerHTML = h; wrapTables(root);
   $("#g-topo").onchange = renderGEN;
 }
 renderGEN();

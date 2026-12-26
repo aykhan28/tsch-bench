@@ -32,7 +32,7 @@ Satır numaraları ve kod zinciri: `GITHUB_ISSUE.md` → "Root cause".
 - **Kuyruğun tamamen kilitlenmesi `QUEUEBUF_NUM`'a bağlı.** Komşu başına ring, `QUEUEBUF_NUM`'un bir üstteki 2'nin kuvvetine yuvarlanmış hâli. Ring en fazla bu boyutun bir eksiği kadar paket tutabiliyor.
   - `QUEUEBUF_NUM` = 10: ring 16, tek bir tıkalı komşu kuyruğu 10 tamponun hepsini alabiliyor.
   - `QUEUEBUF_NUM` = 8: ring 8. Minimal senaryoda `queue 7/8 7/8` görüldü. Düğüm tek boş tamponla çalışmayı sürdürüyor; kökün N'den aldığı oran son 15 dakikada %84–89 (76/90 ve 80/90).
-- **MRHOF ile minimal senaryo tetiklenmiyor.** 1 sıçramalık rank kazancı (128), ebeveyn değiştirme eşiğinin altında kalıyor. Bu yüzden reproducer'da OF0 kullanıldı; çalışmanın kendisi de OF0 kullanıyordu. Hata Orchestra'da olduğu için OF'ten bağımsız. MRHOF altında başka bir tetikleyici senaryo test edilmedi `[OPEN]`.
+- **MRHOF ile de tetikleniyor (26 Aralık düzeltmesi).** Önceki sürüm MRHOF ile tetiklenmediğini söylüyordu; bu yanlıştı. MRHOF ile reproducer 5 tohumun 5'inde kalıyor, ebeveyn değişimi yalnızca daha geç oluyor (717–1064 s) ve ilk kuyruk hatası 1414–1748 s'de. OF0, değişimi hareketten hemen sonra almak için kullanılıyor.
 
 ## 2. Minimal reproducer (Adım 1) `[VERIFIED]`
 

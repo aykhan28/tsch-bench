@@ -43,4 +43,4 @@ The Cooja GUI works too: open the `.csc` and press Start, and the Script editor 
 - `QUEUEBUF_CONF_NUM` (project-conf.h): 10, the value used in the original 24-node study.
   - The per-neighbor ring is then 16 slots and holds up to 15 packets, so a single stalled neighbor can take every buffer the node has.
   - With a power of two (8, or the Cooja platform default of 64), the stalled queue takes QUEUEBUF_CONF_NUM − 1 buffers. The node keeps one free buffer and degrades instead of blocking completely.
-- OF0 is used so the scripted move makes RPL switch parents deterministically. With MRHOF, the 1-hop rank gain (128) is below the parent-switch threshold, so the move does not trigger a switch. The defect itself is in Orchestra and does not depend on the objective function.
+- OF0 is used so that the scripted move makes RPL switch parents soon after the move. With MRHOF the switch still happens, only later (717–1064 s instead of 120–450 s), and the reproducer fails on 5 of 5 seeds as well (first queue error at 1414–1748 s). The defect is in Orchestra and does not depend on the objective function.

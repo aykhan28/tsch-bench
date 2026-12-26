@@ -66,7 +66,7 @@ grep REPRO COOJA.testlog
 Notes:
 
 - With `REPRO_FAST=0` (stock 90 s probing interval) the failure still happens, only later.
-- OF0 is used only because, with MRHOF, a 1-hop rank gain of 128 does not cross the parent-switch threshold, so the scripted move would not cause a switch.
+- OF0 is used only so that the parent switch happens soon after the scripted move. With MRHOF the reproducer also fails on 5 of 5 seeds; the switch only happens later. (Corrected on 26 Dec 2026; the first version of this text said that MRHOF does not trigger the switch.)
 - No mobility is needed in general. In a static 24-node topology the same sequence happens on its own: TSCH association through a sibling, then the first RPL parent is the root. See "Static topology" below.
 
 ## Expected behavior

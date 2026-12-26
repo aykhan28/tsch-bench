@@ -12,6 +12,8 @@ import re
 import os
 import sys
 
+from harness.kpi_outcome import formed_fraction, outcome
+
 WS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 _MOD = {}
 
@@ -72,7 +74,7 @@ def _rpl_classic_fix(a3, p, run_dir):
     return p
 
 
-def run_kpis(scenario, sim, run_dir):
+def run_kpis(scenario, sim, run_dir, profile=None):
     a3, l_data = _module(scenario)
     p = a3.parse(sim, run_dir)
     if sim == "cooja" and p is not None:
@@ -87,4 +89,8 @@ def run_kpis(scenario, sim, run_dir):
     rule = scenario["measurement"]["collapse_rule"]
     lat = net.get("lat_s")
     net["collapse"] = int(net["pdr_net"] < rule["pdr_net_below"] or lat is None or lat > rule["lat_s_above"])
+    if profile is not None:
+        # offered-load PDR, participation and three-state outcome (see kpi_outcome.py)
+        formed = formed_fraction(p, list(r["nodes"]), scenario["measurement"]["warmup_s"])
+        net.update({k: _clean(v) for k, v in outcome(scenario, profile, r, formed).items()})
     return net

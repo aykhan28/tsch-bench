@@ -1,0 +1,48 @@
+diff --git a/source/heap.mjs b/source/heap.mjs
+index be1b560..a1493ac 100644
+--- a/source/heap.mjs
++++ b/source/heap.mjs
+@@ -61,11 +61,13 @@ export function heap_extract_min(heap, less_than)
+ {
+     assert(heap.length, "heap must be nonempty");
+     const result = heap[0];
++    const last = heap.pop();
++    if (heap.length) {
++        heap[0] = last;
++        last.heap_position = 0;
++        min_heapify(heap, 0, less_than);
++    }
+     result.heap_position = -1;
+-    heap[0] = heap[heap.length - 1];
+-    heap[0].heap_position = 0;
+-    heap.pop();
+-    min_heapify(heap, 0, less_than);
+     return result;
+ }
+ 
+@@ -74,10 +76,21 @@ export function heap_remove_at(heap, i, less_than)
+ {
+     assert(i < heap.length, "nonexistent heap element");
+     heap[i].heap_position = -1;
+-    heap[i] = heap[heap.length - 1];
+-    heap[i].heap_position = i;
+-    heap.pop();
+-    min_heapify(heap, i, less_than);
++    const last = heap.pop();
++    if (i < heap.length) {
++        heap[i] = last;
++        last.heap_position = i;
++        /* the moved element may be smaller than its new parent: sift up first */
++        while (i > 0) {
++            const parent = Math.trunc((i - 1) / 2);
++            if (!less_than(heap[i], heap[parent])) break;
++            const t = heap[parent];
++            heap[parent] = heap[i]; heap[parent].heap_position = parent;
++            heap[i] = t; t.heap_position = i;
++            i = parent;
++        }
++        min_heapify(heap, i, less_than);
++    }
+ }
+ 
+ /* Restore the heap property for element at position `i` */

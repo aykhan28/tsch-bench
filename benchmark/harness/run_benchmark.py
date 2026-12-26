@@ -46,7 +46,7 @@ def one(job):
         meta = ADAPTERS[sim].run(spec)
     rec = dict(meta)
     try:
-        rec["kpi"] = run_kpis(spec.scenario, sim, spec.outdir) if meta["exit_code"] == 0 else None
+        rec["kpi"] = run_kpis(spec.scenario, sim, spec.outdir, spec.profile) if meta["exit_code"] == 0 else None
     except Exception as e:  # a parser failure is recorded, never silently dropped
         rec["kpi"], rec["error"] = None, "%s: %s" % (type(e).__name__, e)
     print("%-9s %-8s %-10s %d rc=%s %6.1fs %s" % (spec.submission["id"], sim, spec.profile, spec.seed,

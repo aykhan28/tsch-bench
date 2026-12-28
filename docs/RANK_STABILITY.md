@@ -60,6 +60,24 @@ size of the window effect above). The rest of the key is unchanged.
   author should decide on before it is used for the published ranking. It was chosen from the size of the window
   effect, not by trying values against the result.
 
+## 4. CSCS and its scale parameter τ `[VERIFIED]`
+
+CSCS maps each Wasserstein distance through exp(−W1/τ) with τ = 1 on the transformed scale, a choice without an
+external criterion. [`benchmark/metrics/cscs_tau_sensitivity.py`](../benchmark/metrics/cscs_tau_sensitivity.py)
+recomputes all 66 published CSCS values (9 scenario/profile combinations × 2 source simulators = 18 groups) for τ = 0.25 … 4:
+
+| τ | Spearman with τ = 1 | mean CSCS | groups in which the scheduler order by CSCS changes |
+|---|---|---|---|
+| 0.25 | 0.98 | 0.41 | 4 / 18 |
+| 0.5 | 0.99 | 0.51 | 3 / 18 |
+| 1 | 1 | 0.60 | — |
+| 2 | 1.00 | 0.68 | 1 / 18 |
+| 4 | 1.00 | 0.74 | 1 / 18 |
+
+The level of CSCS depends on τ (mean 0.41 to 0.74), so a CSCS value should not be read against a fixed bar such as
+"0.7 is good"; the order of schedulers by CSCS is nearly unchanged. Statements that compare CSCS across schedulers are
+robust to τ; statements about an absolute CSCS level are not.
+
 ## Reproduce
 
 ```bash
@@ -67,4 +85,5 @@ python3 benchmark/leaderboard/rank_stability.py                                 
 python3 benchmark/leaderboard/rank_stability.py --pdr-resolution 0.01 --tag _res001
 python3 benchmark/leaderboard/rank_stability.py --results benchmark/results_seeds30 --tag _seeds30
 python3 benchmark/leaderboard/rank_stability.py --results benchmark/results_seeds30 --pdr-resolution 0.01 --tag _seeds30_res001
+python3 benchmark/metrics/cscs_tau_sensitivity.py
 ```

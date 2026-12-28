@@ -29,3 +29,8 @@ experiments/**/sweep/*/
 # --- benchmark raw outputs (large; regenerate with benchmark/harness/run_benchmark.py) ---
 benchmark/results/runs/
 benchmark/results/.tschsim_overlay/
+
+# --- scripts/reproduce.sh output (raw-run symlink and default output folder) ---
+benchmark/results/runs
+repro_out/
+docker/extra-ca/*.crt

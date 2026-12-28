@@ -543,7 +543,7 @@ function renderCS() {
   const k = (key) => `${Math.round(C[key].features.src_collapse * C[key].n_src)}/${C[key].n_src}`;
   const A = CS.agg;
   let h = `<p class="sub">Two literature schedulers checked against the transfer models of this platform. M1 = V4 hurdle/mixture transfer (trained on Minimal only). ` +
-    `M2 = V4 collapse component + cross-scheduler healthy-mode calibration (leave-one-scheduler-out). Full write-up: <code>docs/CASE_STUDIES_VALIDATION.md</code>.</p>`;
+    `M2 = V4 collapse component + cross-scheduler healthy-mode calibration (leave-one-scheduler-out). Full write-up: <code>docs/CASE_STUDIES_VALIDATION.md</code>. Collapse on this tab uses the v1 rule (PDR<sub>net</sub> &lt; 0.95 or latency &gt; 10 s), on which these models were fitted; they have not been refitted for the v2 rule.</p>`;
   // ---- card A
   h += `<div class="card"><h3>Case A — MSF (RFC 9033), native only in the 6TiSCH Simulator → predicted Cooja behaviour</h3>
   <p class="meta">30 runs (3 profiles × 10 seeds), slotframe length 29 as in the scenario; sensitivity: 30 runs with length 101. No Cooja MSF exists, so nothing here is a measurement in Cooja.</p>

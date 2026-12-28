@@ -104,10 +104,19 @@ first pilot (2026-12-28) these were:
 - root `178`, senders `176+171+170+166+162+157+154+149+145+141+140+135+114+108+104`.
 - experiment id `467261`.
 
+**Result of the first pilot (Minimal, R1_light).** Collapsed under the v2 rule (PDR against the offered load
+0.38, latency 10.2 s, formed 0.80). The network was split: m3-104, 108 and 114 sit beyond a gap in the alive
+nodes (115–134) and never associated; m3-135…145 associated but left the network 2–8 times each. The 11 nodes
+from m3-140 to m3-176 delivered packets over 1–5 hops (mean 1.98). The run tests the node choice, not the
+scheduler, so it is not part of the results. `pick_nodes.py` now stops with a warning when one spacing is more
+than twice the median. Next pilot: `--first 135 --last 178 --step 2 --root-last` (root m3-178 again).
+
 The campaign runs on the frontend, so the laptop can be closed after `nohup`. Under `nohup`, `serial_aggregator`
 stops at once because its standard input is closed; `run_campaign.sh` therefore pipes `sleep` into it for the
 length of the run (fixed after the first pilot attempt, which stopped after 27 lines).
 
-The main campaign is the same with `runs_main.txt` and `-d 780` (13 h). Logs come back with
+The main campaign is the same with `runs_night1.txt` (24 runs, `-d 780`) and `runs_night2.txt` (16 runs, `-d 540`),
+each started after 19:00 Grenoble time (18:00 UTC in winter); with `-r <epoch>` both nights can be reserved in
+advance (at most 2 reservations). Logs come back with
 `scp -r shirinza@grenoble.iot-lab.info:tschbench/logs .` and are scored with
 `python3 benchmark/testbed/iotlab/score_testbed.py logs`.

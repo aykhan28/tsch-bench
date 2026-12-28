@@ -1,0 +1,17 @@
+# night 2: repetitions 4-5 (16 runs, about 8.4 h)
+tree16_v3 orchestra_link R3_heavy 4
+tree16_v3 orchestra_link R1_light 4
+tree16_v3 minimal R1_light 4
+tree16_v3 minimal R3_heavy 4
+tree16_v3 orchestra R3_heavy 4
+tree16_v3 orchestra R1_light 4
+tree16_v3 orchestra_sender R1_light 4
+tree16_v3 orchestra_sender R3_heavy 4
+tree16_v3 orchestra_link R1_light 5
+tree16_v3 orchestra_link R3_heavy 5
+tree16_v3 orchestra_sender R3_heavy 5
+tree16_v3 orchestra_sender R1_light 5
+tree16_v3 orchestra R1_light 5
+tree16_v3 orchestra R3_heavy 5
+tree16_v3 minimal R3_heavy 5
+tree16_v3 minimal R1_light 5

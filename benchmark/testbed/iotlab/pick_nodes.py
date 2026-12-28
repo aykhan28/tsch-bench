@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--last", type=int, required=True)
     ap.add_argument("--step", type=int, default=5)
     ap.add_argument("-n", type=int, default=16)
+    ap.add_argument("--root-last", action="store_true", help="put the root at the other end of the corridor")
     a = ap.parse_args()
     items = json.load(open(a.nodes_json))
     items = items.get("items", items)
@@ -33,7 +34,7 @@ def main():
           and str(it.get("x", "")) not in ("", "None")]
     xs, ys = [float(it["x"]) for it in ok], [float(it["y"]) for it in ok]
     axis = "x" if (max(xs) - min(xs)) >= (max(ys) - min(ys)) else "y"
-    ok.sort(key=lambda it: float(it[axis]))
+    ok.sort(key=lambda it: float(it[axis]), reverse=a.root_last)
     pick = ok[::a.step][:a.n]
     if len(pick) < a.n:
         raise SystemExit("only %d nodes with step %d; lower --step or widen the range" % (len(pick), a.step))
@@ -44,6 +45,13 @@ def main():
     print("corridor length used: %.1f m, mean spacing %.2f m (min %.2f, max %.2f)" % (
         math.dist((float(pick[0]["x"]), float(pick[0]["y"])), (float(pick[-1]["x"]), float(pick[-1]["y"]))),
         sum(gaps) / len(gaps), min(gaps), max(gaps)))
+    med = sorted(gaps)[len(gaps) // 2]
+    big = [(ids[i], ids[i + 1], g) for i, g in enumerate(gaps) if g > 2 * med]
+    for u, v, g in big:
+        print("WARNING: gap of %.1f m between m3-%d and m3-%d (median spacing %.1f m); nodes beyond it may not join"
+              % (g, u, v, med))
+    if big:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

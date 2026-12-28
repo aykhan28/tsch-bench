@@ -76,7 +76,7 @@ h mod 17), the TX cell installed on demand, or the slot-priority rule. Not teste
 
 Checked and ruled out `[VERIFIED]`: the Contiki-NG `rpl_ns` bug (#3354). With the fix of #3355 (commit 0ed144530)
 applied to the pinned Contiki-NG, all 30 tree16_v3 Orchestra RB Cooja runs (3 profiles × seeds 3001–3010) are identical
-in every KPI to the published runs, so the RB latency offset is not caused by that bug. (Run in a scratch checkout on 29 Dec. T_dense_24n, where the bug does matter, is recounted separately.)
+in every KPI to the published runs, so the RB latency offset is not caused by that bug. Details and the T_dense_24n recount, where the bug does matter: `RPL_NS_FIX_V2.md` on branch `rpl-ns-fix-v2`.
 
 ## 4. Recommendation `[PROPOSED]`
 

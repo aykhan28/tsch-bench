@@ -36,7 +36,9 @@ COPY docker/requirements.txt /tmp/requirements.txt
 RUN python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 WORKDIR /tsch-bench
-COPY . /tsch-bench
+# simulators first, so that a change to the benchmark code does not refetch and rebuild them
+COPY scripts/setup_sims.sh /tsch-bench/scripts/setup_sims.sh
+COPY patches/ /tsch-bench/patches/
 # Gradle reads the proxy from JVM properties, not from HTTPS_PROXY
 RUN if [ -n "$HTTPS_PROXY" ]; then \
         hp=$(echo "$HTTPS_PROXY" | sed -E 's#^[a-z]+://##; s#/.*$##'); \
@@ -44,6 +46,7 @@ RUN if [ -n "$HTTPS_PROXY" ]; then \
     fi; \
     scripts/setup_sims.sh \
     && rm -rf /root/.gradle/caches/*/fileHashes /root/.cache/pip
+COPY . /tsch-bench
 
 ENTRYPOINT ["scripts/reproduce.sh"]
 CMD ["smoke"]

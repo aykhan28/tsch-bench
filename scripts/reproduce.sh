@@ -49,7 +49,7 @@ log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/reproduce.log"; }
 NOSCORES=""
 touch "$OUT/.start"
 
-run_tree16()  { log "tree16_v3 matrix"; python3 $H --scenario tree16_v3 --submissions $SUBS5 --seeds 10 -P "$JOBS" --max-cooja "$COOJA_JOBS" | tee -a "$OUT/reproduce.log"; }
+run_tree16()  { log "tree16_v3 matrix"; python3 $H --scenario tree16_v3 --submissions $SUBS5 --profiles R1_light R2_mod R3_heavy --seeds 10 -P "$JOBS" --max-cooja "$COOJA_JOBS" | tee -a "$OUT/reproduce.log"; }
 run_gen()     { for s in $GEN; do log "$s"; python3 $H --scenario $s --submissions minimal orchestra dedicated_static \
                   --profiles R1_light R3_heavy --seeds 5 -P "$JOBS" --max-cooja "$COOJA_JOBS" | tee -a "$OUT/reproduce.log"; done; }
 run_msf()     { for s in msf msf_l101; do log "case study $s"; python3 benchmark/case_studies/run_msf.py --submission $s -P "$JOBS" | tee -a "$OUT/reproduce.log"; done; }

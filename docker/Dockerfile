@@ -19,7 +19,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY docker/extra-ca/ /usr/local/share/ca-certificates/extra/
-RUN update-ca-certificates >/dev/null 2>&1 || true
+# one certificate per file, so that update-ca-certificates also puts each one into Java's truststore
+RUN cd /usr/local/share/ca-certificates/extra \
+    && for f in *.crt; do [ -f "$f" ] || continue; \
+         awk -v b="${f%.crt}" '/BEGIN CERTIFICATE/{n++} n{print > (b "-" n ".pem")}' "$f" && rm "$f"; \
+         for p in "${f%.crt}"-*.pem; do mv "$p" "${p%.pem}.crt"; done; done \
+    && update-ca-certificates >/dev/null
 
 ENV JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 \
     COOJA_JAVA=/usr/lib/jvm/java-25-openjdk-amd64/bin/java \

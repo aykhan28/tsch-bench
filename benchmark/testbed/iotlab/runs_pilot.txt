@@ -1,0 +1,2 @@
+# pilot: hop count and logging check (1 run x 30 min)
+tree16_v3 minimal R1_light 0

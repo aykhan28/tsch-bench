@@ -1,0 +1,100 @@
+# Testbed check on FIT IoT-LAB: experiment plan
+
+Date: 2026-12-28. Status: firmware built and the log pipeline tested; **no run on hardware yet**.
+Tooling: `benchmark/testbed/iotlab/`.
+
+## 1. Question
+
+Cooja is the benchmark's reference, but it is still a simulator (UDGM disk model, native motes). The testbed
+step checks the claims that the paper rests on, on real radios:
+
+1. 6TiSCH Minimal collapses at the heavy profile (R3) and much less at R1, while the three Orchestra variants
+   stay healthy (tree16_v3 in Cooja: Minimal 4/10 not healthy at R1, 10/10 at R3; every Orchestra variant 0/10).
+2. The healthy-mode levels (PDR against the offered load, latency, duty cycle) are in the same range as in Cooja.
+
+It does not try to reproduce tree16_v3 link by link: the testbed topology is set by the building. The result is
+therefore a check of the qualitative findings and of the order of magnitude, not a per-run calibration.
+
+## 2. Setup
+
+| Item | Choice | Why |
+|---|---|---|
+| Site | Grenoble | 380 M3 nodes in long corridors (J, F1–F4, G), the usual choice for multi-hop tests |
+| Nodes | 16 M3 (1 root + 15 senders) along one corridor, e.g. F2 = m3-95…178, picked with `pick_nodes.py` | same node count as tree16_v3, and the v3 parser expects ids 1..16 |
+| TX power | −17 dBm (`RF2XX_TX_POWER`, build option) | so that a 16-node line forms 3–4 hops instead of one; adjusted after the pilot |
+| Firmware | the tree16_v3 Cooja firmware and each submission's Cooja settings, unchanged; only TARGET=iotlab BOARD=m3 | `build_iotlab.py`; Contiki-NG at the pinned commit 0c5e78b9f, IoT-LAB arch from iot-lab/iot-lab-contiki-ng |
+| Schedulers | minimal, orchestra (RB, rpl_ns), orchestra_sender, orchestra_link | the static control reference needs a known fixed tree; it can be added once the pilot has measured the testbed tree |
+| Profiles | R1_light (60 s), R3_heavy (30 s) | the two ends used in the generalization suite |
+| Run | 30 min (warm-up 600 s, window 600–1770 s), as in Cooja | same KPI window |
+| Repetitions | 5 per cell (40 runs, about 21 h with flashing) | Jeffreys 95 % interval for 0/5 is [0, 0.38]; enough to separate 0/5 from 5/5 |
+| Channels | hopping sequence 4_4 (15, 25, 26, 20), as in Cooja | not changed, so Wi-Fi on these channels is part of what the testbed adds |
+
+Built firmware (`benchmark/testbed/iotlab/firmware/tree16_v3/<scheduler>/<profile>/`): text 113–117 kB,
+RAM (data + bss) 27–28 kB, well inside the M3's 512 kB flash and 64 kB RAM. `build_info.json` holds the commits,
+the make command and the sha256 of each ELF.
+
+## 3. Procedure
+
+0. **Pilot (1 run).** `runs_pilot.txt`: Minimal R1, 30 min. Checks that every node boots and logs, and gives the
+   hop counts from the root's `RX <id> <seq> <hops>` lines. Target: up to 4 hops, mean about 2.4 (tree16_v3).
+   If the network is flatter, pick nodes further apart (`pick_nodes.py --step`) or lower the power; if some nodes
+   never join, move closer.
+1. **Main campaign.** `runs_main.txt`: 40 runs, repetition by repetition, with the scheduler order rotated so that
+   no scheduler always runs at the same time of night. Same 16 nodes for every run.
+2. **Per run** (`run_campaign.sh`, on the site's SSH frontend inside one experiment): flash root and sender
+   firmware, start `serial_aggregator` on the 16 nodes, reset all 16 at once (t = 0), record 1800 s, stop.
+3. **Scoring** (`score_testbed.py`): converts each serial log into the Cooja log format (`to_cooja_log.py`:
+   time since the reset, ids 1..16 with the root as 1, firmware node ids in TX/RX lines mapped from each node's
+   boot line) and runs the benchmark's own KPI code on it. Output: `benchmark/results/testbed/`.
+
+The converter was checked end to end: a Cooja run (tree16_v3, Minimal, R3, seed 3002) was rewritten into
+serial_aggregator format with other node names and 16-bit firmware ids, converted back and scored. All 18 KPIs
+were identical to the original run's.
+
+## 4. Testbed rules that shape the schedule
+
+From the IoT-LAB Terms of Service (checked 2026-12-28):
+
+- Use is free; accounts are personal and may not be shared.
+- From 09:00 to 19:00 (site time) at most 3 hours per day on the sensor nodes of one site. Large experiments
+  belong at night (19:00–09:00) or at weekends.
+- No more than 2 reservations in advance; otherwise submit jobs.
+- 2 GB storage per user per site; experiment monitoring directories are deleted after 6 months, no backups.
+- Publications must cite FIT IoT-LAB (Adjih et al., IEEE WF-IoT 2015) and acknowledge it.
+
+Plan: the pilot fits in daytime (about 40 min). The main campaign runs as two night experiments of about 13 h
+(about 25 runs each) starting after 19:00 Grenoble time. The maximum experiment length is not stated in the pages
+read; if a long experiment is refused, the run list is split into shorter experiments.
+
+## 5. Known differences from Cooja
+
+- Real radio and building: multipath, interference (Wi-Fi on channels 15–26), asymmetric links.
+- Clock drift and TSCH resynchronisation, which Cooja does not model for native motes.
+- Serial logging over UART at the same verbosity as in Cooja (TSCH per-slot log included); this costs CPU time
+  on the node. If the pilot shows lost lines or timing problems, the per-slot log is the first thing to drop
+  (the EB count would then come from the RPL/TSCH INFO lines only).
+- Reset is near-simultaneous, not exact; the warm-up of 600 s absorbs this.
+- Latency uses the serial_aggregator timestamps of the sender's TX line and the root's RX line, both taken on the
+  same frontend.
+
+## 6. How to run it
+
+This cloud session cannot reach IoT-LAB (no route to the SSH frontends or the web API), so the campaign is
+started from a computer that can. On that computer:
+
+```bash
+git clone https://github.com/aykhan28/tsch-bench.git && cd tsch-bench && git checkout testbed-iotlab
+scp -r benchmark/testbed/iotlab shirinza@grenoble.iot-lab.info:tschbench
+ssh shirinza@grenoble.iot-lab.info
+# on the frontend
+iotlab-auth -u shirinza                       # once; asks for the password
+iotlab-status --nodes --site grenoble --archi m3:at86rf231 --state Alive > nodes.json
+python3 tschbench/pick_nodes.py nodes.json --first 95 --last 178 --step 5      # prints root and senders
+iotlab-experiment submit -n tschbench-pilot -d 45 -l grenoble,m3,<root>+<senders>
+iotlab-experiment wait
+cd tschbench && nohup ./run_campaign.sh <exp_id> grenoble <root> <senders> runs_pilot.txt 1800 > campaign.log 2>&1 &
+```
+
+The campaign runs on the frontend, so the laptop can be closed after `nohup`. The main campaign is the same with
+`runs_main.txt` and `-d 780` (13 h). Logs come back with `scp -r shirinza@grenoble.iot-lab.info:tschbench/logs .`
+and are scored with `python3 benchmark/testbed/iotlab/score_testbed.py logs`.

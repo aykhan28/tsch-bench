@@ -33,7 +33,7 @@
   "measurement": {
     "duration_s": 1800, "warmup_s": 600, "drain_s": 30,
     "metrics": ["pdr", "pdr_net", "lat_s", "dc", "ctrl_rate", "join_600", "rho_eff"],
-    "collapse_rule": {"pdr_net_below": 0.95, "lat_s_above": 10.0}
+    "collapse_rule": {"pdr_offered_below": 0.90, "lat_s_above": 10.0, "formed_below": 0.8, "v1_pdr_net_below": 0.95}
   },
   "seeds": {"list": [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010],
             "rule": "same seed list in all three simulators; RNG streams differ, so comparison is distributional"},

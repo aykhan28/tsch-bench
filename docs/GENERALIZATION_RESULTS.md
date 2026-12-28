@@ -1,5 +1,7 @@
 # Çoklu Topoloji ve Ölçeklenebilirlik Genelleme Deneyi (`v1.2-generalization-suite`)
 
+> **v1.5 notu (2026-12-28):** Bu belgedeki sayılar v1 çöküş kuralıyla (PDR_net < 0,95 veya gecikme > 10 s) ve yamasız TSCH-Sim ile hesaplandı. v1.5'ten itibaren site ve `LEADERBOARD.md` yeni kuralı (oluşmadı / sunulan yüke göre PDR < 0,90 / gecikme > 10 s) ve zamanlayıcı yaması uygulanmış TSCH-Sim'i kullanıyor. "Dedicated static" artık "Static collision-free schedule (control reference)" adıyla sıralanmayan bir kontrol referansı. Güncel sayılar ve neyin değiştiği: [`METRIC_REVISION_V1_5.md`](METRIC_REVISION_V1_5.md).
+
 Tarih: 2026-12-11. Cooja/Contiki-NG bu çalışmada **high-fidelity reference simulator** olarak kullanılır.
 
 **Hakem itirazı:** "Tek bir 16 düğümlü topoloji üzerinde eğitildiniz. Farklı ağ boyutlarında ve topoloji geometrilerinde sıralama ve kalibrasyon genelleniyor mu?"

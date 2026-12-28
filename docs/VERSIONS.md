@@ -60,3 +60,9 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 - Çalışma ortamı: **Node.js v22.23.5**, npm 10.9.9 (`/usr/bin/node`). README'ye göre gereken en düşük sürüm Node.js 8; npm paketi gerekmiyor ("self-contained").
 - Çalışabilirlik testi: `./tsch-sim.sh <config.json>`. 10 düğümlü star ağı, 120 s simülasyon, rc=0, duvar saati 0.19 s. Sonuç `results/<timestamp>/` altına kaydedildi.
 - Git snapshot: 2 simülatörlü PoC, `v0.1-poc-2sim` etiketiyle sabitlendi (commit `0c8b898`).
+
+## 5. TSCH-Sim timer fix (v1.5, 2026-12-28)
+
+- From v1.5 on, TSCH-Sim runs use commit `20890b2be626343209f32ed8d425b25681384672` with `patches/tsch-sim-heap-fix.patch` applied (`git -C repos/tsch-sim apply ../../patches/tsch-sim-heap-fix.patch`). The patch fixes the timer queue in `heap.mjs`, which returned some timers late and lowered the offered load. Reported upstream as edi-riga/tsch-sim#37. Effect: `docs/METRIC_REVISION_V1_5.md` §4.
+- Contiki-NG and the 6TiSCH Simulator are unchanged at the commits above.
+

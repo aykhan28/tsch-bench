@@ -100,12 +100,14 @@
         "metrics": {"type": "array", "items": {"enum": ["pdr", "pdr_net", "lat_s", "dc", "ctrl_rate", "join_600", "rho_eff"]}},
         "collapse_rule": {
           "type": "object",
-          "description": "Run-level collapse indicator used by component 1 of the tri-modal scorer.",
-          "required": ["pdr_net_below", "lat_s_above"],
+          "description": "Run-level outcome used by component 1 of the tri-modal scorer (v2 rule, v1.5). A run is not_formed if fewer than formed_below of the senders were synchronised with an RPL parent before the end of the warm-up; otherwise collapsed if the PDR against the offered load is below pdr_offered_below or the mean latency is above lat_s_above; otherwise healthy. v1_pdr_net_below keeps the v1 rule (PDR_net below it or latency above lat_s_above) for comparison.",
+          "required": ["pdr_offered_below", "lat_s_above", "formed_below"],
           "additionalProperties": false,
           "properties": {
-            "pdr_net_below": {"type": "number", "minimum": 0, "maximum": 1},
-            "lat_s_above": {"type": "number", "exclusiveMinimum": 0}
+            "pdr_offered_below": {"type": "number", "minimum": 0, "maximum": 1},
+            "lat_s_above": {"type": "number", "exclusiveMinimum": 0},
+            "formed_below": {"type": "number", "minimum": 0, "maximum": 1},
+            "v1_pdr_net_below": {"type": "number", "minimum": 0, "maximum": 1}
           }
         }
       }

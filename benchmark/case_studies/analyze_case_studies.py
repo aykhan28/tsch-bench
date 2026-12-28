@@ -79,7 +79,10 @@ def cooja_runs(sub):
     for line in open(os.path.join(BENCH, "results", SC["id"], sub, "runs.jsonl")):
         r = json.loads(line)
         if r["sim"] == "cooja" and r.get("kpi"):
-            out[r["profile"]].append(dict(r["kpi"], seed=r["seed"]))
+            # the models here were fitted on the v1 collapse rule; keep it after the v1.5 metric revision
+            k = dict(r["kpi"], seed=r["seed"])
+            k["collapse"] = k.get("collapse_v1", k["collapse"])
+            out[r["profile"]].append(k)
     return out
 
 

@@ -7,11 +7,16 @@ Background [VERIFIED, docs/POC_V4_RESULTS.md]: run-level KPIs in the stressed v3
 two-component (hurdle/mixture) description did not. A scheduler is therefore scored per
 (traffic profile, simulator) cell on three separate components:
 
-  1. P_collapse        probability that a run collapses (rule from the scenario, V4 primary definition:
-                       PDR_net < 0.95 or mean latency > 10 s). Point estimate k/n, Jeffreys Beta(k+.5, n-k+.5)
-                       95 % interval (honest about n = 3).
-  2. Healthy mode      distribution of PDR, latency, duty cycle, control rate over non-collapsed runs.
-  3. Collapse mode     the same over collapsed runs (how bad a collapse is, not only how often).
+  1. P_collapse        probability that a run does not end healthy (scenario collapse_rule, v2 rule since v1.5:
+                       the network did not form, or PDR against the offered load < 0.90, or mean latency > 10 s;
+                       see harness/kpi_outcome.py). Point estimate k/n, Jeffreys Beta(k+.5, n-k+.5) 95 % interval.
+                       k counts not-formed and collapsed runs; the not-formed count is reported separately.
+  2. Healthy mode      distribution of PDR, latency, duty cycle, control rate over healthy runs.
+  3. Collapse mode     the same over the other runs (how bad a collapse is, not only how often).
+
+Until v1.4 the rule was PDR_net < 0.95 or mean latency > 10 s. PDR_net leaves silent nodes out of both sums, so
+a network in which most nodes never sent anything could count as healthy. Each KPI record keeps that verdict as
+collapse_v1.
 
 CSCS [PROPOSED]: agreement of a source simulator s (6TiSCH Simulator, TSCH-Sim) with the high-fidelity
 reference simulator (Cooja/Contiki-NG), on all three components:
@@ -37,6 +42,7 @@ from scipy import stats
 SIMS = ["6tisch", "tschsim", "cooja"]
 REF = "cooja"
 METRICS = ["pdr", "lat_s", "dc", "ctrl_rate"]
+EXTRA = ["pdr_net", "pdr_offered", "participation"]   # described per mode, not used in CSCS
 TAU = {"pdr": 1.0, "lat_s": 1.0, "dc": 1.0, "ctrl_rate": 1.0}
 B_BOOT = 400
 
@@ -66,15 +72,20 @@ def component_cell(kpis):
     """kpis: list of KPI dicts of one (profile, sim) cell -> the three components."""
     n = len(kpis)
     k = sum(r["collapse"] for r in kpis)
+    k_nf = sum(1 for r in kpis if r.get("state") == "not_formed")
+    k_v1 = sum(r.get("collapse_v1", 0) for r in kpis)
     lo, hi = (stats.beta.ppf([0.025, 0.975], k + 0.5, n - k + 0.5) if n else (np.nan, np.nan))
     healthy = [r for r in kpis if not r["collapse"]]
     coll = [r for r in kpis if r["collapse"]]
     return {
         "n": n,
-        "c1_collapse": {"k": int(k), "p": (k / n) if n else None, "ci95_jeffreys": [float(lo), float(hi)] if n else None},
-        "c2_healthy": {m: _desc([r.get(m) for r in healthy]) for m in METRICS + ["pdr_net"]} if healthy else None,
-        "c3_collapse": {m: _desc([r.get(m) for r in coll]) for m in METRICS + ["pdr_net"]} if coll else None,
+        "c1_collapse": {"k": int(k), "k_not_formed": int(k_nf), "p": (k / n) if n else None,
+                        "ci95_jeffreys": [float(lo), float(hi)] if n else None, "k_v1": int(k_v1)},
+        "c2_healthy": {m: _desc([r.get(m) for r in healthy]) for m in METRICS + EXTRA} if healthy else None,
+        "c3_collapse": {m: _desc([r.get(m) for r in coll]) for m in METRICS + EXTRA} if coll else None,
         "pdr_net": _desc([r.get("pdr_net") for r in kpis]),
+        "pdr_offered": _desc([r.get("pdr_offered") for r in kpis]),
+        "participation": _desc([r.get("participation") for r in kpis]),
         "all": {m: _desc([r.get(m) for r in kpis]) for m in METRICS},
     }
 
@@ -151,6 +162,7 @@ def score_submission(scenario, submission, records):
     return {
         "scenario": scenario["id"], "submission": submission["id"], "name": submission["name"],
         "category": submission["category"], "version": submission["version"],
+        "reference": bool(submission.get("reference", False)),
         "fidelity": {s: submission["adapters"].get(s, {}).get("fidelity", "unavailable") for s in SIMS},
         "deviations": {s: submission["adapters"].get(s, {}).get("deviations", []) for s in SIMS},
         "cooja_routing": submission["adapters"].get("cooja", {}).get("routing", "rpl-lite"),
@@ -168,6 +180,7 @@ def score_submission(scenario, submission, records):
             "n_runs": len(records), "n_failed": len(problems),
         },
         "problems": problems,
-        "tags": {"components_1_3": "[VERIFIED] definitions from docs/POC_V4_RESULTS.md section 1",
+        "tags": {"components_1_3": "[VERIFIED] three-component structure from docs/POC_V4_RESULTS.md section 1; "
+                                   "[PROPOSED] v2 collapse rule (v1.5), see docs/METRIC_REVISION_V1_5.md",
                  "cscs": "[PROPOSED] new in the benchmark; not validated against an external criterion"},
     }

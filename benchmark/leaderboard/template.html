@@ -176,10 +176,10 @@ details.method summary { cursor: pointer; font-weight: 620; font-size: 15px; }
       <th data-k="name">Scheduler<button type="button" class="info" data-info="adapter" aria-label="What is Adapter status (native / port)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
       <th data-k="profile">Profile<button type="button" class="info" data-info="profile" aria-label="What is Traffic profile?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
       <th data-k="p">P<sub>collapse</sub><button type="button" class="info" data-info="pcollapse" aria-label="What is Collapse probability (P_collapse)?" aria-expanded="false" aria-controls="pop">i</button> per simulator <span class="arr"></span></th>
-      <th data-k="pdr" class="num">Healthy<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub><button type="button" class="info" data-info="pdr" aria-label="What is PDR_net (Packet Delivery Ratio)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
+      <th data-k="pdr" class="num">Healthy<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<button type="button" class="info" data-info="pdr" aria-label="What is PDR (Packet Delivery Ratio)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
       <th data-k="lat" class="num">Healthy latency [s] <span class="arr"></span></th>
       <th data-k="dc" class="num">Healthy DC [%]<button type="button" class="info" data-info="dc" aria-label="What is Duty cycle (DC)?" aria-expanded="false" aria-controls="pop">i</button> <span class="arr"></span></th>
-      <th data-k="cpdr" class="num">Collapse-mode<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR<sub>net</sub> <span class="arr"></span></th>
+      <th data-k="cpdr" class="num">Collapse-mode<button type="button" class="info" data-info="modes" aria-label="What is Healthy mode vs. collapse mode?" aria-expanded="false" aria-controls="pop">i</button> PDR <span class="arr"></span></th>
       <th data-k="cscs">CSCS<button type="button" class="info" data-info="cscs" aria-label="What is CSCS (Cross-Simulator Consistency Score)?" aria-expanded="false" aria-controls="pop">i</button> vs. Cooja <span class="arr"></span></th>
       <th class="nosort"></th>
     </tr></thead>
@@ -188,13 +188,16 @@ details.method summary { cursor: pointer; font-weight: 620; font-size: 15px; }
 
   <details class="method"><summary>Methodology details</summary>
   <ul class="notes">
-    <li><b>Collapse</b> <span class="tag">[VERIFIED]</span>: a run collapses when PDR<sub>net</sub> &lt; 0.95 or mean latency &gt; 10 s. This is the primary definition from <code>docs/POC_V4_RESULTS.md</code> §1, where run-level KPIs in this scenario turned out to be bimodal.</li>
-    <li><b>Three components</b> <span class="tag">[VERIFIED]</span>: (1) P<sub>collapse</sub>; (2) the healthy-mode distribution; (3) the collapse-mode distribution. A "—" means no runs fell in that mode.</li>
-    <li><b>Ranking</b> <span class="tag">[PROPOSED]</span>: ranks use Cooja only. Within a profile, the order is: lower P<sub>collapse</sub>, then higher healthy PDR<sub>net</sub>, then lower healthy latency.</li>
+    <li><b>Collapse (v2 rule, since v1.5)</b> <span class="tag">[PROPOSED]</span>: a run is <i>not formed</i> when fewer than 80% of the sending nodes were synchronised with an RPL parent before the end of the warm-up. Otherwise it <i>collapses</i> when PDR against the offered load is below 0.90 or the mean latency is above 10 s. P<sub>collapse</sub> counts both; "nf" marks not-formed runs. PDR is now rx / (senders × packets each should have sent in the measurement window), so a node that stays silent counts as loss.</li>
+    <li><b>Why the rule changed</b>: the v1 rule (PDR<sub>net</sub> &lt; 0.95 or latency &gt; 10 s, <code>docs/POC_V4_RESULTS.md</code> §1) left silent nodes out of PDR<sub>net</sub>, so a network in which most nodes never sent anything could count as healthy. On the 720 runs shown here, the new rule changes the verdict of 61 runs: runs that are not healthy go from 80 to 139 (60 of them not formed). The count depends on the threshold: 108 at 0.80, 122 at 0.85, 139 at 0.90, 149 at 0.95. Details and the sweep: <code>docs/METRIC_REVISION_V1_5.md</code>.</li>
+    <li><b>Three components</b> <span class="tag">[VERIFIED]</span>: (1) P<sub>collapse</sub>; (2) the healthy-mode distribution; (3) the distribution of the other runs. A "—" means no runs fell in that mode.</li>
+    <li><b>Ranking</b> <span class="tag">[PROPOSED]</span>: ranks use Cooja only. Within a profile, the order is: lower P<sub>collapse</sub>, then higher healthy PDR, then lower healthy latency.</li>
+    <li><b>Static collision-free schedule</b>: a control reference, not a scheduler proposal. It is computed offline from the known node positions and never changes during the run (no central controller, no 6P). It shows what the same network does when no data packet has to compete for a shared cell. It is listed with "ref" and is not ranked.</li>
+    <li><b>Simulator versions</b>: TSCH-Sim results use TSCH-Sim with <code>patches/tsch-sim-heap-fix.patch</code> (timer heap bug, reported as edi-riga/tsch-sim#37). Contiki-NG and the 6TiSCH Simulator are unmodified at the pinned commits; in T_dense_24n, Orchestra's Cooja collapse comes from a Contiki-NG bug (contiki-ng#3354, fix in #3355), and the 6TiSCH not-formed runs in T_deep_20n come from its 180 s join wait for a second EB (<code>docs/METRIC_REVISION_V1_5.md</code>).</li>
     <li><b>CSCS</b> <span class="tag">[PROPOSED]</span>: (1 − |p<sub>s</sub> − p<sub>ref</sub>|) × [(1 − p<sub>ref</sub>)·A<sub>healthy</sub> + p<sub>ref</sub>·A<sub>collapse</sub>], with A = mean over metrics of exp(−W<sub>1</sub>) on logit/log scales. A low CSCS means results from the cheaper simulators do not carry over to Cooja for that scheduler. It is not a quality score.</li>
     <li><b>Fidelity</b>: <i>native</i> means the simulator's own implementation. <i>port</i> (dashed chip) means a re-implementation supplied with the submission; its declared deviations appear in the detail row.</li>
-    <li><b>Ranking modes</b> <span class="tag">[PROPOSED]</span>: the official rank is reliability-first (above). The other modes re-rank within each profile on Cooja <i>mode-mixture expectations</i> E[x] = (1 − P<sub>collapse</sub>)·healthy median + P<sub>collapse</sub>·collapse median, so a scheduler that often collapses cannot win on its healthy runs alone. <i>Latency</i>: lower E[latency]. <i>Energy</i>: lower E[duty cycle]. <i>Balanced Pareto</i>: mean of three min–max-normalised scores within the profile (E[PDR<sub>net</sub>] higher is better, E[latency] on a log scale and E[DC] lower is better), 0–100. ★ marks schedulers on the Pareto front (no other scheduler is at least as good on all three and better on one).</li>
-    <li><b>Preliminary</b>: <span id="nseeds"></span> seeds per cell. With 3 seeds, 0/3 collapses still has a Jeffreys 95% interval of [0, 0.54].</li>
+    <li><b>Ranking modes</b> <span class="tag">[PROPOSED]</span>: the official rank is reliability-first (above). The other modes re-rank within each profile on Cooja <i>mode-mixture expectations</i> E[x] = (1 − P<sub>collapse</sub>)·healthy median + P<sub>collapse</sub>·collapse median, so a scheduler that often collapses cannot win on its healthy runs alone. <i>Latency</i>: lower E[latency]. <i>Energy</i>: lower E[duty cycle]. <i>Balanced Pareto</i>: mean of three min–max-normalised scores within the profile (E[PDR] higher is better, E[latency] on a log scale and E[DC] lower is better), 0–100. ★ marks schedulers on the Pareto front (no other scheduler is at least as good on all three and better on one).</li>
+    <li><b>Sample size</b>: <span id="nseeds"></span> seeds per cell. At this n the Jeffreys 95% intervals are wide: 0/10 collapses still gives [0, 0.22], 0/5 gives [0, 0.38].</li>
   </ul>
   </details>
   </section>
@@ -226,10 +229,10 @@ const state = {sort: "rank", dir: 1, sims: new Set(SIMS), open: new Set(), mode:
 
 // ---- ranking modes [PROPOSED]: Cooja mode-mixture expectations, ranked within (scenario, profile)
 const MODE_NOTE = {
-  official: "Official rank: lower P<sub>collapse</sub> → higher healthy PDR<sub>net</sub> → lower healthy latency (Cooja only).",
+  official: "Official rank: lower P<sub>collapse</sub> → higher healthy PDR → lower healthy latency (Cooja only). The static control reference is shown as “ref” and not ranked.",
   latency: "Latency-focused: lower E[latency] = (1 − p)·healthy median + p·collapse median on Cooja.",
   energy: "Energy-focused: lower E[duty cycle] on Cooja (radio-on time share, Energest).",
-  pareto: "Balanced Pareto: mean of min–max-normalised E[PDR<sub>net</sub>] (↑), log E[latency] (↓) and E[DC] (↓) within the profile, 0–100. ★ = on the Pareto front."};
+  pareto: "Balanced Pareto: mean of min–max-normalised E[PDR] (↑), log E[latency] (↓) and E[DC] (↓) within the profile, 0–100. ★ = on the Pareto front."};
 function expect(c, m) {
   const h = g(c, "healthy", m, "median"), k = g(c, "collapse", m, "median"), p = c.p;
   if (p == null) return null;
@@ -241,8 +244,9 @@ function expect(c, m) {
   const groups = {};
   DATA.rows.forEach(r => {
     const c = r.sims.cooja;
-    r.obj = {rel: expect(c, "pdr_net"), lat: expect(c, "lat_s"), dc: expect(c, "dc")};
-    (groups[r.scenario + "|" + r.profile] ||= []).push(r);
+    r.obj = {rel: expect(c, "pdr_offered"), lat: expect(c, "lat_s"), dc: expect(c, "dc")};
+    r.mrank = {official: r.rank == null ? "ref" : r.rank, latency: "ref", energy: "ref", pareto: "ref"};
+    if (!r.reference) (groups[r.scenario + "|" + r.profile] ||= []).push(r);
   });
   const rankBy = (grp, key, f, dir) => {
     const v = grp.map(f), sorted = [...v].filter(x => x != null).sort((a, b) => dir * (a - b));
@@ -254,7 +258,6 @@ function expect(c, m) {
     const [r0, r1] = rng(r => r.obj.rel), [l0, l1] = rng(r => Math.log(r.obj.lat)), [d0, d1] = rng(r => r.obj.dc);
     const nz = (x, a, b, up) => b - a < 1e-12 ? 1 : (up ? (x - a) / (b - a) : (b - x) / (b - a));
     grp.forEach(r => {
-      r.mrank = {official: r.rank};
       if (!ok.includes(r)) { r.pscore = null; r.front = false; return; }
       r.pscore = 100 * (nz(r.obj.rel, r0, r1, true) + nz(Math.log(r.obj.lat), l0, l1, false) + nz(r.obj.dc, d0, d1, false)) / 3;
       r.front = !ok.some(q => q !== r && q.obj.rel >= r.obj.rel && q.obj.lat <= r.obj.lat && q.obj.dc <= r.obj.dc &&
@@ -269,7 +272,7 @@ function objCell(r) {
   const o = r.obj, m = state.mode;
   if (o.rel == null) return `<span class="meta">—</span>`;
   const ps = r.pscore == null ? "—" : r.pscore.toFixed(0);
-  const t = `<b>${esc(r.name)}</b> · ${esc(r.profile)} · Cooja expectations<br>E[PDR_net] ${o.rel.toFixed(3)}<br>E[latency] ${o.lat.toFixed(2)} s<br>` +
+  const t = `<b>${esc(r.name)}</b> · ${esc(r.profile)} · Cooja expectations<br>E[PDR] ${o.rel.toFixed(3)}<br>E[latency] ${o.lat.toFixed(2)} s<br>` +
     `E[DC] ${(100 * o.dc).toFixed(2)} %<br>Pareto score ${ps}${r.front ? " · on Pareto front" : ""}<br>` +
     `ranks: official ${r.mrank.official} · latency ${r.mrank.latency} · energy ${r.mrank.energy} · Pareto ${r.mrank.pareto}`;
   const v = {official: "PDR " + o.rel.toFixed(3), latency: o.lat.toFixed(2) + " s", energy: "DC " + (100 * o.dc).toFixed(2) + "%", pareto: "score " + ps}[m];
@@ -279,7 +282,7 @@ function objCell(r) {
 // ---- glossary popovers: plain-English explanations behind every (i) badge
 const GLOSS = {
   pcollapse: ["Collapse probability (P_collapse)",
-    "We run every scheduler many times with different random seeds. A run “collapses” when the network basically stops doing its job: fewer than 95% of messages arrive, or they take more than 10 seconds on average. P_collapse is the share of runs that collapsed: 0 means it never broke down, 1 means it always did. The line around each dot shows how unsure that number still is with a limited number of runs."],
+    "We run every scheduler many times with different random seeds. A run “collapses” when the network basically stops doing its job: fewer than 90% of the messages the nodes should have sent arrive, or they take more than 10 seconds on average. A run where fewer than 80% of the nodes ever joined the network counts too (“not formed”). P_collapse is the share of runs that did not end healthy: 0 means it never broke down, 1 means it always did. The line around each dot shows how unsure that number still is with a limited number of runs."],
   modes: ["Healthy mode vs. collapse mode",
     "These networks usually either work well or fall apart, with little in between. So results are split into two groups instead of one average: the healthy mode shows how a scheduler performs when things go right, and the collapse mode shows how bad it gets when it breaks down. Averaging both would describe a network that never actually occurs."],
   cscs: ["CSCS (Cross-Simulator Consistency Score)",
@@ -290,8 +293,8 @@ const GLOSS = {
     "Cooja runs the real Contiki-NG firmware that would go onto actual devices, so it is slow but closest to reality. It is the reference, and only its results decide the ranking. The 6TiSCH Simulator and TSCH-Sim model the protocol in a simplified way: much faster, but they can miss real-world effects. Their results show where cheaper simulation agrees with the reference and where it does not."],
   dc: ["Duty cycle (DC)",
     "The share of time a device’s radio is switched on. The radio is the biggest battery drain in these small wireless devices, so lower is better. For example, 1% means the radio is on for about 1 second out of every 100, which translates into longer battery life."],
-  pdr: ["PDR_net (Packet Delivery Ratio)",
-    "Of all the messages the devices sent to the central collector, the fraction that actually arrived. 1.000 means every single message got through; 0.90 means one in ten was lost. “net” means it is counted over the whole network at once."],
+  pdr: ["PDR (Packet Delivery Ratio)",
+    "Of all the messages the devices should have sent to the central collector during the measurement, the fraction that actually arrived. 1.000 means every message got through; 0.90 means one in ten was lost. A device that never manages to send counts as loss, so a network where many devices stay silent cannot look healthy."],
   pareto: ["Ranking modes and Pareto score",
     "The official ranking puts reliability first. The other modes rank by speed (latency) or by energy (duty cycle). The balanced Pareto score (0 to 100) combines reliability, speed and energy into one grade, where the best scheduler in each category gets full marks. A ★ means no other scheduler beats it on all three at once, so it is a sensible trade-off even if it does not win any single category. All modes also account for how often a scheduler collapses."],
   adapter: ["Adapter status (native / port)",
@@ -394,7 +397,7 @@ function pcollapse(r) {
     const c = r.sims[sim], y = 10 + i * rowH;
     s += `<text class="muted" x="0" y="${y + 4}">${SHORT[sim]}</text>`;
     if (!c.n) { s += `<text class="muted" x="${x0}" y="${y + 4}">N/A (${c.fidelity})</text>`; return; }
-    const t = `<b>${LABEL[sim]}</b> · ${esc(r.profile)}<br>collapsed ${c.k}/${c.n} runs (p = ${c.p.toFixed(2)})<br>Jeffreys 95% CI [${c.ci[0].toFixed(2)}, ${c.ci[1].toFixed(2)}]<br>adapter: ${c.fidelity}`;
+    const t = `<b>${LABEL[sim]}</b> · ${esc(r.profile)}<br>not healthy ${c.k}/${c.n} runs (p = ${c.p.toFixed(2)})${c.k_nf ? `, of which ${c.k_nf} not formed` : ""}<br>Jeffreys 95% CI [${c.ci[0].toFixed(2)}, ${c.ci[1].toFixed(2)}]<br>adapter: ${c.fidelity}`;
     s += `<g data-tip="${esc(t)}"><rect x="${x0 - 6}" y="${y - 7}" width="${x1 - x0 + 12}" height="14" fill="transparent"/>` +
       `<line x1="${X(c.ci[0])}" x2="${X(c.ci[1])}" y1="${y}" y2="${y}" stroke="var(--s-${sim})" stroke-width="2" stroke-linecap="round"/>` +
       `<circle cx="${X(c.p)}" cy="${y}" r="4.5" fill="var(--s-${sim})" stroke="var(--surface-1)" stroke-width="2"/></g>` +
@@ -426,23 +429,23 @@ function chips(r) {
     (r.cooja_routing && r.cooja_routing !== "rpl-lite" ? `<span class="chip" data-tip="Scenario deviation declared by the submission: Cooja firmware uses ${esc(r.cooja_routing)} instead of RPL-Lite">Cooja routing: ${esc(r.cooja_routing)}</span>` : "");
 }
 function detail(r) {
-  const ms = [["pdr_net", "PDR_net", 3, 1], ["pdr", "PDR (node mean)", 3, 1], ["lat_s", "Latency [s]", 2, 1], ["dc", "Duty cycle [%]", 2, 100], ["ctrl_rate", "Control [/node/min]", 1, 1]];
+  const ms = [["pdr_offered", "PDR", 3, 1], ["participation", "Senders heard", 3, 1], ["pdr_net", "PDR_net (v1)", 3, 1], ["pdr", "PDR (node mean)", 3, 1], ["lat_s", "Latency [s]", 2, 1], ["dc", "Duty cycle [%]", 2, 100], ["ctrl_rate", "Control [/node/min]", 1, 1]];
   let h = `<div class="scrollx"><table><thead><tr><th>Simulator</th><th>Adapter</th><th>n</th><th>Collapsed</th>` +
     ms.map(m => `<th class="num">Healthy ${m[1]}<br><span class="meta">median [min–max]</span></th>`).join("") +
-    `<th class="num">Collapse-mode PDR_net</th><th class="num">Collapse-mode latency [s]</th></tr></thead><tbody>`;
+    `<th class="num">Collapse-mode PDR</th><th class="num">Collapse-mode latency [s]</th></tr></thead><tbody>`;
   SIMS.forEach(s => {
     const c = r.sims[s];
     const cell = (mode, m, d, k) => { const x = c[mode] && c[mode][m]; return x ? `${(x.median * k).toFixed(d)} <span class="meta blk">[${(x.min * k).toFixed(d)}–${(x.max * k).toFixed(d)}]</span>` : "—"; };
     h += `<tr><td><span class="sw" style="background:var(--s-${s})"></span>${LABEL[s]}</td><td>${c.fidelity}</td><td>${c.n}</td>` +
-      `<td>${c.n ? c.k + "/" + c.n : "N/A"}</td>` + ms.map(m => `<td class="num">${cell("healthy", m[0], m[2], m[3])}</td>`).join("") +
-      `<td class="num">${cell("collapse", "pdr_net", 3, 1)}</td><td class="num">${cell("collapse", "lat_s", 2, 1)}</td></tr>`;
+      `<td>${c.n ? c.k + "/" + c.n + (c.k_nf ? ` (${c.k_nf} nf)` : "") : "N/A"}</td>` + ms.map(m => `<td class="num">${cell("healthy", m[0], m[2], m[3])}</td>`).join("") +
+      `<td class="num">${cell("collapse", "pdr_offered", 3, 1)}</td><td class="num">${cell("collapse", "lat_s", 2, 1)}</td></tr>`;
   });
   h += `</tbody></table></div>`;
   const dev = SIMS.filter(s => r.deviations[s] && r.deviations[s].length);
   if (dev.length) h += `<p class="meta" style="margin:10px 0 0"><b>Declared deviations</b></p><ul class="notes" style="margin:4px 0 0">` +
     dev.map(s => r.deviations[s].map(d => `<li><b>${LABEL[s]}:</b> ${esc(d)}</li>`).join("")).join("") + `</ul>`;
   if (r.obj.rel != null) h += `<p class="meta" style="margin:10px 0 0"><b>Cooja expectations</b> (healthy and collapsed runs weighted by P<sub>collapse</sub>): ` +
-    `PDR<sub>net</sub> ${r.obj.rel.toFixed(3)} · latency ${r.obj.lat.toFixed(2)} s · DC ${(100 * r.obj.dc).toFixed(2)}% · Pareto score ${r.pscore == null ? "—" : r.pscore.toFixed(0)}${r.front ? " ★" : ""} · ` +
+    `PDR ${r.obj.rel.toFixed(3)} · latency ${r.obj.lat.toFixed(2)} s · DC ${(100 * r.obj.dc).toFixed(2)}% · Pareto score ${r.pscore == null ? "—" : r.pscore.toFixed(0)}${r.front ? " ★" : ""} · ` +
     `ranks: official ${r.mrank.official}, latency ${r.mrank.latency}, energy ${r.mrank.energy}, Pareto ${r.mrank.pareto}</p>`;
   h += `<p class="meta" style="margin:8px 0 0">Seeds: ${r.seeds.join(", ")} · version ${esc(r.version)} · category ${esc(r.category)}</p>`;
   return h;
@@ -450,11 +453,12 @@ function detail(r) {
 
 // ---- sort keys
 const K = {
-  rank: r => r.mrank[state.mode], mscore: r => r.mrank[state.mode], name: r => r.name.toLowerCase(), profile: r => r.profile,
-  p: r => g(r, "sims", "cooja", "p") ?? 9, pdr: r => g(r, "sims", "cooja", "healthy", "pdr_net", "median") ?? -1,
+  rank: r => RV(r), mscore: r => RV(r), name: r => r.name.toLowerCase(), profile: r => r.profile,
+  p: r => g(r, "sims", "cooja", "p") ?? 9, pdr: r => g(r, "sims", "cooja", "healthy", "pdr_offered", "median") ?? -1,
   lat: r => g(r, "sims", "cooja", "healthy", "lat_s", "median") ?? 1e9, dc: r => g(r, "sims", "cooja", "healthy", "dc", "median") ?? 1e9,
-  cpdr: r => g(r, "sims", "cooja", "collapse", "pdr_net", "median") ?? -1, cscs: r => r.cscs_mean ?? -1,
+  cpdr: r => g(r, "sims", "cooja", "collapse", "pdr_offered", "median") ?? -1, cscs: r => r.cscs_mean ?? -1,
 };
+function RV(r) { const v = r.mrank[state.mode]; return v === "ref" ? 1e6 : v; }
 
 function render() {
   const sc = $("#f-scenario").value, pr = $("#f-profile").value, cat = $("#f-category").value, q = $("#f-q").value.trim().toLowerCase();
@@ -463,7 +467,7 @@ function render() {
     (!q || r.name.toLowerCase().includes(q) || r.submission.includes(q)) &&
     (!onlyNative || SIMS.every(s => !state.sims.has(s) || r.fidelity[s] === "native")));
   rows.sort((a, b) => { const x = K[state.sort](a), y = K[state.sort](b);
-    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || a.profile.localeCompare(b.profile) || a.mrank[state.mode] - b.mrank[state.mode]; });
+    return (x < y ? -1 : x > y ? 1 : 0) * state.dir || a.profile.localeCompare(b.profile) || RV(a) - RV(b); });
   $("#modenote").innerHTML = MODE_NOTE[state.mode];
   document.querySelectorAll("th[data-k]").forEach(th => th.querySelector(".arr").textContent =
     th.dataset.k === state.sort ? (state.dir > 0 ? "▲" : "▼") : "");
@@ -472,13 +476,13 @@ function render() {
   tb.innerHTML = rows.map(r => {
     const id = r.scenario + "|" + r.submission + "|" + r.profile, h = r.sims.cooja.healthy, open = state.open.has(id);
     const ref = state.sims.has("cooja");
-    return `<tr class="main"><td class="num rank">${r.mrank[state.mode]}</td><td>${objCell(r)}</td>` +
+    return `<tr class="main"><td class="num rank">${r.mrank[state.mode] === "ref" ? '<span class="meta" data-tip="Control reference, not ranked">ref</span>' : r.mrank[state.mode]}</td><td>${objCell(r)}</td>` +
       `<td class="sched"><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.category)} · ${esc(r.submission)}</div>${chips(r)}</td>` +
       `<td>${esc(r.profile)}</td><td>${pcollapse(r)}</td>` +
-      `<td class="num">${ref ? fmt(g(h, "pdr_net", "median")) : "—"}</td>` +
+      `<td class="num">${ref ? fmt(g(h, "pdr_offered", "median")) : "—"}</td>` +
       `<td class="num">${ref ? fmt(g(h, "lat_s", "median"), 2) : "—"}</td>` +
       `<td class="num">${ref && g(h, "dc", "median") != null ? (100 * h.dc.median).toFixed(2) : "—"}</td>` +
-      `<td class="num">${ref ? fmt(g(r, "sims", "cooja", "collapse", "pdr_net", "median")) : "—"}</td>` +
+      `<td class="num">${ref ? fmt(g(r, "sims", "cooja", "collapse", "pdr_offered", "median")) : "—"}</td>` +
       `<td>${cscsBars(r)}</td>` +
       `<td><button class="exp" data-id="${esc(id)}" aria-expanded="${open}">${open ? "Hide" : "Details"}</button></td></tr>` +
       (open ? `<tr class="detail"><td colspan="11">${detail(r)}</td></tr>` : "");
@@ -618,11 +622,11 @@ const TR_FEATS = [
   ["retx", "MAC retransmission share (0–1)", "1 − ACKed / unicast transmissions, node mean", 1],
   ["drop_rate", "Packet drop rate (0–1)", "Dropped packets / generated application packets", 1],
   ["rho_eff", "Load ρ_eff [TX slots per 29 slots]", "Network-wide TX slots per 0.29 s (= TX slots per second × 0.29)", 1],
-  ["src_collapse", "Share of collapsed 6TiSCH runs (0–1)", "Runs with PDR_net < 0.95 or latency > 10 s", 1]];
+  ["src_collapse", "Share of collapsed 6TiSCH runs (0–1)", "Runs with PDR_net < 0.95 or latency > 10 s (v1 rule, on which the translator model was fitted)", 1]];
 function renderTR() {
   const TM = DATA.translator, CS = DATA.case_studies, root = $("#tr-root");
   if (!TM) { root.innerHTML = `<p class="empty">No translator model embedded.</p>`; return; }
-  const presets = [["minimal/R1_light", "Minimal, R1"], ["orchestra_link/R1_light", "Orchestra link-based, R1"], ["dedicated_static/R3_heavy", "Dedicated static, R3"],
+  const presets = [["minimal/R1_light", "Minimal, R1"], ["orchestra_link/R1_light", "Orchestra link-based, R1"], ["dedicated_static/R3_heavy", "Static control, R3"],
                    ["msf/R1_light", "MSF L=29, R1"], ["msf_l101/R1_light", "MSF L=101, R1"]].filter(p => CS && CS.cells[p[0]]);
   const inpt = ([k, l, t, sc]) => `<label data-tip="${esc(t)}">${l}<input type="number" step="any" id="tr-${k}" data-k="${k}" data-sc="${sc}"></label>`;
   root.innerHTML = `<p class="sub">${info("sims")} Enter results from your own 6TiSCH Simulator study and get the expected Cooja/Contiki-NG distribution with 95% prediction intervals: collapse probability, healthy mode, collapse mode and their mixture. Computed in your browser; nothing is sent anywhere.</p>
@@ -666,35 +670,35 @@ function renderGEN() {
   if (!G) { root.innerHTML = `<p class="empty">No generalization results embedded. Run <code>benchmark/scenarios/generalization/analyze_generalization.py</code> and rebuild.</p>`; return; }
   const TOP = ["tree16_v3", "t_small_10n", "t_dense_24n", "t_deep_20n"];
   const TL = {tree16_v3: "tree16_v3 (16 n, 4 hop, ref.)", t_small_10n: "T_small_10n (10 n, 3 hop)", t_dense_24n: "T_dense_24n (24 n, 4 hop, dense)", t_deep_20n: "T_deep_20n (20 n, 6 hop)"};
-  const SUB = ["dedicated_static", "orchestra", "minimal"], SL = {dedicated_static: "Dedicated static", orchestra: "Orchestra RB (rpl_ns)", minimal: "6TiSCH Minimal"};
+  const SUB = ["dedicated_static", "orchestra", "minimal"], SL = {dedicated_static: "Static control (ref.)", orchestra: "Orchestra RB (rpl_ns)", minimal: "6TiSCH Minimal"};
   const PR = ["R1_light", "R3_heavy"], ML = {pdr: "PDR", lat_s: "Latency", dc: "Duty cycle", ctrl_rate: "Control"};
   const sel = $("#g-topo") ? $("#g-topo").value : "all";
   const shown = sel === "all" ? TOP : ["tree16_v3", sel];
   const A = G.m2_agg, S = G.cscs_summary;
   const sameN = Object.values(G.rank_consistency.cells).filter(c => c.same_order).length, nC = Object.keys(G.rank_consistency.cells).length;
   let h = `<p class="sub">Do rankings and the 6TiSCH → Cooja calibration carry over to network sizes and geometries never used for fitting? Three new topologies,
-    three schedulers (one per paradigm), R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). The M2 calibration is applied <b>zero-shot</b>${info("zeroshot")}: frozen from tree16_v3, not refitted.
+    two schedulers plus the static control reference, R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). Collapse counts use the v2 rule; the zero-shot M2 part keeps the v1 rule its frozen model was fitted on. The M2 calibration is applied <b>zero-shot</b>${info("zeroshot")}: frozen from tree16_v3, not refitted.
     Full write-up: <code>docs/GENERALIZATION_RESULTS.md</code>.</p>
   <div class="filters"><label>Topology <select id="g-topo"><option value="all">All topologies</option>${TOP.slice(1).map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${TL[t]}</option>`).join("")}</select></label>
   <span class="meta">The Leaderboard tab also has a <b>Scenario / topology</b> selector for full per-topology tables.</span></div>
   <div class="kpis">
-    <div class="kpi"><div class="v">${sameN}/${nC}</div><div class="l">topology × profile cells with the same 3-scheduler order as tree16_v3</div></div>
+    <div class="kpi"><div class="v">${sameN}/${nC}</div><div class="l">topology × profile cells with the same order as tree16_v3 (2 schedulers + control)</div></div>
     <div class="kpi"><div class="v">${A.all.cspa_healthy.toFixed(2)}</div><div class="l">zero-shot${info("zeroshot")} CSPA${info("cspa")}, M2 healthy mode (nominal 0.95)</div></div>
     <div class="kpi"><div class="v">${A.all.cspa_mixture.toFixed(2)}</div><div class="l">zero-shot CSPA, M2 + V4-C1 mixture (all runs)</div></div>
     <div class="kpi"><div class="v">${A.all.cspa_naive.toFixed(2)}</div><div class="l">naive (6TiSCH runs taken as Cooja)</div></div>
     <div class="kpi"><div class="v">${S.spearman.toFixed(2)}</div><div class="l">Spearman of CSCS, tree16 vs new topologies (n = ${S.n})</div></div>
   </div>
-  <div class="card"><h3>Official rank and Cooja collapse per topology</h3>
-  <table><thead><tr><th>Profile</th><th>Scheduler</th>${shown.map(t => `<th class="num">${TL[t]}<br><span class="meta">rank · Cooja k/n [95% CI]</span></th>`).join("")}</tr></thead><tbody>` +
+  <div class="card"><h3>Order on the official key (incl. control) and Cooja collapse per topology</h3>
+  <table><thead><tr><th>Profile</th><th>Scheduler</th>${shown.map(t => `<th class="num">${TL[t]}<br><span class="meta">order · Cooja k/n [95% CI]</span></th>`).join("")}</tr></thead><tbody>` +
     PR.flatMap(p => SUB.map(s => `<tr><td>${p}</td><td>${SL[s]}</td>` + shown.map(t => { const x = G.ranking[t][p][s];
-      return `<td class="num"><b>#${x.rank}</b> · ${x.k}/${x.n} <span class="meta">[${x.ci[0].toFixed(2)}, ${x.ci[1].toFixed(2)}]</span></td>`; }).join("") + `</tr>`)).join("") +
+      return `<td class="num"><b>#${x.rank}</b> · ${x.k}/${x.n}${x.k_nf ? ` (${x.k_nf} nf)` : ""} <span class="meta">[${x.ci[0].toFixed(2)}, ${x.ci[1].toFixed(2)}]</span></td>`; }).join("") + `</tr>`)).join("") +
   `</tbody></table></div>
   <div class="card"><h3>CSCS${info("cscs")} vs Cooja: tree16_v3 → new topology</h3>
   <table><thead><tr><th>Topology</th><th>Profile</th><th>Scheduler</th><th class="num">6TiSCH</th><th class="num">TSCH-Sim</th></tr></thead><tbody>` +
     G.cscs.filter(p => p.sim === "6tisch" && shown.includes(p.scenario)).map(p => { const q = G.cscs.find(z => z.sim === "tschsim" && z.scenario === p.scenario && z.profile === p.profile && z.submission === p.submission);
       return `<tr><td>${TL[p.scenario]}</td><td>${p.profile}</td><td>${SL[p.submission]}</td><td class="num">${p.ref.toFixed(2)} → <b>${p.new.toFixed(2)}</b></td><td class="num">${q ? q.ref.toFixed(2) + " → <b>" + q.new.toFixed(2) + "</b>" : "—"}</td></tr>`; }).join("") +
   `</tbody></table><p class="meta">tree16 value → new-topology value. Spearman across all pairs ${S.spearman.toFixed(2)}, mean |Δ| ${S.mean_abs_diff.toFixed(3)}. New topologies have 5 seeds (tree16: 10), so their CSCS intervals are wider.</p></div>
-  <div class="card"><h3>Zero-shot${info("zeroshot")} out-of-topology M2 (frozen tree16 calibration)</h3>
+  <div class="card"><h3>Zero-shot${info("zeroshot")} out-of-topology M2 (frozen tree16 calibration, v1 collapse rule)</h3>
   <table><thead><tr><th>Topology</th><th class="num">CSPA healthy (M2)</th><th class="num">CSPA mixture</th><th class="num">CSPA naive</th><th class="num">|P̂−p|</th><th class="num">cells with c outside training range</th></tr></thead><tbody>` +
     Object.entries(A).filter(([t]) => sel === "all" || t === sel).map(([t, a]) => `<tr><td>${TL[t] || "All three"}</td><td class="num"><b>${a.cspa_healthy.toFixed(2)}</b></td><td class="num">${a.cspa_mixture.toFixed(2)}</td>` +
       `<td class="num">${a.cspa_naive.toFixed(2)}</td><td class="num">${a.p_abs_err.toFixed(2)}</td><td class="num">${a.n_c_extrap}/${a.n_cells}</td></tr>`).join("") +

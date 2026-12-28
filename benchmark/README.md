@@ -31,7 +31,7 @@ benchmark/
 | `orchestra` | Orchestra, receiver-based (rpl_ns) | port (MSF autonomous cells, 6P off) | native | native |
 | `orchestra_sender` | Orchestra, sender-based (rpl_storing) | port (children from DAOs) | native | native, RPL Classic storing |
 | `orchestra_link` | Orchestra link-based (ALICE-inspired) | port (children from DAOs) | native | native, RPL Classic storing |
-| `dedicated_static` | Centralized collision-free dedicated schedule | port | port (plugin) | port (Orchestra rule) |
+| `dedicated_static` | Static collision-free schedule, computed offline (control reference, not ranked) | port | port (plugin) | port (Orchestra rule) |
 
 ## Quick start
 
@@ -86,16 +86,16 @@ Full guide with a template: [`CONTRIBUTING_SCHEDULER.md`](CONTRIBUTING_SCHEDULER
 
 | Component | Definition | Tag |
 |---|---|---|
-| 1. P_collapse | share of runs with PDR_net < 0.95 or mean latency > 10 s (scenario `collapse_rule`); Jeffreys 95 % interval | `[VERIFIED]` definition (docs/POC_V4_RESULTS.md §1) |
-| 2. Healthy mode | median, quartiles and range of PDR_net, PDR, latency, duty cycle and control rate over non-collapsed runs | `[VERIFIED]` |
-| 3. Collapse mode | the same over collapsed runs | `[VERIFIED]` |
+| 1. P_collapse | share of runs that are not formed (< 80 % of senders synchronised with an RPL parent by the end of the warm-up) or collapsed (PDR against the offered load < 0.90 or mean latency > 10 s); scenario `collapse_rule`, `harness/kpi_outcome.py`; Jeffreys 95 % interval. Until v1.4: PDR_net < 0.95 or latency > 10 s (kept per run as `collapse_v1`) | `[PROPOSED]` v2 rule (docs/METRIC_REVISION_V1_5.md) |
+| 2. Healthy mode | median, quartiles and range of PDR against the offered load, PDR_net, PDR, latency, duty cycle, control rate and participation over healthy runs | `[VERIFIED]` structure |
+| 3. Collapse mode | the same over the other runs | `[VERIFIED]` structure |
 | CSCS | (1−\|p_s−p_ref\|)·[(1−p_ref)·A_healthy + p_ref·A_collapse], A = mean_m exp(−W1) on logit/log scales; 90 % seed bootstrap | `[PROPOSED]` |
-| Rank | per profile on Cooja: lower P_collapse → higher healthy PDR_net → lower healthy latency | `[PROPOSED]` |
+| Rank | per profile on Cooja: lower P_collapse → higher healthy PDR against the offered load → lower healthy latency; submissions with `"reference": true` are shown but not ranked | `[PROPOSED]` |
 
 ## Verification of the core
 
 - `[VERIFIED]` The Minimal adapter reproduces the PoC v3 runs exactly: 18/18 runs (3 simulators × R1_light, R3_heavy × seeds 3001–3003) give the same PDR_net, PDR, latency, duty cycle and control rate as `experiments/pilot_v3_3sim/analysis/per_run.csv` (maximum absolute difference 0).
 - `[VERIFIED]` Orchestra is active in all three simulators. Contiki-NG and TSCH-Sim logs show the EB/unicast/common rules with sizes 397/17/31. The 6TiSCH port installs slotframe-1 cells and sends no 6P messages.
-- `[PROPOSED]` CSCS and the ranking rule have not yet been checked against an external criterion. With n = 3 per cell, every result is preliminary.
+- `[PROPOSED]` CSCS and the ranking rule have not yet been checked against an external criterion (no testbed runs yet).
 - `[VERIFIED]` v1.0 full run: 5 schedulers × 3 profiles (R1_light, R2_mod, R3_heavy) × 10 seeds × 3 simulators = 450 runs, `n_failed = 0`. Two runs had to be repeated: a KeyError in `sixtisch_sdk.py`, fixed, and a Cooja shutdown NPE that occurred after `TEST OK`. Minimal's Cooja collapse counts (2/10, 6/10, 8/10) match `docs/POC_V4_RESULTS.md` Table V4-1.
 - `[VERIFIED]` In all three simulators the new schedulers' own cells carry ≥ 99.5 % of the unicast frames (`harness/verify_cells.py`, R1_light, seed 3001; see `docs/BENCHMARK_SCHEDULER_INVENTORY.md` §2).

@@ -20,9 +20,13 @@ The page offers four views:
 
 Runs of these networks are bimodal: they either work or collapse. Each scheduler is therefore scored with three components instead of a single average:
 
-1. **P_collapse**: the share of runs that collapse, meaning PDR_net < 0.95 or mean latency > 10 s.
+1. **P_collapse**: the share of runs that do not end healthy. Since v1.5 a run is *not formed* when fewer than 80 % of the sending nodes were synchronised with an RPL parent before the end of the warm-up; otherwise it *collapses* when fewer than 90 % of the packets the nodes should have sent arrive (PDR against the offered load), or the mean latency is above 10 s.
 2. **Healthy mode**: delivery ratio, latency, radio duty cycle and control overhead in the runs that work.
-3. **Collapse mode**: the same metrics in the runs that collapse.
+3. **Collapse mode**: the same metrics in the other runs.
+
+Until v1.4 the rule was PDR_net < 0.95 or latency > 10 s. PDR_net counts only packets that nodes actually sent, so a network in which many nodes stayed silent could still look healthy. [`docs/METRIC_REVISION_V1_5.md`](docs/METRIC_REVISION_V1_5.md) explains the change, shows which results moved and how much the outcome depends on the 0.90 threshold.
+
+The leaderboard also shows a **static collision-free schedule** as a control reference. It is computed offline from the known node positions and never changes during a run; it shows what the same network does when no data packet competes for a shared cell. It is not a scheduler proposal and is not ranked.
 
 Two scores describe how well the faster simulators track Cooja:
 
@@ -34,11 +38,13 @@ Two scores describe how well the faster simulators track Cooja:
 The benchmark surfaced a bug in Contiki-NG's Orchestra `rpl_ns` rule.
 
 - **Symptom**: after a time-source change, unicast frames to a former time source are never sent, and they block the node's whole TSCH queue.
-- **Report**: [contiki-ng/contiki-ng#3354](https://github.com/contiki-ng/contiki-ng/issues/3354).
+- **Report**: [contiki-ng/contiki-ng#3354](https://github.com/contiki-ng/contiki-ng/issues/3354). **Fix**: [contiki-ng/contiki-ng#3355](https://github.com/contiki-ng/contiki-ng/pull/3355), with a Cooja regression test (`tests/07-simulation-base/32-rpl-tsch-orchestra-unicast-to-former-time-source-ns.csc`). The bug came in with PR #1520.
 - **Materials** in [`docs/upstream_bug_report/`](docs/upstream_bug_report/):
   - a 3-node Cooja reproducer;
   - the patch;
-  - a validation report. With the patch, collapse on the 24-node dense topology dropped from 5/5 to 0/5 runs.
+  - a validation report. With the patch, collapse on the 24-node dense topology dropped from 5/5 to 0/5 runs. It is the only cell of the benchmark that the patch changes.
+
+The benchmark also found a timer-queue bug in TSCH-Sim that delays periodic packets and lowers the offered load: [edi-riga/tsch-sim#37](https://github.com/edi-riga/tsch-sim/issues/37), patch in [`patches/tsch-sim-heap-fix.patch`](patches/tsch-sim-heap-fix.patch). The published TSCH-Sim results use the patched simulator.
 
 ## Repository layout
 
@@ -67,6 +73,7 @@ git clone https://bitbucket.org/6tisch/simulator.git repos/6tisch-simulator
 git -C repos/6tisch-simulator checkout 5b6e9f289a86624b91a46897c800309595ee81c3
 git clone https://github.com/edi-riga/tsch-sim.git repos/tsch-sim
 git -C repos/tsch-sim checkout 20890b2be626343209f32ed8d425b25681384672
+git -C repos/tsch-sim apply ../../patches/tsch-sim-heap-fix.patch   # timer heap fix (edi-riga/tsch-sim#37)
 
 # Python dependencies of the 6TiSCH Simulator, kept local (the adapters add .pydeps to PYTHONPATH)
 python3 -m pip install --target .pydeps future netaddr k7 gitpython psutil

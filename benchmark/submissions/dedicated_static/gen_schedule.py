@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Centralized, topology-aware, collision-free dedicated schedule ("ideal" reference).  [PROPOSED]
+"""Offline, topology-aware, collision-free static schedule (control reference, not ranked).  [PROPOSED]
+
+Computed once from the scenario's known positions before the run and never changed; no central controller runs
+during the simulation.
 
   python3 benchmark/submissions/dedicated_static/gen_schedule.py --scenario tree16_v3
 

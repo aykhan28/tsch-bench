@@ -33,7 +33,7 @@ TOPOS = ["t_small_10n", "t_dense_24n", "t_deep_20n"]
 REF = "tree16_v3"
 TLAB = {"tree16_v3": "tree16 (16n, 4 hop)", "t_small_10n": "T_small_10n", "t_dense_24n": "T_dense_24n", "t_deep_20n": "T_deep_20n"}
 SUBS = ["dedicated_static", "orchestra", "minimal"]
-SLAB = {"dedicated_static": "Dedicated static", "orchestra": "Orchestra RB (rpl_ns)", "minimal": "6TiSCH Minimal"}
+SLAB = {"dedicated_static": "Static control (ref.)", "orchestra": "Orchestra RB (rpl_ns)", "minimal": "6TiSCH Minimal"}
 PROFILES = ["R1_light", "R3_heavy"]
 METRICS = ["pdr", "lat_s", "dc", "ctrl_rate"]
 MNAME = {"pdr": "PDR", "lat_s": "Latency", "dc": "Duty cycle", "ctrl_rate": "Control"}
@@ -56,7 +56,8 @@ def by(recs, sim, pr):
 
 
 def healthy(vals_runs, m):
-    h = [d[m] for d in vals_runs if not d["collapse"] and d.get(m) is not None and np.isfinite(d[m])]
+    # v1 rule: the M2 model in translator_model.json was fitted on v1 healthy runs and is not refitted (v1.5)
+    h = [d[m] for d in vals_runs if not d["collapse_v1"] and d.get(m) is not None and np.isfinite(d[m])]
     return h if h else [d[m] for d in vals_runs if d.get(m) is not None]
 
 
@@ -124,7 +125,9 @@ def main():
     res = {"ranking": {}, "cscs": [], "m2": [], "collapse": {}}
     # ---------------- ranks (official rule, per scenario and profile, restricted to the three schedulers)
     for scen in [REF] + TOPOS:
-        rows = rows_from([scores(scen, s) for s in SUBS])
+        # the static control reference is not ranked on the leaderboard; here it is kept in the order so that the
+        # consistency check still compares three schedulers (tables say "order incl. control")
+        rows = rows_from([dict(scores(scen, s), reference=False) for s in SUBS])
         for r in rows:
             if r["profile"] not in PROFILES:
                 continue
@@ -132,9 +135,12 @@ def main():
             res["ranking"].setdefault(scen, {}).setdefault(r["profile"], {})[r["submission"]] = {
                 "rank": r["rank"], "k": c["k"], "n": c["n"], "p": c["p"], "ci": c["ci"],
                 "healthy_pdr_net": (c["healthy"]["pdr_net"] or {}).get("median"),
+                "healthy_pdr_offered": (c["healthy"]["pdr_offered"] or {}).get("median"),
+                "k_nf": c["k_nf"],
                 "healthy_lat": (c["healthy"]["lat_s"] or {}).get("median"),
                 "healthy_dc": (c["healthy"]["dc"] or {}).get("median"),
                 "collapse_pdr_net": (c["collapse"]["pdr_net"] or {}).get("median"),
+                "collapse_pdr_offered": (c["collapse"]["pdr_offered"] or {}).get("median"),
                 "collapse_lat": (c["collapse"]["lat_s"] or {}).get("median"),
                 "src_k": {s: r["sims"][s]["k"] for s in ("6tisch", "tschsim")},
                 "cscs": {s: (r["cscs"][s] or {}).get("cscs") for s in ("6tisch", "tschsim")},
@@ -186,12 +192,12 @@ def main():
                 f = index_features(scen, s, pr)
                 c = c_index(f)
                 pd = predict(x, c, rng)
-                k = sum(d["collapse"] for d in coo)
+                k = sum(d["collapse_v1"] for d in coo)   # v1 rule, as the frozen model
                 rec = {"scenario": scen, "submission": s, "profile": pr, "c": c, "features": f,
                        "c_extrap": not (TM["c_train_range"][0] <= c <= TM["c_train_range"][1]),
                        "p_pred": pd["p_mean"], "k": int(k), "n": len(coo), "metrics": {}}
                 for m in METRICS:
-                    hobs = [d[m] for d in coo if not d["collapse"]]
+                    hobs = [d[m] for d in coo if not d["collapse_v1"]]
                     aobs = [d[m] for d in coo]
                     ch, pih = cov(pd["m"][m]["Sh"], hobs)
                     ca, pia = cov(pd["m"][m]["Sm"], aobs)
@@ -238,31 +244,35 @@ def pct(v, d=0):
 
 def write_tables(res):
     R = res["ranking"]
-    L = ["### Table G-1 — Official rank (Cooja) and Cooja collapse k/n [Jeffreys 95% CI] per topology", "",
+    L = ["Collapse counts use the v2 rule (v1.5: not formed, or PDR against the offered load < 0.90, or latency > 10 s; "
+         "nf = not formed). The order includes the static control reference, which the leaderboard does not rank. "
+         "Tables G-5 to G-7 (zero-shot M2) keep the v1 rule (PDR_net < 0.95 or latency > 10 s), because the frozen M2 model "
+         "was fitted on it; see docs/METRIC_REVISION_V1_5.md.", "",
+         "### Table G-1 — Order on the official key (Cooja, incl. control) and Cooja collapse k/n [Jeffreys 95% CI] per topology", "",
          "| Profile | Scheduler | " + " | ".join(TLAB[s] for s in [REF] + TOPOS) + " |", "|---|---|" + "---|" * 4]
     for pr in PROFILES:
         for s in SUBS:
             cells = []
             for scen in [REF] + TOPOS:
                 x = R[scen][pr][s]
-                cells.append("#%d · %d/%d [%.2f, %.2f]" % (x["rank"], x["k"], x["n"], *x["ci"]))
+                cells.append("#%d · %d/%d%s [%.2f, %.2f]" % (x["rank"], x["k"], x["n"], " (%d nf)" % x["k_nf"] if x["k_nf"] else "", *x["ci"]))
             L.append("| %s | %s | %s |" % (pr, SLAB[s], " | ".join(cells)))
-    L += ["", "### Table G-2 — Cooja healthy-mode medians (PDR_net · latency [s] · DC [%])", "",
+    L += ["", "### Table G-2 — Cooja healthy-mode medians (PDR against offered load · latency [s] · DC [%])", "",
           "| Profile | Scheduler | " + " | ".join(TLAB[s] for s in [REF] + TOPOS) + " |", "|---|---|" + "---|" * 4]
     for pr in PROFILES:
         for s in SUBS:
             cells = []
             for scen in [REF] + TOPOS:
                 x = R[scen][pr][s]
-                cells.append("—" if x["healthy_lat"] is None else "%.3f · %.2f · %.2f" % (x["healthy_pdr_net"], x["healthy_lat"], 100 * x["healthy_dc"]))
+                cells.append("—" if x["healthy_lat"] is None else "%.3f · %.2f · %.2f" % (x["healthy_pdr_offered"], x["healthy_lat"], 100 * x["healthy_dc"]))
             L.append("| %s | %s | %s |" % (pr, SLAB[s], " | ".join(cells)))
-    L += ["", "### Table G-2b — Cooja collapse-mode medians (PDR_net · latency [s]); shown only where runs collapsed", "",
+    L += ["", "### Table G-2b — Cooja medians of the runs that were not healthy (PDR against offered load · latency [s]); shown only where such runs exist", "",
           "| Profile | Scheduler | " + " | ".join(TLAB[s] for s in [REF] + TOPOS) + " |", "|---|---|" + "---|" * 4]
     for pr in PROFILES:
         for s in SUBS:
-            L.append("| %s | %s | %s |" % (pr, SLAB[s], " | ".join("—" if R[t][pr][s]["collapse_pdr_net"] is None else "%.3f · %.2f" % (
-                R[t][pr][s]["collapse_pdr_net"], R[t][pr][s]["collapse_lat"]) for t in [REF] + TOPOS)))
-    L += ["", "### Table G-3 — Rank consistency vs tree16_v3 (three schedulers)", "",
+            L.append("| %s | %s | %s |" % (pr, SLAB[s], " | ".join("—" if R[t][pr][s]["collapse_pdr_offered"] is None else "%.3f · %s" % (
+                R[t][pr][s]["collapse_pdr_offered"], "—" if R[t][pr][s]["collapse_lat"] is None else "%.2f" % R[t][pr][s]["collapse_lat"]) for t in [REF] + TOPOS)))
+    L += ["", "### Table G-3 — Order consistency vs tree16_v3 (two schedulers + static control)", "",
           "| Topology | Profile | Order (1 → 3) | Same order as tree16 | Kendall τ-b |", "|---|---|---|---|---|"]
     for pr in PROFILES:
         L.append("| tree16_v3 | %s | %s | — | — |" % (pr, " > ".join(SLAB[s] for s in res["rank_consistency"]["ref_order"][pr])))
@@ -346,7 +356,7 @@ def figure(res):
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.axhline(2.5, color="white", lw=3)
-    ax.set_title("(a) Official rank (#) and Cooja collapse k/n\n(colour = P_collapse, 0 → 1)", fontsize=9.5, color=INK, loc="left")
+    ax.set_title("(a) Order incl. control (#) and Cooja collapse k/n, v2 rule\n(colour = P_collapse, 0 → 1)", fontsize=9.5, color=INK, loc="left")
     # (b) CSCS tree16 vs new
     ax = fig.add_subplot(gs[0, 1])
     style_axes(ax)
@@ -406,7 +416,7 @@ def figure(res):
     ax.set_ylim(0, 1.08)
     ax.set_ylabel("share of Cooja runs inside 95% PI", fontsize=8.5, color=INK2)
     ax.legend(fontsize=8, frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(0, 1.13))
-    ax.set_title("(d) Zero-shot out-of-topology prediction: 95% PI coverage", fontsize=9.5, color=INK, loc="left", pad=22)
+    ax.set_title("(d) Zero-shot out-of-topology prediction: 95% PI coverage (v1 rule)", fontsize=9.5, color=INK, loc="left", pad=22)
     # (e) median relative error
     ax = fig.add_subplot(gs[1, 2])
     style_axes(ax)

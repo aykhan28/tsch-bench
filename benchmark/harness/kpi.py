@@ -74,7 +74,7 @@ def _rpl_classic_fix(a3, p, run_dir):
     return p
 
 
-def run_kpis(scenario, sim, run_dir, profile=None):
+def run_kpis(scenario, sim, run_dir, profile):
     a3, l_data = _module(scenario)
     p = a3.parse(sim, run_dir)
     if sim == "cooja" and p is not None:
@@ -88,9 +88,11 @@ def run_kpis(scenario, sim, run_dir, profile=None):
         net["rpl_classic"] = bool(p.get("rpl_classic"))
     rule = scenario["measurement"]["collapse_rule"]
     lat = net.get("lat_s")
-    net["collapse"] = int(net["pdr_net"] < rule["pdr_net_below"] or lat is None or lat > rule["lat_s_above"])
-    if profile is not None:
-        # offered-load PDR, participation and three-state outcome (see kpi_outcome.py)
-        formed = formed_fraction(p, list(r["nodes"]), scenario["measurement"]["warmup_s"])
-        net.update({k: _clean(v) for k, v in outcome(scenario, profile, r, formed).items()})
+    # v1 rule (v1.0-v1.4), kept for comparison and for the frozen M2/translator models fitted on it
+    net["collapse_v1"] = int(net["pdr_net"] < rule.get("v1_pdr_net_below", 0.95) or lat is None
+                             or lat > rule["lat_s_above"])
+    # v2 rule (v1.5): offered-load PDR and network formation, see kpi_outcome.py
+    formed = formed_fraction(p, list(r["nodes"]), scenario["measurement"]["warmup_s"])
+    net.update({k: _clean(v) for k, v in outcome(scenario, profile, r, formed, rule).items()})
+    net["collapse"] = int(net["state"] != "healthy")
     return net

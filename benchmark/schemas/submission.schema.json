@@ -33,7 +33,6 @@
         "static",
         "autonomous",
         "distributed_6p",
-        "centralized",
         "hybrid"
       ]
     },
@@ -43,6 +42,10 @@
         "type": "string"
       },
       "minItems": 1
+    },
+    "reference": {
+      "type": "boolean",
+      "description": "Control reference shown on the leaderboard but not ranked (e.g. the offline static collision-free schedule)."
     },
     "references": {
       "type": "array",

@@ -1,5 +1,7 @@
 # TSCH Ağları için Simülatörler Arası Karşılaştırma, Kalibrasyon ve Açık Benchmark Çerçevesi
 
+> **v1.5 notu (2026-12-28):** Bu belgedeki sayılar v1 çöküş kuralıyla (PDR_net < 0,95 veya gecikme > 10 s) ve yamasız TSCH-Sim ile hesaplandı. v1.5'ten itibaren site ve `LEADERBOARD.md` yeni kuralı (oluşmadı / sunulan yüke göre PDR < 0,90 / gecikme > 10 s) ve zamanlayıcı yaması uygulanmış TSCH-Sim'i kullanıyor. "Dedicated static" artık "Static collision-free schedule (control reference)" adıyla sıralanmayan bir kontrol referansı. Güncel sayılar ve neyin değiştiği: [`METRIC_REVISION_V1_5.md`](METRIC_REVISION_V1_5.md).
+
 **Teknik İlerleme ve Sonuç Raporu (v0.1 → v1.4.1)**
 
 Tarih: 2026-12-12 · Depo: <https://github.com/aykhan28/tsch-bench> · Canlı platform: <https://aykhan28.github.io/tsch-bench/>

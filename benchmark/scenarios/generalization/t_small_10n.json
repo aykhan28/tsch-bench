@@ -66,8 +66,10 @@
       "rho_eff"
     ],
     "collapse_rule": {
-      "pdr_net_below": 0.95,
-      "lat_s_above": 10.0
+      "pdr_offered_below": 0.9,
+      "lat_s_above": 10.0,
+      "formed_below": 0.8,
+      "v1_pdr_net_below": 0.95
     }
   },
   "seeds": {

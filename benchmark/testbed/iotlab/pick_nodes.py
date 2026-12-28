@@ -27,6 +27,9 @@ def main():
     ap.add_argument("--step", type=int, default=5)
     ap.add_argument("-n", type=int, default=16)
     ap.add_argument("--root-last", action="store_true", help="put the root at the other end of the corridor")
+    ap.add_argument("--window", type=float, metavar="LENGTH_M",
+                    help="instead of every step-th node: the n consecutive alive nodes whose span is closest to "
+                         "LENGTH_M metres with no spacing above twice the median (pilot 2 set: 10.8 m)")
     a = ap.parse_args()
     items = json.load(open(a.nodes_json))
     items = items.get("items", items)
@@ -35,7 +38,21 @@ def main():
     xs, ys = [float(it["x"]) for it in ok], [float(it["y"]) for it in ok]
     axis = "x" if (max(xs) - min(xs)) >= (max(ys) - min(ys)) else "y"
     ok.sort(key=lambda it: float(it[axis]), reverse=a.root_last)
-    pick = ok[::a.step][:a.n]
+    if a.window:
+        best = None
+        for i in range(len(ok) - a.n + 1):
+            w = ok[i:i + a.n]
+            g = [math.dist((float(p["x"]), float(p["y"])), (float(q["x"]), float(q["y"]))) for p, q in zip(w, w[1:])]
+            span = math.dist((float(w[0]["x"]), float(w[0]["y"])), (float(w[-1]["x"]), float(w[-1]["y"])))
+            if max(g) > 2 * max(sorted(g)[len(g) // 2], 0.3):
+                continue
+            if best is None or abs(span - a.window) < best[0]:
+                best = (abs(span - a.window), w)
+        if best is None:
+            raise SystemExit("no window of %d alive nodes without a large gap in this range" % a.n)
+        pick = best[1]
+    else:
+        pick = ok[::a.step][:a.n]
     if len(pick) < a.n:
         raise SystemExit("only %d nodes with step %d; lower --step or widen the range" % (len(pick), a.step))
     ids = [num(it["network_address"]) for it in pick]

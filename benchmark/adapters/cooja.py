@@ -90,6 +90,15 @@ class CoojaAdapter(Adapter):
         return argv, spec.outdir, dict(os.environ)
 
     def run(self, spec):
-        meta = super().run(spec)
+        # Cooja adds motes on its simulation thread (Simulation.addMote), so a DirectedGraphMedium can read its edges
+        # before the motes exist and the simulation fails to load ("Can not find mote with id" or a
+        # ConcurrentModificationException in getMoteWithID). The run never started, so loading it again is safe.
+        for _ in range(20):
+            meta = super().run(spec)
+            out = os.path.join(spec.outdir, "run.stdout")
+            txt = open(out, errors="replace").read() if os.path.exists(out) else ""
+            if meta["exit_code"] == 0 or not ("Exception when loading simulation" in txt
+                                               and "DirectedGraphMedium.setConfigXML" in txt):
+                break
         shutil.rmtree(os.path.join(spec.outdir, "fw", "build"), ignore_errors=True)
         return meta

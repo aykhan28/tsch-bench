@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score testbed runs with the benchmark's KPI code and compare them with Cooja.  [PROPOSED]
 
-  python3 benchmark/testbed/iotlab/score_testbed.py benchmark/testbed/iotlab/logs
+  python3 benchmark/testbed/iotlab/score_testbed.py benchmark/testbed/iotlab/logs [--twin grenoble16_dgrm grenoble16_udgm]
 
 For every logs/<scenario>/<submission>/<profile>/rep_<n>/ it converts the serial log (to_cooja_log.py) into
 benchmark/results/runs/<scenario>/<submission>/iotlab/<profile>/seed_<n>/, computes the KPIs with
@@ -9,7 +9,8 @@ harness/kpi.py exactly as for a Cooja run (same parser, same collapse rule), and
   benchmark/results/testbed/iotlab_runs.jsonl   one record per run
   benchmark/results/testbed/iotlab_vs_cooja.md  per cell: not-healthy k/n with Jeffreys 95 % interval and
                                                 healthy medians, testbed next to the Cooja results
-Runs that cannot be converted are listed with the reason and left out.
+Runs that cannot be converted are listed with the reason and left out. With --twin, each named Cooja twin scenario
+(benchmark/testbed/twin: same 16 nodes and positions as the testbed) gets its own k/n and healthy-median columns.
 """
 import glob
 import json
@@ -46,7 +47,12 @@ def cell(recs):
 
 
 def main():
-    logs = sys.argv[1]
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("logs")
+    ap.add_argument("--twin", nargs="*", default=[])
+    a = ap.parse_args()
+    logs = a.logs
     os.makedirs(OUT, exist_ok=True)
     recs, bad = [], []
     for d in sorted(glob.glob(os.path.join(logs, "*", "*", "*", "rep_*"))):
@@ -68,14 +74,21 @@ def main():
             f.write(json.dumps(r) + "\n")
     L = ["# Testbed (FIT IoT-LAB M3) vs Cooja", "",
          "Not healthy k/n [Jeffreys 95 %] under the v2 rule; healthy medians of PDR against the offered load, latency [s], duty cycle.", "",
-         "| Scenario | Scheduler | Profile | Testbed k/n | Cooja k/n | Testbed healthy PDR · lat · DC | Cooja healthy PDR · lat · DC |",
-         "|---|---|---|---|---|---|---|"]
+         "| Scenario | Scheduler | Profile | Testbed k/n | Cooja k/n | Testbed healthy PDR · lat · DC | Cooja healthy PDR · lat · DC |"
+         + "".join(" %s k/n | %s healthy PDR · lat · DC |" % (tw, tw) for tw in a.twin),
+         "|---|---|---|---|---|---|---|" + "---|---|" * len(a.twin)]
     for sc, sub, pr in sorted({(r["scenario"], r["submission"], r["profile"]) for r in recs}):
         t = [r for r in recs if (r["scenario"], r["submission"], r["profile"]) == (sc, sub, pr)]
         cj = os.path.join(BENCH, "results", sc, sub, "runs.jsonl")
         c = [r for r in map(json.loads, open(cj)) if r["sim"] == "cooja" and r["profile"] == pr and r.get("kpi")] if os.path.exists(cj) else []
         (tk, tm), (ck, cm) = cell(t), cell(c)
-        L.append("| %s | %s | %s | %s | %s | %s | %s |" % (sc, sub, pr, tk, ck, " · ".join(tm[m] for m, _ in MET), " · ".join(cm[m] for m, _ in MET)))
+        row = "| %s | %s | %s | %s | %s | %s | %s |" % (sc, sub, pr, tk, ck, " · ".join(tm[m] for m, _ in MET), " · ".join(cm[m] for m, _ in MET))
+        for tw in a.twin:
+            tj = os.path.join(BENCH, "results", tw, sub, "runs.jsonl")
+            w = [r for r in map(json.loads, open(tj)) if r["profile"] == pr and r.get("kpi")] if os.path.exists(tj) else []
+            wk, wm = cell(w)
+            row += " %s | %s |" % (wk, " · ".join(wm[m] for m, _ in MET))
+        L.append(row)
     if bad:
         L += ["", "Runs left out:", ""] + ["- `%s`: %s" % (os.path.relpath(d, logs), why) for d, why in bad]
     open(os.path.join(OUT, "iotlab_vs_cooja.md"), "w").write("\n".join(L) + "\n")

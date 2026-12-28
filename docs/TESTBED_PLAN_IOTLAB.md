@@ -51,6 +51,10 @@ The converter was checked end to end: a Cooja run (tree16_v3, Minimal, R3, seed 
 serial_aggregator format with other node names and 16-bit firmware ids, converted back and scored. All 18 KPIs
 were identical to the original run's.
 
+**Cooja twin.** `benchmark/testbed/twin/` runs the same cells in Cooja on these 16 nodes' own positions, with links
+fitted to pilot 2; `score_testbed.py --twin grenoble16_dgrm grenoble16_udgm` puts the twin next to each testbed cell.
+Results and limits: `docs/COOJA_TWIN_GRENOBLE.md`.
+
 ## 4. Testbed rules that shape the schedule
 
 From the IoT-LAB Terms of Service (checked 2026-12-28):

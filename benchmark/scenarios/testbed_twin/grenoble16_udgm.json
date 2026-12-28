@@ -1,0 +1,119 @@
+{
+ "schema_version": "0.1",
+ "id": "grenoble16_udgm",
+ "title": "Grenoble testbed twin (udgm): the 16 IoT-LAB M3 nodes of the night campaign, real positions",
+ "description": "Cooja twin of the FIT IoT-LAB testbed runs (benchmark/testbed/iotlab). Same firmware, MAC, routing, traffic, window and collapse rule as tree16_v3; node coordinates are the testbed's; radio: UDGM. docs/COOJA_TWIN_GRENOBLE.md.",
+ "provenance": "benchmark/testbed/twin/gen_twin.py -> experiments/twin_grenoble16_udgm",
+ "topology": {
+  "kind": "explicit",
+  "nodes": 16,
+  "root_id": 1,
+  "id_mapping": "cooja_id 1 = m3-135 (root), 2..16 = senders by M3 number (as to_cooja_log.py)",
+  "positions_file": "experiments/twin_grenoble16_udgm/topology_16n.json"
+ },
+ "radio": {
+  "model": "UDGM",
+  "tx_range_m": 5.0,
+  "interference_range_m": 10.0,
+  "link_pdr": 0.3,
+  "collisions": true
+ },
+ "traffic": {
+  "pattern": "convergecast_periodic",
+  "payload_B": 10,
+  "senders": "all_non_root",
+  "profiles": {
+   "R1_light": {
+    "period_s": 60,
+    "label": "light"
+   },
+   "R3_heavy": {
+    "period_s": 30,
+    "label": "heavy"
+   }
+  }
+ },
+ "tsch": {
+  "slot_ms": 10,
+  "channels": 4,
+  "hopping_sequence": "TSCH_HOPPING_SEQUENCE_4_4",
+  "default_slotframe": 29,
+  "max_retries": 7,
+  "min_be": 1,
+  "max_be": 5,
+  "queue_len": 10,
+  "eb_period_s": 16,
+  "keepalive_s": 60,
+  "desync_s": 120,
+  "routing": "RPL non-storing (RPL-Lite in Contiki-NG), OF0",
+  "dis_s": 30
+ },
+ "measurement": {
+  "duration_s": 1800,
+  "warmup_s": 600,
+  "drain_s": 30,
+  "metrics": [
+   "pdr",
+   "pdr_net",
+   "lat_s",
+   "dc",
+   "ctrl_rate",
+   "join_600",
+   "rho_eff"
+  ],
+  "collapse_rule": {
+   "pdr_offered_below": 0.9,
+   "lat_s_above": 10.0,
+   "formed_below": 0.8,
+   "v1_pdr_net_below": 0.95
+  }
+ },
+ "seeds": {
+  "list": [
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010,
+   6011,
+   6012,
+   6013,
+   6014,
+   6015,
+   6016,
+   6017,
+   6018,
+   6019,
+   6020,
+   6021,
+   6022,
+   6023,
+   6024,
+   6025,
+   6026,
+   6027,
+   6028,
+   6029,
+   6030
+  ],
+  "rule": "Cooja only; compared with the testbed repetitions distributionally"
+ },
+ "simulators": [
+  "cooja"
+ ],
+ "reference_simulator": "cooja",
+ "materialization": {
+  "generator": "benchmark/testbed/twin/gen_twin.py",
+  "cooja": {
+   "csc": "experiments/twin_grenoble16_udgm/cooja/pilot_{profile}.csc",
+   "firmware_dir": "experiments/twin_grenoble16_udgm/contiki"
+  },
+  "kpi_exp": "experiments/pilot_v3_3sim",
+  "kpi_parser": "scripts/analyze_poc_v3.py"
+ }
+}

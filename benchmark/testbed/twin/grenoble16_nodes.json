@@ -1,0 +1,139 @@
+{
+ "description": "The 16 FIT IoT-LAB Grenoble M3 nodes of testbed pilot 2 (experiment 467263) and of the night campaign, in the Cooja id order of to_cooja_log.py (root -> 1, senders -> 2..16 by M3 number).",
+ "site": "grenoble",
+ "corridor": "F2 (raised floor, nodes under the tiles)",
+ "units": "meters (IoT-LAB site coordinates)",
+ "source": "openwsn-berkeley/mercator, metas/locations.json (commit 3e894477, 2019-04-24): a public snapshot of the IoT-LAB node list with x, y, z. The corridor length root -> m3-171 (10.8 m) matches the value pick_nodes.py printed from the live node list on 2026-12-28.",
+ "inferred": "m3-138 is missing from that snapshot. The F2 floor nodes sit on a regular grid (odd numbers x = 0.40, even x = 1.00, one pair every 0.60 m along y), so m3-138 is placed at (1.00, 13.83), next to m3-137 (0.40, 13.83). Check against the live node list (iotlab-status) when it is available.",
+ "root": "m3-135",
+ "nodes": [
+  {
+   "cooja_id": 1,
+   "node": "m3-135",
+   "x": 0.4,
+   "y": 14.43,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 2,
+   "node": "m3-138",
+   "x": 1.0,
+   "y": 13.83,
+   "z": -0.04,
+   "source": "inferred"
+  },
+  {
+   "cooja_id": 3,
+   "node": "m3-139",
+   "x": 0.4,
+   "y": 13.23,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 4,
+   "node": "m3-142",
+   "x": 1.0,
+   "y": 12.63,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 5,
+   "node": "m3-144",
+   "x": 1.0,
+   "y": 12.03,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 6,
+   "node": "m3-145",
+   "x": 0.4,
+   "y": 11.43,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 7,
+   "node": "m3-148",
+   "x": 1.0,
+   "y": 10.83,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 8,
+   "node": "m3-149",
+   "x": 0.4,
+   "y": 10.23,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 9,
+   "node": "m3-152",
+   "x": 1.0,
+   "y": 9.63,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 10,
+   "node": "m3-154",
+   "x": 1.0,
+   "y": 9.03,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 11,
+   "node": "m3-157",
+   "x": 0.4,
+   "y": 7.83,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 12,
+   "node": "m3-162",
+   "x": 1.0,
+   "y": 6.63,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 13,
+   "node": "m3-164",
+   "x": 1.0,
+   "y": 6.03,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 14,
+   "node": "m3-167",
+   "x": 0.4,
+   "y": 4.83,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 15,
+   "node": "m3-169",
+   "x": 0.4,
+   "y": 4.23,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 16,
+   "node": "m3-171",
+   "x": 0.4,
+   "y": 3.63,
+   "z": -0.04,
+   "source": "mercator"
+  }
+ ]
+}

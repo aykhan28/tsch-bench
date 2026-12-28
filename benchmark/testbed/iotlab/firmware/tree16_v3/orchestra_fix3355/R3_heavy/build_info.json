@@ -1,0 +1,16 @@
+{
+ "scenario": "tree16_v3",
+ "submission": "orchestra",
+ "name": "orchestra_fix3355",
+ "profile": "R3_heavy",
+ "send_interval_s": 30,
+ "tx_power": "PHY_POWER_m17dBm",
+ "contiki_ng": "0c5e78b9f08f6a022acb09847865619155271bb8",
+ "contiki_ng_local_changes": ".../orchestra-rule-unicast-per-neighbor-rpl-ns.c   | 29 +++++++++++++++++++---\n 1 file changed, 26 insertions(+), 3 deletions(-)",
+ "iotlab_arch": "db6dc5149744a28e27340c059d0daf03232e3481",
+ "make": "make -j8 TARGET=iotlab BOARD=m3 ARCH_PATH=/home/claude/tsch-bench/repos/iot-lab-contiki-ng/arch SEND_INTERVAL_S=30",
+ "files": {
+  "node-root.elf": "be7d1dd436b2a539f6c3b54ebc1eba23dc5af756ceb8a862b2fb363d2ae044c8",
+  "node-sender.elf": "05a4e465c6a9d545fb1accbdf2b67e0b63099a88fe9ff6fa4d129202ac795f04"
+ }
+}

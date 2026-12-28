@@ -129,6 +129,19 @@ changes, which fits the Orchestra rpl_ns bug of contiki-ng#3354, but this has no
 set is usable (the gap between Minimal and Orchestra on the same nodes is large), so the night campaign starts;
 whether the late stops repeat is one of the things it measures.
 
+**Night 1 as run.** The reservation for 19:45 was refused (one node was booked until 20:19 Grenoble time), so the
+experiment was submitted without a reservation: experiment 467285, started about 21:12 Grenoble time (20:12 UTC),
+`-d 700`. To end before 09:00 it runs the first 22 runs of `runs_night1.txt` (`runs_night1a.txt`); the last two
+(Orchestra RB R3_heavy and R1_light, repetition 3) move to night 2.
+
+**Night 2.** `runs_night2.txt`, 24 runs (about 12.2 h): the two runs from night 1, repetitions 4–5, and Orchestra RB
+with the Contiki-NG PR #3355 fix (`orchestra_fix3355`, R1 and R3, 3 repetitions, spread over the night so that
+they can be compared with stock Orchestra RB run at similar times). The fixed firmware is the stock Orchestra build
+with the PR's change to `orchestra-rule-unicast-per-neighbor-rpl-ns.c` applied to the pinned Contiki-NG commit
+(`build_iotlab.py --contiki <patched tree> --name orchestra_fix3355`; `build_info.json` records the local change).
+A reservation can be refused when one of the 16 nodes is booked by someone else; then submit without `-r` at the
+start of the window and shorten the run list to what fits before 09:00.
+
 The campaign runs on the frontend, so the laptop can be closed after `nohup`. Under `nohup`, `serial_aggregator`
 stops at once because its standard input is closed; `run_campaign.sh` therefore pipes `sleep` into it for the
 length of the run (fixed after the first pilot attempt, which stopped after 27 lines).

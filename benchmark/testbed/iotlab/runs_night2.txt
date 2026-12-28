@@ -1,4 +1,9 @@
-# night 2: repetitions 4-5 (16 runs, about 8.4 h)
+# night 2 (24 runs x ~30.5 min = ~12.2 h): the 2 runs of repetition 3 that night 1 (exp 467285) left out,
+# repetitions 4-5, and Orchestra RB with the PR #3355 fix (orchestra_fix3355, 3 repetitions, spread over the night)
+tree16_v3 orchestra R3_heavy 3
+tree16_v3 orchestra R1_light 3
+tree16_v3 orchestra_fix3355 R1_light 1
+tree16_v3 orchestra_fix3355 R3_heavy 1
 tree16_v3 orchestra_link R3_heavy 4
 tree16_v3 orchestra_link R1_light 4
 tree16_v3 minimal R1_light 4
@@ -7,6 +12,8 @@ tree16_v3 orchestra R3_heavy 4
 tree16_v3 orchestra R1_light 4
 tree16_v3 orchestra_sender R1_light 4
 tree16_v3 orchestra_sender R3_heavy 4
+tree16_v3 orchestra_fix3355 R3_heavy 2
+tree16_v3 orchestra_fix3355 R1_light 2
 tree16_v3 orchestra_link R1_light 5
 tree16_v3 orchestra_link R3_heavy 5
 tree16_v3 orchestra_sender R3_heavy 5
@@ -15,3 +22,5 @@ tree16_v3 orchestra R1_light 5
 tree16_v3 orchestra R3_heavy 5
 tree16_v3 minimal R3_heavy 5
 tree16_v3 minimal R1_light 5
+tree16_v3 orchestra_fix3355 R1_light 3
+tree16_v3 orchestra_fix3355 R3_heavy 3

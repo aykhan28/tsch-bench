@@ -47,10 +47,10 @@ def sha256(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
-def build(scenario, sub, profile, arch, tx_power, out_root, jobs):
+def build(scenario, sub, profile, arch, tx_power, out_root, jobs, contiki=CONTIKI, name=None):
     a = dict(sub["adapters"]["cooja"])
     src = os.path.join(WS, scenario["materialization"]["cooja"]["firmware_dir"])
-    out = os.path.join(out_root, scenario["id"], sub["id"], profile)
+    out = os.path.join(out_root, scenario["id"], name or sub["id"], profile)
     fw = os.path.join(out, "src")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(fw)
@@ -61,7 +61,7 @@ def build(scenario, sub, profile, arch, tx_power, out_root, jobs):
     conf = apply_conf_lines(conf, a.get("conf_lines", []))
     open(os.path.join(fw, "project-conf.h"), "w").write(conf)
     mk = open(os.path.join(src, "Makefile")).read()
-    mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + CONTIKI, mk, flags=re.M)
+    mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + contiki, mk, flags=re.M)
     mk = re.sub(r"^MAKE_ROUTING = .*$", "MAKE_ROUTING = " + make_routing, mk, flags=re.M)
     for dst, f in a.get("files", {}).items():
         shutil.copy(os.path.join(WS, f.format(scenario=scenario["id"])), os.path.join(fw, dst))
@@ -81,8 +81,10 @@ def build(scenario, sub, profile, arch, tx_power, out_root, jobs):
     open(os.path.join(out, "build.log"), "w").write(r.stdout + r.stderr)
     if r.returncode:
         raise SystemExit("build failed: %s/%s (see %s)" % (sub["id"], profile, os.path.join(out, "build.log")))
-    info = {"scenario": scenario["id"], "submission": sub["id"], "profile": profile, "send_interval_s": period,
-            "tx_power": TX_POWERS[tx_power], "contiki_ng": git_head(CONTIKI), "iotlab_arch": git_head(os.path.dirname(arch)),
+    diff = subprocess.run(["git", "-C", contiki, "diff", "--stat"], capture_output=True, text=True).stdout.strip()
+    info = {"scenario": scenario["id"], "submission": sub["id"], "name": name or sub["id"], "profile": profile,
+            "send_interval_s": period, "tx_power": TX_POWERS[tx_power], "contiki_ng": git_head(contiki),
+            "contiki_ng_local_changes": diff or None, "iotlab_arch": git_head(os.path.dirname(arch)),
             "make": " ".join(cmd), "files": {}}
     for prog in ("node-root", "node-sender"):
         elf = os.path.join(fw, "build", "iotlab", "m3", prog + ".iotlab")
@@ -105,13 +107,15 @@ def main():
     ap.add_argument("--tx-power", default="-17", choices=sorted(TX_POWERS))
     ap.add_argument("--out", default=os.path.join(HERE, "firmware"))
     ap.add_argument("-j", type=int, default=8)
+    ap.add_argument("--contiki", default=CONTIKI, help="Contiki-NG tree (default: the pinned repos/contiki-ng)")
+    ap.add_argument("--name", help="output name instead of the submission id (one submission only), e.g. orchestra_fix3355")
     a = ap.parse_args()
     scenario = json.load(open(scenario_path(a.scenario)))
     for s in a.submissions:
         sub = json.load(open(os.path.join(BENCH, "submissions", s, "submission.json")))
         for p in a.profiles:
-            info = build(scenario, sub, p, a.arch, a.tx_power, a.out, a.j)
-            print("built %s/%s/%s  %s" % (a.scenario, s, p, info["files"]["node-sender.elf"][:12]))
+            info = build(scenario, sub, p, a.arch, a.tx_power, a.out, a.j, a.contiki, a.name)
+            print("built %s/%s/%s  %s" % (a.scenario, info["name"], p, info["files"]["node-sender.elf"][:12]))
 
 
 if __name__ == "__main__":

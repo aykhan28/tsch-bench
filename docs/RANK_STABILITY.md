@@ -78,6 +78,28 @@ The level of CSCS depends on τ (mean 0.41 to 0.74), so a CSCS value should not 
 "0.7 is good"; the order of schedulers by CSCS is nearly unchanged. Statements that compare CSCS across schedulers are
 robust to τ; statements about an absolute CSCS level are not.
 
+## 5. Rankings against the collapse threshold θ `[VERIFIED]`
+
+v1.5 showed that the *counts* of not-healthy runs depend on θ (the PDR-against-offered threshold). The orders
+(Cooja, RB/SB/link = Orchestra receiver-based / sender-based / link-based, "=" a tie):
+
+| Key | Cell | θ = 0.80 | 0.85 | 0.90 (published) | 0.95 |
+|---|---|---|---|---|---|
+| exact PDR | tree16_v3 R1 | SB > link > RB > Minimal | same | same | same |
+| exact PDR | tree16_v3 R2 | SB > RB > link > Minimal | same | same | RB > SB > link > Minimal |
+| exact PDR | tree16_v3 R3 | link > SB > RB > Minimal | same | same | same |
+| PDR at 1% | tree16_v3 R1, R3 | link > SB > RB > Minimal | same | same | same |
+| PDR at 1% | tree16_v3 R2 | link > SB > RB > Minimal | same | same | RB > link > SB > Minimal |
+| both | T_dense_24n R1 | RB > Minimal | same | same | Minimal = RB |
+| both | T_dense_24n R3 | RB > Minimal | same | Minimal = RB | Minimal = RB |
+| both | T_small_10n, T_deep_20n (R1, R3) | RB > Minimal | same | same | same |
+
+- Between θ = 0.80 and 0.90 no order changes in tree16_v3. At 0.95 one SB and one link-based run of R2 count as
+  collapsed (1/10 each), which puts RB first in R2: a one-run effect.
+- On T_dense_24n the Orchestra RB vs Minimal order depends on θ, because Orchestra RB collapses there in 4–5 of 5 Cooja
+  runs (the Contiki-NG `rpl_ns` bug, `METRIC_REVISION_V1_5.md` §5).
+- Files: `rank_stability_theta<θ>[_res001].{json,md}`.
+
 ## Reproduce
 
 ```bash
@@ -86,4 +108,8 @@ python3 benchmark/leaderboard/rank_stability.py --pdr-resolution 0.01 --tag _res
 python3 benchmark/leaderboard/rank_stability.py --results benchmark/results_seeds30 --tag _seeds30
 python3 benchmark/leaderboard/rank_stability.py --results benchmark/results_seeds30 --pdr-resolution 0.01 --tag _seeds30_res001
 python3 benchmark/metrics/cscs_tau_sensitivity.py
+for t in 0.80 0.85 0.95; do
+  python3 benchmark/leaderboard/rank_stability.py --theta $t --tag _theta$t
+  python3 benchmark/leaderboard/rank_stability.py --theta $t --pdr-resolution 0.01 --tag _theta${t}_res001
+done
 ```

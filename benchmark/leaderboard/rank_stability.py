@@ -43,11 +43,21 @@ def load(results, scenarios):
         for line in open(p):
             r = json.loads(line)
             if r["sim"] == "cooja" and r.get("kpi"):
-                cells.setdefault((sc, r["profile"]), {}).setdefault(sub, []).append(r["kpi"])
+                cells.setdefault((sc, r["profile"]), {}).setdefault(sub, []).append(restate(r["kpi"]))
     return cells
 
 
+THETA = None   # --theta: recompute the v2 state with this PDR-against-offered threshold (None = as recorded)
 RES = 0.0   # --pdr-resolution: PDR (capped at 1) rounded to this step (0 = as published)
+
+
+def restate(k):
+    if THETA is None:
+        return k
+    lat = k["lat_s"]
+    st = ("not_formed" if k["formed"] < 0.8 else "collapsed" if (k["pdr_offered"] < THETA or lat is None or lat != lat or lat > 10.0)
+          else "healthy")
+    return dict(k, state=st)
 
 
 def key(runs):
@@ -131,7 +141,7 @@ def analyse(cell, rng):
 
 
 def write_md(res, out, tag=""):
-    L = ["# Leaderboard rank stability (Cooja, seed bootstrap B = %d%s)" % (B, ", healthy PDR compared at %g" % RES if RES else ", key as published"), ""]
+    L = ["# Leaderboard rank stability (Cooja, seed bootstrap B = %d%s%s)" % (B, ", healthy PDR compared at %g" % RES if RES else ", key as published", ", theta = %g" % THETA if THETA is not None else ""), ""]
     for cell, r in res.items():
         subs = sorted(r["published_rank"], key=lambda s: r["published_rank"][s])
         L += ["## %s" % cell, "",
@@ -163,11 +173,14 @@ def main():
     ap.add_argument("--scenarios", nargs="*")
     ap.add_argument("--out", default=os.path.join(BENCH, "leaderboard", "rank_stability"))
     ap.add_argument("--tag", default="")
+    ap.add_argument("--theta", type=float, help="PDR-against-offered threshold of the v2 rule (default: recorded states, 0.90)")
     ap.add_argument("--pdr-resolution", type=float, default=0.0,
                     help="compare healthy PDR (offered) only at this resolution, e.g. 0.01 (default: exact, as published)")
     a = ap.parse_args()
     global RES
     RES = a.pdr_resolution
+    global THETA
+    THETA = a.theta
     os.makedirs(a.out, exist_ok=True)
     rng = np.random.default_rng(20261229)
     cells = load(a.results, a.scenarios)

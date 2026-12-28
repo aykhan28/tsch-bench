@@ -1,0 +1,1132 @@
+{
+ "t_deep_20n/R1_light": {
+  "n": {
+   "minimal": 5,
+   "orchestra": 5
+  },
+  "published_rank": {
+   "orchestra": 1,
+   "minimal": 2
+  },
+  "rank_prob": {
+   "minimal": [
+    0.0,
+    1.0
+   ],
+   "orchestra": [
+    1.0,
+    0.0
+   ]
+  },
+  "p_same_order": 1.0,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     5,
+     5,
+     0,
+     5
+    ],
+    "p_fisher": 0.007936507936507938,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.007936507936507938
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.0,
+      1.0
+     ],
+     "pdr_offered": [
+      1.0040485829959513,
+      0.0
+     ],
+     "lat_s": [
+      0.5037222409972363,
+      1000000000.0
+     ]
+    }
+   }
+  ]
+ },
+ "t_deep_20n/R3_heavy": {
+  "n": {
+   "minimal": 5,
+   "orchestra": 5
+  },
+  "published_rank": {
+   "orchestra": 1,
+   "minimal": 2
+  },
+  "rank_prob": {
+   "minimal": [
+    0.0,
+    1.0
+   ],
+   "orchestra": [
+    1.0,
+    0.0
+   ]
+  },
+  "p_same_order": 1.0,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     5,
+     5,
+     0,
+     5
+    ],
+    "p_fisher": 0.007936507936507938,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.007936507936507938
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.0,
+      1.0
+     ],
+     "pdr_offered": [
+      1.001349527665317,
+      0.0
+     ],
+     "lat_s": [
+      0.5299755044889565,
+      1000000000.0
+     ]
+    }
+   }
+  ]
+ },
+ "t_dense_24n/R1_light": {
+  "n": {
+   "minimal": 5,
+   "orchestra": 5
+  },
+  "published_rank": {
+   "orchestra": 1,
+   "minimal": 2
+  },
+  "rank_prob": {
+   "minimal": [
+    0.0765,
+    0.9235
+   ],
+   "orchestra": [
+    1.0,
+    0.0
+   ]
+  },
+  "p_same_order": 0.9235,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     5,
+     5,
+     3,
+     5
+    ],
+    "p_fisher": 0.4444444444444445,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.4444444444444445
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.6,
+      1.0
+     ],
+     "pdr_offered": [
+      0.9063545150501673,
+      0.0
+     ],
+     "lat_s": [
+      0.24119315297775784,
+      1000000000.0
+     ]
+    }
+   }
+  ]
+ },
+ "t_dense_24n/R3_heavy": {
+  "n": {
+   "minimal": 5,
+   "orchestra": 5
+  },
+  "published_rank": {
+   "orchestra": 1,
+   "minimal": 2
+  },
+  "rank_prob": {
+   "minimal": [
+    0.008,
+    0.992
+   ],
+   "orchestra": [
+    1.0,
+    0.0
+   ]
+  },
+  "p_same_order": 0.992,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     5,
+     5,
+     2,
+     5
+    ],
+    "p_fisher": 0.16666666666666666,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.16666666666666666
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.4,
+      1.0
+     ],
+     "pdr_offered": [
+      0.8773690078037905,
+      0.0
+     ],
+     "lat_s": [
+      0.2939895855457093,
+      1000000000.0
+     ]
+    }
+   }
+  ]
+ },
+ "t_small_10n/R1_light": {
+  "n": {
+   "minimal": 5,
+   "orchestra": 5
+  },
+  "published_rank": {
+   "orchestra": 1,
+   "minimal": 2
+  },
+  "rank_prob": {
+   "minimal": [
+    0.2535,
+    0.7465
+   ],
+   "orchestra": [
+    0.7465,
+    0.2535
+   ]
+  },
+  "p_same_order": 0.7465,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     0,
+     5,
+     0,
+     5
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.8248484683027386,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.005698005698005715,
+      0.005698005698005715
+     ]
+    ],
+    "p_mwu_lat_s": 0.007936507936507936,
+    "hl_lat_s": [
+     0.6495893730994194,
+     [
+      0.4693838222222301,
+      1.0552417321637406
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.023809523809523808
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "latency",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.002849002849003,
+      1.002849002849003
+     ],
+     "lat_s": [
+      0.23082596725145452,
+      0.880415340350874
+     ]
+    }
+   }
+  ]
+ },
+ "t_small_10n/R3_heavy": {
+  "n": {
+   "minimal": 5,
+   "orchestra": 5
+  },
+  "published_rank": {
+   "orchestra": 1,
+   "minimal": 2
+  },
+  "rank_prob": {
+   "minimal": [
+    0.143,
+    0.857
+   ],
+   "orchestra": [
+    0.857,
+    0.143
+   ]
+  },
+  "p_same_order": 0.857,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     0,
+     5,
+     0,
+     5
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.4506437276804216,
+    "hl_pdr_offered": [
+     -0.002849002849002802,
+     [
+      -0.005698005698005715,
+      0.002849002849002802
+     ]
+    ],
+    "p_mwu_lat_s": 0.007936507936507936,
+    "hl_lat_s": [
+     1.3008680071225047,
+     [
+      0.8645821742390175,
+      1.9820689142300254
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 0.9012874553608432,
+    "p_mwu_lat_s_holm": 0.023809523809523808
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "pdr_offered",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.0,
+      0.9971509971509972
+     ],
+     "lat_s": [
+      0.23998346438747348,
+      1.5408514715099781
+     ]
+    }
+   }
+  ]
+ },
+ "tree16_v3/R1_light": {
+  "n": {
+   "minimal": 10,
+   "orchestra": 10,
+   "orchestra_link": 10,
+   "orchestra_sender": 10
+  },
+  "published_rank": {
+   "orchestra_sender": 1,
+   "orchestra_link": 2,
+   "orchestra": 3,
+   "minimal": 4
+  },
+  "rank_prob": {
+   "minimal": [
+    0.0005,
+    0.0,
+    0.0005,
+    0.999
+   ],
+   "orchestra": [
+    0.135,
+    0.2765,
+    0.5875,
+    0.001
+   ],
+   "orchestra_link": [
+    0.3765,
+    0.378,
+    0.2455,
+    0.0
+   ],
+   "orchestra_sender": [
+    0.488,
+    0.3455,
+    0.1665,
+    0.0
+   ]
+  },
+  "p_same_order": 0.291,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     4,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 0.08668730650154799,
+    "p_mwu_pdr_offered": 0.9558993615005361,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.006837606837606813,
+      0.006837606837606813
+     ]
+    ],
+    "p_mwu_lat_s": 0.00024975024975024975,
+    "hl_lat_s": [
+     1.4721765214424902,
+     [
+      1.2095372754385991,
+      2.077705699649111
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.003746253746253746
+   },
+   {
+    "a": "minimal",
+    "b": "orchestra_link",
+    "k": [
+     4,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 0.08668730650154799,
+    "p_mwu_pdr_offered": 0.9121338259054851,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.006837606837606813,
+      0.006837606837606813
+     ]
+    ],
+    "p_mwu_lat_s": 0.00024975024975024975,
+    "hl_lat_s": [
+     1.5800531008210057,
+     [
+      1.3264613564912238,
+      2.1953520367664163
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.003746253746253746
+   },
+   {
+    "a": "minimal",
+    "b": "orchestra_sender",
+    "k": [
+     4,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 0.08668730650154799,
+    "p_mwu_pdr_offered": 0.6202940153491607,
+    "hl_pdr_offered": [
+     -0.0034188034188034067,
+     [
+      -0.01025641025641022,
+      0.0034188034188034067
+     ]
+    ],
+    "p_mwu_lat_s": 0.00024975024975024975,
+    "hl_lat_s": [
+     1.5207437749317736,
+     [
+      1.266415957894736,
+      2.134879520140345
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.003746253746253746
+   },
+   {
+    "a": "orchestra",
+    "b": "orchestra_link",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.9075507841050211,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.00517094017094015,
+      0.0034188034188034067
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     0.10450386912280203,
+     [
+      0.09567202498211513,
+      0.12215105795063383
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0032880922399719003
+   },
+   {
+    "a": "orchestra",
+    "b": "orchestra_sender",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.41664335036613576,
+    "hl_pdr_offered": [
+     -0.0034188034188034067,
+     [
+      -0.006837606837606813,
+      0.0034188034188034067
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     0.04521788140350094,
+     [
+      0.03454123438597062,
+      0.062329656140344636
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0032880922399719003
+   },
+   {
+    "a": "orchestra_link",
+    "b": "orchestra_sender",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.5133093000984239,
+    "hl_pdr_offered": [
+     -0.0034188034188034067,
+     [
+      -0.008547008547008517,
+      0.0034188034188034067
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     -0.05958599298245358,
+     [
+      -0.0627427691228144,
+      -0.057457025111797816
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0032880922399719003
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra_sender",
+    "worse": "orchestra_link",
+    "decided_by": "pdr_offered",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.0034188034188034,
+      1.0017094017094017
+     ],
+     "lat_s": [
+      0.27040773087719694,
+      0.21122326807017716
+     ]
+    }
+   },
+   {
+    "better": "orchestra_link",
+    "worse": "orchestra",
+    "decided_by": "latency",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.0017094017094017,
+      1.0017094017094017
+     ],
+     "lat_s": [
+      0.21122326807017716,
+      0.3155718498245589
+     ]
+    }
+   },
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.0,
+      0.4
+     ],
+     "pdr_offered": [
+      1.0017094017094017,
+      1.0
+     ],
+     "lat_s": [
+      0.3155718498245589,
+      1.789324806159843
+     ]
+    }
+   }
+  ]
+ },
+ "tree16_v3/R2_mod": {
+  "n": {
+   "minimal": 10,
+   "orchestra": 10,
+   "orchestra_link": 10,
+   "orchestra_sender": 10
+  },
+  "published_rank": {
+   "orchestra_sender": 1,
+   "orchestra": 2,
+   "orchestra_link": 3,
+   "minimal": 4
+  },
+  "rank_prob": {
+   "minimal": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "orchestra": [
+    0.0865,
+    0.51,
+    0.4035,
+    0.0
+   ],
+   "orchestra_link": [
+    0.2275,
+    0.3245,
+    0.448,
+    0.0
+   ],
+   "orchestra_sender": [
+    0.686,
+    0.1655,
+    0.1485,
+    0.0
+   ]
+  },
+  "p_same_order": 0.441,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     8,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 0.000714455822814956,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.0064301024053346045
+   },
+   {
+    "a": "minimal",
+    "b": "orchestra_link",
+    "k": [
+     8,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 0.000714455822814956,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.0064301024053346045
+   },
+   {
+    "a": "minimal",
+    "b": "orchestra_sender",
+    "k": [
+     8,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 0.000714455822814956,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.0064301024053346045
+   },
+   {
+    "a": "orchestra",
+    "b": "orchestra_link",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 1.0,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.004558404558404616,
+      0.007977207977207967
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     0.12424284996168784,
+     [
+      0.11624692757726728,
+      0.13448499266070899
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0021920614933146005
+   },
+   {
+    "a": "orchestra",
+    "b": "orchestra_sender",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.44132927904732266,
+    "hl_pdr_offered": [
+     -0.002279202279202419,
+     [
+      -0.004558404558404616,
+      0.006837606837606813
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     0.06793276045977997,
+     [
+      0.05828513609196362,
+      0.07733732473534519
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0021920614933146005
+   },
+   {
+    "a": "orchestra_link",
+    "b": "orchestra_sender",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.7032149647546427,
+    "hl_pdr_offered": [
+     -0.002279202279202197,
+     [
+      -0.00911680911680901,
+      0.004558404558404616
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     -0.05708897195402379,
+     [
+      -0.05965031956381334,
+      -0.0546918608429138
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0021920614933146005
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra_sender",
+    "worse": "orchestra",
+    "decided_by": "pdr_offered",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.002849002849003,
+      1.0005698005698005
+     ],
+     "lat_s": [
+      0.2689702999233684,
+      0.33616503126436914
+     ]
+    }
+   },
+   {
+    "better": "orchestra",
+    "worse": "orchestra_link",
+    "decided_by": "pdr_offered",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.0005698005698005,
+      0.9994301994301994
+     ],
+     "lat_s": [
+      0.33616503126436914,
+      0.21239786121753934
+     ]
+    }
+   },
+   {
+    "better": "orchestra_link",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.0,
+      0.8
+     ],
+     "pdr_offered": [
+      0.9994301994301994,
+      0.9264957264957265
+     ],
+     "lat_s": [
+      0.21239786121753934,
+      2.4456549341817606
+     ]
+    }
+   }
+  ]
+ },
+ "tree16_v3/R3_heavy": {
+  "n": {
+   "minimal": 10,
+   "orchestra": 10,
+   "orchestra_link": 10,
+   "orchestra_sender": 10
+  },
+  "published_rank": {
+   "orchestra_link": 1,
+   "orchestra_sender": 2,
+   "orchestra": 3,
+   "minimal": 4
+  },
+  "rank_prob": {
+   "minimal": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "orchestra": [
+    0.2265,
+    0.1775,
+    0.596,
+    0.0
+   ],
+   "orchestra_link": [
+    0.607,
+    0.2835,
+    0.1095,
+    0.0
+   ],
+   "orchestra_sender": [
+    0.1665,
+    0.539,
+    0.2945,
+    0.0
+   ]
+  },
+  "p_same_order": 0.488,
+  "pairwise": [
+   {
+    "a": "minimal",
+    "b": "orchestra",
+    "k": [
+     10,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.082508822446903e-05,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.00012990105869362836
+   },
+   {
+    "a": "minimal",
+    "b": "orchestra_link",
+    "k": [
+     10,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.082508822446903e-05,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.00012990105869362836
+   },
+   {
+    "a": "minimal",
+    "b": "orchestra_sender",
+    "k": [
+     10,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.082508822446903e-05,
+    "p_mwu_pdr_offered": null,
+    "p_mwu_lat_s": null,
+    "p_fisher_holm": 0.00012990105869362836
+   },
+   {
+    "a": "orchestra",
+    "b": "orchestra_link",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.8473014337994172,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.0034188034188034067,
+      0.0017307692307692052
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     0.13175385734586054,
+     [
+      0.12210432793965362,
+      0.14512185411605522
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0016440461199859501
+   },
+   {
+    "a": "orchestra",
+    "b": "orchestra_sender",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.8470062387050332,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.0034188034188034067,
+      0.0017094017094017033
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     0.07604187536211324,
+     [
+      0.06478236104363166,
+      0.08876891999999353
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0016440461199859501
+   },
+   {
+    "a": "orchestra_link",
+    "b": "orchestra_sender",
+    "k": [
+     0,
+     10,
+     0,
+     10
+    ],
+    "p_fisher": 1.0,
+    "p_mwu_pdr_offered": 0.9690119125342722,
+    "hl_pdr_offered": [
+     0.0,
+     [
+      -0.0017094017094017033,
+      0.0017094017094017033
+     ]
+    ],
+    "p_mwu_lat_s": 0.00018267179110955002,
+    "hl_lat_s": [
+     -0.05639961972553399,
+     [
+      -0.059599308846161866,
+      -0.05404575052069411
+     ]
+    ],
+    "p_fisher_holm": 1.0,
+    "p_mwu_pdr_offered_holm": 1.0,
+    "p_mwu_lat_s_holm": 0.0016440461199859501
+   }
+  ],
+  "adjacent": [
+   {
+    "better": "orchestra_link",
+    "worse": "orchestra_sender",
+    "decided_by": "latency",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.0,
+      1.0
+     ],
+     "lat_s": [
+      0.21418550488985327,
+      0.2692760857265003
+     ]
+    }
+   },
+   {
+    "better": "orchestra_sender",
+    "worse": "orchestra",
+    "decided_by": "latency",
+    "values": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "pdr_offered": [
+      1.0,
+      1.0
+     ],
+     "lat_s": [
+      0.2692760857265003,
+      0.34582816003148464
+     ]
+    }
+   },
+   {
+    "better": "orchestra",
+    "worse": "minimal",
+    "decided_by": "collapse",
+    "values": {
+     "p": [
+      0.0,
+      1.0
+     ],
+     "pdr_offered": [
+      1.0,
+      0.0
+     ],
+     "lat_s": [
+      0.34582816003148464,
+      1000000000.0
+     ]
+    }
+   }
+  ]
+ }
+}

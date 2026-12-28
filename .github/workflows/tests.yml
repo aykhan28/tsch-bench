@@ -1,0 +1,17 @@
+# Consistency and unit tests. No simulator is needed: the tests check the collapse rule and the scorer, and that
+# every committed scores.json, the leaderboard and the GitHub Pages copy follow from the committed run records.
+# Runs on pull requests and by hand (Actions tab > tests > Run workflow), not on every push.
+name: tests
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy scipy jsonschema pytest
+      - run: python -m pytest -q tests

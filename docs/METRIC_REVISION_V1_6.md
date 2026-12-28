@@ -130,8 +130,9 @@ control reference has DC coverage 0.00 (v1: 1.00); Minimal goes from 0.63 / 0.90
 
 ## 5. Not done
 
-- `docs/figures/fig8_multi_topology_generalization.png` was not regenerated (matplotlib was not available in the
-  environment used); it still shows the v1 zero-shot numbers.
+(`docs/figures/fig8_multi_topology_generalization.png` was regenerated with the v2 model; panel (d) and (e) show
+the numbers of §3.)
+
 - The bodies of `CASE_STUDIES_VALIDATION.md` and `GENERALIZATION_RESULTS.md` keep their v1 numbers; each has a note
   pointing here.
 - The live GitHub Pages site was not checked after the push.

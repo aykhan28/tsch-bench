@@ -68,8 +68,8 @@ Where the offset comes from `[VERIFIED]`: median node latency by hop count, seed
 | R1_light | 0.10 / 0.26 / 0.39 / 0.53 s | 0.12 / 0.16 / 0.21 / 0.28 s | 0.10 / 0.24 / 0.36 / 0.48 s |
 | R3_heavy | 0.11 / 0.30 / 0.41 / 0.53 s | 0.16 / 0.19 / 0.25 / 0.26 s | 0.10 / 0.24 / 0.35 / 0.49 s |
 
-The first hop costs the same; every further hop costs about 0.13–0.14 s in Cooja (close to the expected wait for the
-next receiver's cell in a 17-slot unicast slotframe of 10 ms slots) but only about 0.05 s in the RB port. The SB port
+The first hop costs the same; every further hop costs about 0.14 s in Cooja (close to the expected wait for the
+next receiver's cell in a 17-slot unicast slotframe of 10 ms slots) but only about 0.04–0.05 s in the RB port. The SB port
 does not show this. `[HYPOTHESIS]` One of the deviations declared for the RB port in `submission.json` lets a relayed
 packet leave in the same slotframe more often than in Contiki-NG: the receiver hash (slot = 1 + h mod 16 instead of
 h mod 17), the TX cell installed on demand, or the slot-priority rule. Not tested.

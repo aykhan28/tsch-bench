@@ -1,0 +1,49 @@
+# Threats to validity (draft for the paper)
+
+Date: 2026-12-29. Branch `threats-validity`. A draft for the author to edit, written from the repository's own documents
+and from the analyses on the unmerged branches of 28–29 December 2026. Every threat names its evidence; "Open" marks
+what is not yet addressed. Nothing here is new data.
+
+## 1. Construct validity: do the metrics measure what we claim?
+
+| Threat | Evidence | Mitigation in the repository | Open |
+|---|---|---|---|
+| The collapse rule decides most headline numbers, and its threshold is a choice. | v1.5 sweep: 108 / 122 / 139 / 149 of 720 runs not healthy at θ = 0.80 / 0.85 / 0.90 / 0.95 (`METRIC_REVISION_V1_5.md` §3). | The rule is in each scenario file; the site states that 0.90 is a choice; per-cell counts are shown with Jeffreys intervals. | A sensitivity table of the *rankings* (not only the counts) against θ. |
+| PDR over sent packets hides silent nodes. | v1 rule let networks with mostly silent nodes count as healthy (`METRIC_REVISION_V1_5.md` §1). | v2 rule: PDR against the offered load, plus a formation criterion. Tested in `tests/test_outcome_rule.py` (branch `tests-ci`). | — |
+| PDR against the offered load exceeds 1 (up to 1.015) through window-edge effects, and the leaderboard key uses it as a tie-break. | 58% of healthy Cooja runs have PDR > 1; the tree16 order of the Orchestra variants in R1/R2 is decided by 0.1–0.3-point PDR differences (branch `rank-stability`, `RANK_STABILITY.md` §1). | Proposal: compare PDR at 1% resolution, which gives a stable order decided by latency (§2 there). | Decide on the key before the paper; the leaderboard still uses the exact PDR. |
+| CSCS has an arbitrary scale τ. | Mean CSCS 0.41–0.74 for τ = 0.25–4; scheduler order by CSCS nearly unchanged (Spearman ≥ 0.98) (`RANK_STABILITY.md` §4). | — | Report CSCS comparatively, not against a fixed bar; or validate it against an external criterion. |
+| Duty cycle in the 6TiSCH Simulator does not translate to Cooja. | M2 DC slope −0.9 [−1.13, −0.28] (`METRIC_REVISION_V1_6.md`), confirmed with 30 seeds (`SEEDS30_CRITICAL_CELLS.md` §4). | Reported as a negative finding. | — |
+
+## 2. Internal validity: are the differences caused by the schedulers?
+
+| Threat | Evidence | Mitigation | Open |
+|---|---|---|---|
+| Simulator bugs, not schedulers, drive some cells. | Contiki-NG `rpl_ns` bug (contiki-ng#3354/#3355) makes Orchestra RB collapse on T_dense_24n; TSCH-Sim timer-heap bug lowered the offered load (edi-riga/tsch-sim#37); 6TiSCH join wait makes all T_deep_20n runs not formed (`METRIC_REVISION_V1_5.md` §4–5). | Bugs reported upstream with fixes; TSCH-Sim results use the patched simulator; the affected cells are named on the site. | The Contiki-NG cells are counted with the bug; the v2 recount with the fix is not done. |
+| Ported schedulers may not behave like the originals. | `fidelity` = native / port per simulator in every `submission.json`; deviations are declared there. | Only Cooja (native firmware) decides the ranking. | A per-port conformance test (same slots used as in Cooja) exists only as `verify_cells.py` for cell usage. |
+| Non-default Contiki-NG settings. | OF0 instead of MRHOF, QUEUEBUF 10, 29-slot slotframe, per-slot TSCH log on (`experiments/pilot_v3_3sim/contiki/project-conf.h`). | Kept identical for every submission (protected defines in `adapters/cooja.py`). | State them in the paper. Their effect on the results is not measured. |
+| Seed count. | 10 seeds (tree16) and 5 (other topologies) per cell. | 30-seed reruns: no tree16 verdict changes direction (`SEEDS30_CRITICAL_CELLS.md`); generalization topologies with 30 seeds on branch `gen-30-seeds` (see its report). | — |
+| The M2 translator's intervals are too narrow for a new scheduler. | Orchestra RB latency/DC coverage 0.00 with 30 seeds (`SEEDS30_CRITICAL_CELLS.md` §4). | Scheduler-level variance terms tested on branch `m2-scheduler-variance`. | Adopt one, or present M2 as valid only within the calibrated schedulers. |
+
+## 3. External validity: does it carry over?
+
+| Threat | Evidence | Mitigation | Open |
+|---|---|---|---|
+| Cooja is not reality. UDGM is a disk model with perfect links and no capture; native motes have no hardware timing. | `source_code_audit.md` axis 1; Halkes & Langendoen 2010 (disk models unfit even for relative comparison). | FIT IoT-LAB Grenoble testbed runs and a Cooja twin with measured links (branches `testbed-iotlab`, `cooja-twin-grenoble`). | Testbed campaign results are pending. |
+| Foreign traffic on the same channels. | The Grenoble pilot logs show frames of another PAN (0xb56d) on the benchmark channels. | Cooja interference test with one foreign transmitter at three rates (branch `foreign-traffic`). | Only one interferer placement and frame size. |
+| One training topology for the calibration models. | M1 and M2 are fitted on tree16_v3 only. | Zero-shot check on three other topologies (`GENERALIZATION_RESULTS.md`); collapse component does not transfer (17 of 18 cells outside the training range). | More topologies, or a calibration that includes topology features. |
+| Scheduler coverage. | Minimal, three Orchestra variants, one static control; MSF and an MSF variant only in the 6TiSCH Simulator. | Contribution guide for new submissions. | Autonomous schedulers from the literature (ALICE, OST, …) are not yet included. |
+
+## 4. Conclusion validity
+
+| Threat | Evidence | Mitigation | Open |
+|---|---|---|---|
+| Many comparisons, few seeds. | Pairwise tests with Holm correction: with 10 seeds Minimal vs Orchestra in tree16 R1 (4/10 vs 0/10) is not significant (Holm p = 1), with 30 seeds it is (p = 6e-4) (`RANK_STABILITY.md`). | Jeffreys intervals on every count; rank probabilities from a seed bootstrap. | Put rank probabilities or tie markers on the site. |
+| Hyperparameters tuned on the evaluation data. | The M2 / V4 method is described as fixed before the case-study script was first run (`CASE_STUDIES_VALIDATION.md` §1). The commit history cannot show this where method and results were committed together. | New analyses on the branches fix their parameters before looking at held-out results (stated in each document). | — |
+
+## 5. Reliability: can others get the same numbers?
+
+| Threat | Evidence | Mitigation | Open |
+|---|---|---|---|
+| Results depend on exact simulator versions and on the environment. | `VERSIONS.md` pins all commits. | One-command reproduction with a Docker image; the smoke tier gives 15/15 records identical to the published ones, natively and in Docker (branch `reproduce-docker`, `REPRODUCE.md`). | Larger tiers: see `REPRODUCE_CHECK.md` on that branch. |
+| Derived files can go stale. | — | 45 tests check that every committed `scores.json`, the leaderboard and the GitHub Pages copy follow from the run records (branch `tests-ci`). | — |
+| Raw logs are not public. | Raw outputs are git-ignored. | Zenodo package builder with checksums (branch `reproduce-docker`); upload by the author. | Upload and DOI. |

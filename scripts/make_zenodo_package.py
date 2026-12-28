@@ -65,7 +65,9 @@ def main():
     a = ap.parse_args()
     ver = a.version or subprocess.run(["git", "-C", WS, "describe", "--always", "--tags"], capture_output=True,
                                       text=True).stdout.strip()
-    commit = subprocess.run(["git", "-C", WS, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    # the commit that last changed the packaged records (on this branch: the same files as on main)
+    commit = subprocess.run(["git", "-C", WS, "log", "-1", "--format=%H", "--", "benchmark/results", "benchmark/case_studies/results",
+                             "benchmark/leaderboard"], capture_output=True, text=True).stdout.strip()
     os.makedirs(a.out, exist_ok=True)
     pub = published_records()
     scen = {}
@@ -177,7 +179,7 @@ README = """# tsch-bench %(version)s — data package
 
 Run records and raw simulator outputs of **tsch-bench**, an open multi-simulator benchmark for IEEE 802.15.4e TSCH
 schedulers (Cooja/Contiki-NG as the reference, 6TiSCH Simulator and TSCH-Sim as fast simulators).
-Code, scenarios and documentation: https://github.com/aykhan28/tsch-bench (this package: git `%(commit)s`).
+Code, scenarios and documentation: https://github.com/aykhan28/tsch-bench (records as of git `%(commit)s`).
 Package built %(date)s with `scripts/make_zenodo_package.py`.
 
 ## Contents

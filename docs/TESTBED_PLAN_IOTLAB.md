@@ -68,7 +68,9 @@ read; if a long experiment is refused, the run list is split into shorter experi
 
 ## 5. Known differences from Cooja
 
-- Real radio and building: multipath, interference (Wi-Fi on channels 15–26), asymmetric links.
+- Real radio and building: multipath, interference (Wi-Fi on channels 15–26), asymmetric links. Other users'
+  IEEE 802.15.4 / TSCH traffic shares the channels: the first pilot log shows frames from another network
+  (PAN 0xb56d). Our nodes ignore foreign EBs, but the frames still occupy the air.
 - Clock drift and TSCH resynchronisation, which Cooja does not model for native motes.
 - Serial logging over UART at the same verbosity as in Cooja (TSCH per-slot log included); this costs CPU time
   on the node. If the pilot shows lost lines or timing problems, the per-slot log is the first thing to drop
@@ -89,12 +91,23 @@ ssh shirinza@grenoble.iot-lab.info
 # on the frontend
 iotlab-auth -u shirinza                       # once; asks for the password
 iotlab-status --nodes --site grenoble --archi m3:at86rf231 --state Alive > nodes.json
-python3 tschbench/pick_nodes.py nodes.json --first 95 --last 178 --step 5      # prints root and senders
+python3 tschbench/pick_nodes.py nodes.json --first 95 --last 178 --step 3
 iotlab-experiment submit -n tschbench-pilot -d 45 -l grenoble,m3,<root>+<senders>
 iotlab-experiment wait
 cd tschbench && nohup ./run_campaign.sh <exp_id> grenoble <root> <senders> runs_pilot.txt 1800 > campaign.log 2>&1 &
 ```
 
-The campaign runs on the frontend, so the laptop can be closed after `nohup`. The main campaign is the same with
-`runs_main.txt` and `-d 780` (13 h). Logs come back with `scp -r shirinza@grenoble.iot-lab.info:tschbench/logs .`
-and are scored with `python3 benchmark/testbed/iotlab/score_testbed.py logs`.
+`pick_nodes.py` prints the root and the sender list; `iotlab-experiment submit` prints the experiment id. In the
+first pilot (2026-12-28) these were:
+
+- `--step 3` on Grenoble F2 (m3-95…178). `--step 5` left only 10 alive nodes, too few for 16.
+- root `178`, senders `176+171+170+166+162+157+154+149+145+141+140+135+114+108+104`.
+- experiment id `467261`.
+
+The campaign runs on the frontend, so the laptop can be closed after `nohup`. Under `nohup`, `serial_aggregator`
+stops at once because its standard input is closed; `run_campaign.sh` therefore pipes `sleep` into it for the
+length of the run (fixed after the first pilot attempt, which stopped after 27 lines).
+
+The main campaign is the same with `runs_main.txt` and `-d 780` (13 h). Logs come back with
+`scp -r shirinza@grenoble.iot-lab.info:tschbench/logs .` and are scored with
+`python3 benchmark/testbed/iotlab/score_testbed.py logs`.

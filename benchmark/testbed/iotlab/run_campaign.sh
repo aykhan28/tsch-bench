@@ -29,7 +29,8 @@ while read -r SC SUB PR REP; do
   iotlab-node -i "$EXP" --flash "$FW/node-sender.elf" -l "$SITE,m3,$SENDERS" > "$OUT/flash_senders.json" || ok=0
   # flashing boots the new firmware at once; the reset below restarts all 16 nodes together once the
   # aggregator is connected, so every boot line ("Node ID: ...") is captured and t = 0 is common
-  serial_aggregator -i "$EXP" -l "$ALL" > "$OUT/serial.log" 2> "$OUT/aggregator.err" &
+  # serial_aggregator stops as soon as its stdin closes (as under nohup), so feed it an open pipe for the run
+  sleep $((RUN_S+120)) | serial_aggregator -i "$EXP" -l "$ALL" > "$OUT/serial.log" 2> "$OUT/aggregator.err" &
   AGG=$!
   sleep 5
   T0=$(date +%s.%N)

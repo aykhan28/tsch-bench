@@ -61,6 +61,19 @@ of the 6TiSCH Simulator *port* of Orchestra RB (fidelity `port` in `submission.j
 the native Contiki-NG RB runs at 0.32 s; SB and link-based, also ports, do not show it. Where the port and the native
 implementation differ in timing, no cross-scheduler translator will see it.
 
+Where the offset comes from `[VERIFIED]`: median node latency by hop count, seeds 3001–3010:
+
+| Profile | Orchestra RB, Cooja (hop 1 / 2 / 3 / 4) | Orchestra RB, 6TiSCH port | Orchestra SB, 6TiSCH port |
+|---|---|---|---|
+| R1_light | 0.10 / 0.26 / 0.39 / 0.53 s | 0.12 / 0.16 / 0.21 / 0.28 s | 0.10 / 0.24 / 0.36 / 0.48 s |
+| R3_heavy | 0.11 / 0.30 / 0.41 / 0.53 s | 0.16 / 0.19 / 0.25 / 0.26 s | 0.10 / 0.24 / 0.35 / 0.49 s |
+
+The first hop costs the same; every further hop costs about 0.13–0.14 s in Cooja (close to the expected wait for the
+next receiver's cell in a 17-slot unicast slotframe of 10 ms slots) but only about 0.05 s in the RB port. The SB port
+does not show this. `[HYPOTHESIS]` One of the deviations declared for the RB port in `submission.json` lets a relayed
+packet leave in the same slotframe more often than in Contiki-NG: the receiver hash (slot = 1 + h mod 16 instead of
+h mod 17), the TX cell installed on demand, or the slot-priority rule. Not tested.
+
 Checked and ruled out `[VERIFIED]`: the Contiki-NG `rpl_ns` bug (#3354). With the fix of #3355 (commit 0ed144530)
 applied to the pinned Contiki-NG, all 30 tree16_v3 Orchestra RB Cooja runs (3 profiles × seeds 3001–3010) are identical
 in every KPI to the published runs, so the RB latency offset is not caused by that bug. (Run in a scratch checkout on 29 Dec. T_dense_24n, where the bug does matter, is recounted separately.)

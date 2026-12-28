@@ -87,6 +87,8 @@ ranking the Orchestra variants against each other.
   (CSPA_healthy 0.90, mixture 0.89, naive 0.18).
 - Refitting them on the v2 rule is open work. The 26 December check already showed that M2 has no clear advantage
   over a simulator-free baseline on CRPS and interval score; this revision does not change that.
+- **Update v1.6:** done; all of them are now fitted and scored on the v2 rule. See
+  [`METRIC_REVISION_V1_6.md`](METRIC_REVISION_V1_6.md).
 
 ## 4. TSCH-Sim timer fix `[VERIFIED]`
 

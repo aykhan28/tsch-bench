@@ -24,7 +24,7 @@ Runs of these networks are bimodal: they either work or collapse. Each scheduler
 2. **Healthy mode**: delivery ratio, latency, radio duty cycle and control overhead in the runs that work.
 3. **Collapse mode**: the same metrics in the other runs.
 
-Until v1.4 the rule was PDR_net < 0.95 or latency > 10 s. PDR_net counts only packets that nodes actually sent, so a network in which many nodes stayed silent could still look healthy. [`docs/METRIC_REVISION_V1_5.md`](docs/METRIC_REVISION_V1_5.md) explains the change, shows which results moved and how much the outcome depends on the 0.90 threshold.
+Until v1.4 the rule was PDR_net < 0.95 or latency > 10 s. PDR_net counts only packets that nodes actually sent, so a network in which many nodes stayed silent could still look healthy. [`docs/METRIC_REVISION_V1_5.md`](docs/METRIC_REVISION_V1_5.md) explains the change, shows which results moved and how much the outcome depends on the 0.90 threshold. The translator model, the case studies and the zero-shot generalization check were refitted on the new rule in v1.6: [`docs/METRIC_REVISION_V1_6.md`](docs/METRIC_REVISION_V1_6.md).
 
 The leaderboard also shows a **static collision-free schedule** as a control reference. It is computed offline from the known node positions and never changes during a run; it shows what the same network does when no data packet competes for a shared cell. It is not a scheduler proposal and is not ranked.
 

@@ -543,23 +543,23 @@ function renderCS() {
   const k = (key) => `${Math.round(C[key].features.src_collapse * C[key].n_src)}/${C[key].n_src}`;
   const A = CS.agg;
   let h = `<p class="sub">Two literature schedulers checked against the transfer models of this platform. M1 = V4 hurdle/mixture transfer (trained on Minimal only). ` +
-    `M2 = V4 collapse component + cross-scheduler healthy-mode calibration (leave-one-scheduler-out). Full write-up: <code>docs/CASE_STUDIES_VALIDATION.md</code>. Collapse on this tab uses the v1 rule (PDR<sub>net</sub> &lt; 0.95 or latency &gt; 10 s), on which these models were fitted; they have not been refitted for the v2 rule.</p>`;
+    `M2 = V4 collapse component + cross-scheduler healthy-mode calibration (leave-one-scheduler-out). Full write-up: <code>docs/CASE_STUDIES_VALIDATION.md</code>. Collapse on this tab uses the v2 rule (not formed, or PDR against the offered load &lt; 0.90, or latency &gt; 10 s); both models were refitted on it in v1.6 (<code>docs/METRIC_REVISION_V1_6.md</code>).</p>`;
   // ---- card A
   h += `<div class="card"><h3>Case A — MSF (RFC 9033), native only in the 6TiSCH Simulator → predicted Cooja behaviour</h3>
   <p class="meta">30 runs (3 profiles × 10 seeds), slotframe length 29 as in the scenario; sensitivity: 30 runs with length 101. No Cooja MSF exists, so nothing here is a measurement in Cooja.</p>
   <div class="kpis">
-    <div class="kpi"><div class="v">${k("msf/R1_light")} · ${k("msf/R2_mod")} · ${k("msf/R3_heavy")}</div><div class="l">6TiSCH MSF collapsed runs, R1 · R2 · R3 (L = 29)</div></div>
+    <div class="kpi"><div class="v">${k("msf/R1_light")} · ${k("msf/R2_mod")} · ${k("msf/R3_heavy")}</div><div class="l">6TiSCH MSF runs not healthy (v2 rule), R1 · R2 · R3 (L = 29)</div></div>
     <div class="kpi"><div class="v">${k("msf_l101/R1_light")} · ${k("msf_l101/R2_mod")} · ${k("msf_l101/R3_heavy")}</div><div class="l">same, slotframe length 101</div></div>
     <div class="kpi"><div class="v">${C["msf/R1_light"].p_collapse.mean.toFixed(2)}</div><div class="l">M1 Cooja P<sub>collapse</sub>${info("pcollapse")}, R1 — <b>not usable</b>: c = ${C["msf/R1_light"].c.toFixed(1)} vs training range ${cr}</div></div>
   </div>
-  <div class="warn"><b>Collapse probability in Cooja is not identifiable with the current models.</b> MSF's congestion index lies far outside the Minimal training range (the 6TiSCH drop rate alone gives z ≈ +53…+69), so M1's P<sub>collapse</sub> ≈ 1.00 is an extrapolation, not a prediction. In 6TiSCH the L = 29 collapses all come from one node (6TiSCH mote 9) and vanish with L = 101.</div>
+  <div class="warn"><b>Collapse probability in Cooja is not identifiable with the current models.</b> MSF's congestion index lies far outside the Minimal training range (the 6TiSCH drop rate alone gives z ≈ +53…+69), so M1's P<sub>collapse</sub> ≈ 1.00 is an extrapolation, not a prediction. In 6TiSCH, ${k("msf/R1_light")} · ${k("msf/R2_mod")} · ${k("msf/R3_heavy")} L = 29 runs are not healthy under the v2 rule; with L = 101, ${k("msf_l101/R1_light")} · ${k("msf_l101/R2_mod")} · ${k("msf_l101/R3_heavy")} are, all of them <i>not formed</i> (fewer than 80% of senders joined by the end of the warm-up). Under the v1 rule, L = 101 removed every collapse; under v2 it does not.</div>
   <p class="meta" style="margin:12px 0 4px"><b>Healthy-mode Cooja prediction (M2), median [95% PI]</b></p>
   <table><thead><tr><th>Variant / profile</th>${MET.map(m => `<th class="num">${m[1]}${m[2] === "%" ? "" : " [" + m[2] + "]"}<br><span class="meta">6TiSCH → Cooja</span></th>`).join("")}</tr></thead><tbody>` +
     ["msf", "msf_l101"].flatMap(v => PROFS.map(p => {
       const c = C[v + "/" + p];
       return `<tr><td>${v === "msf" ? "MSF L=29" : "MSF L=101"} · ${p}</td>` + MET.map(([m]) => `<td class="num">${fm(c.src_median[m], m)} → ${fq(c.m2[m].healthy_q, m)}${c.m2[m].x_extrap ? " ⚠" : ""}</td>`).join("") + `</tr>`;
     })).join("") + `</tbody></table>
-  <p class="meta">⚠ = 6TiSCH input outside the calibration range of the five benchmark schedulers (extrapolation). DC and control calibration slopes are not distinguishable from 0, so those two predictions are essentially the pooled Cooja level of the benchmark schedulers, not a translation of the MSF input.</p>
+  <p class="meta">⚠ = 6TiSCH input outside the calibration range of the five benchmark schedulers (extrapolation). Calibration slopes b (95% CI): DC ${CS.cal_full.dc.b.toFixed(2)} [${CS.cal_full.dc.b_ci95.map(v => v.toFixed(2)).join(", ")}], control ${CS.cal_full.ctrl_rate.b.toFixed(2)} [${CS.cal_full.ctrl_rate.b_ci95.map(v => v.toFixed(2)).join(", ")}]. A DC slope below 0 means that, across the benchmark cells, a higher 6TiSCH duty cycle goes with a lower Cooja duty cycle; it is a fit across five similar schedulers, not a physical mapping, so the DC and control predictions should not be read as a translation of the MSF input.</p>
   ${IVLEG}<div class="grid2">${MET.map(([m, n]) => ivChart(["msf", "msf_l101"].flatMap(v => PROFS.map(p => {
       const c = C[v + "/" + p]; return {label: (v === "msf" ? "L29 " : "L101 ") + p.split("_")[0], src: c.src_median[m], q: c.m2[m].healthy_q, obs: null};
     })), m, n + " — healthy mode (M2)")).join("")}</div></div>`;
@@ -583,7 +583,7 @@ function renderCS() {
       `<tr><td>${esc(s)}</td><td>${lab}</td><td class="num"><b>${a[mm].cspa.toFixed(2)}</b></td>${MET.map(([m]) => `<td class="num">${a[mm][m].cov.toFixed(2)}</td>`).join("")}` +
       `<td class="num">${(100 * a[mm].lat_s.rel_err_median).toFixed(0)}%</td><td class="num">${(100 * a[mm].dc.rel_err_median).toFixed(0)}%</td><td class="num">${mm === "naive" ? "—" : a.p_abs_err.toFixed(2)}</td></tr>`)).join("") +
     `</tbody></table>
-  <p class="meta">Coverage of 1.00 with n = 10 per profile does not show that the 95% intervals are calibrated; part of it reflects wide intervals (e.g. DC 1–13%). The four Orchestra-family/static schedulers are similar, so leave-one-scheduler-out is an optimistic test for a scheduler unlike them; for Minimal, held out, M2 reaches 0.79.</p></div>`;
+  <p class="meta">Coverage of 1.00 with n = 10 per profile does not show that the 95% intervals are calibrated; part of it reflects wide intervals. The four Orchestra-family/static schedulers are similar, so leave-one-scheduler-out is an optimistic test for a scheduler unlike them. With the v2 rule, Minimal R3_heavy has no healthy Cooja run and is left out of the healthy-mode calibration; held out, Orchestra RB then gets latency and DC coverage ${A.orchestra.m2.lat_s.cov.toFixed(2)} and ${A.orchestra.m2.dc.cov.toFixed(2)}.</p></div>`;
   root.innerHTML = h; wrapTables(root);
 }
 
@@ -622,7 +622,7 @@ const TR_FEATS = [
   ["retx", "MAC retransmission share (0–1)", "1 − ACKed / unicast transmissions, node mean", 1],
   ["drop_rate", "Packet drop rate (0–1)", "Dropped packets / generated application packets", 1],
   ["rho_eff", "Load ρ_eff [TX slots per 29 slots]", "Network-wide TX slots per 0.29 s (= TX slots per second × 0.29)", 1],
-  ["src_collapse", "Share of collapsed 6TiSCH runs (0–1)", "Runs with PDR_net < 0.95 or latency > 10 s (v1 rule, on which the translator model was fitted)", 1]];
+  ["src_collapse", "Share of collapsed 6TiSCH runs (0–1)", "Runs that are not healthy under the v2 rule: fewer than 80% of senders joined by the end of the warm-up, or PDR against the offered load < 0.90, or latency > 10 s (the rule the translator model was fitted on, v1.6)", 1]];
 function renderTR() {
   const TM = DATA.translator, CS = DATA.case_studies, root = $("#tr-root");
   if (!TM) { root.innerHTML = `<p class="empty">No translator model embedded.</p>`; return; }
@@ -677,7 +677,7 @@ function renderGEN() {
   const A = G.m2_agg, S = G.cscs_summary;
   const sameN = Object.values(G.rank_consistency.cells).filter(c => c.same_order).length, nC = Object.keys(G.rank_consistency.cells).length;
   let h = `<p class="sub">Do rankings and the 6TiSCH → Cooja calibration carry over to network sizes and geometries never used for fitting? Three new topologies,
-    two schedulers plus the static control reference, R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). Collapse counts use the v2 rule; the zero-shot M2 part keeps the v1 rule its frozen model was fitted on. The M2 calibration is applied <b>zero-shot</b>${info("zeroshot")}: frozen from tree16_v3, not refitted.
+    two schedulers plus the static control reference, R1_light and R3_heavy, 5 seeds, 3 simulators (270 runs). Collapse counts use the v2 rule, also in the zero-shot M2 part (its tree16 model was refitted on v2 in v1.6). The M2 calibration is applied <b>zero-shot</b>${info("zeroshot")}: fitted on tree16_v3 only, not on these topologies.
     Full write-up: <code>docs/GENERALIZATION_RESULTS.md</code>.</p>
   <div class="filters"><label>Topology <select id="g-topo"><option value="all">All topologies</option>${TOP.slice(1).map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${TL[t]}</option>`).join("")}</select></label>
   <span class="meta">The Leaderboard tab also has a <b>Scenario / topology</b> selector for full per-topology tables.</span></div>
@@ -698,7 +698,7 @@ function renderGEN() {
     G.cscs.filter(p => p.sim === "6tisch" && shown.includes(p.scenario)).map(p => { const q = G.cscs.find(z => z.sim === "tschsim" && z.scenario === p.scenario && z.profile === p.profile && z.submission === p.submission);
       return `<tr><td>${TL[p.scenario]}</td><td>${p.profile}</td><td>${SL[p.submission]}</td><td class="num">${p.ref.toFixed(2)} → <b>${p.new.toFixed(2)}</b></td><td class="num">${q ? q.ref.toFixed(2) + " → <b>" + q.new.toFixed(2) + "</b>" : "—"}</td></tr>`; }).join("") +
   `</tbody></table><p class="meta">tree16 value → new-topology value. Spearman across all pairs ${S.spearman.toFixed(2)}, mean |Δ| ${S.mean_abs_diff.toFixed(3)}. New topologies have 5 seeds (tree16: 10), so their CSCS intervals are wider.</p></div>
-  <div class="card"><h3>Zero-shot${info("zeroshot")} out-of-topology M2 (frozen tree16 calibration, v1 collapse rule)</h3>
+  <div class="card"><h3>Zero-shot${info("zeroshot")} out-of-topology M2 (frozen tree16 calibration, v2 collapse rule)</h3>
   <table><thead><tr><th>Topology</th><th class="num">CSPA healthy (M2)</th><th class="num">CSPA mixture</th><th class="num">CSPA naive</th><th class="num">|P̂−p|</th><th class="num">cells with c outside training range</th></tr></thead><tbody>` +
     Object.entries(A).filter(([t]) => sel === "all" || t === sel).map(([t, a]) => `<tr><td>${TL[t] || "All three"}</td><td class="num"><b>${a.cspa_healthy.toFixed(2)}</b></td><td class="num">${a.cspa_mixture.toFixed(2)}</td>` +
       `<td class="num">${a.cspa_naive.toFixed(2)}</td><td class="num">${a.p_abs_err.toFixed(2)}</td><td class="num">${a.n_c_extrap}/${a.n_cells}</td></tr>`).join("") +

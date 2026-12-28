@@ -6,7 +6,8 @@
 Inputs: benchmark/results/<scenario>/<submission>/{runs.jsonl, scores.json} for tree16_v3 (v1.0, 10 seeds) and
 the three generalization topologies (5 seeds, R1_light and R3_heavy); raw 6TiSCH runs for the V4 index features.
 Model: the M2 calibration and the V4 collapse grid exactly as frozen in
-benchmark/case_studies/results/translator_model.json (fitted on tree16_v3 only, v1.1). Nothing is refitted.
+benchmark/case_studies/results/translator_model.json (fitted on tree16_v3 only). Nothing is refitted here; the
+collapse rule (v1 or v2) is the one stored in translator_model.json ("rule", v1 if absent).
 Outputs: benchmark/results/generalization/{generalization.json, tables.md}, docs/figures/fig8_multi_topology_generalization.png
 """
 import json
@@ -40,6 +41,12 @@ MNAME = {"pdr": "PDR", "lat_s": "Latency", "dc": "Duty cycle", "ctrl_rate": "Con
 TRF = {"logit": (lambda y: np.log(np.clip(y, 1e-4, 1 - 1e-4) / (1 - np.clip(y, 1e-4, 1 - 1e-4))), lambda z: 1 / (1 + np.exp(-z))),
        "log": (lambda y: np.log(np.maximum(y, 1e-3)), np.exp)}
 TM = json.load(open(os.path.join(BENCH, "case_studies", "results", "translator_model.json")))
+RULE = TM.get("rule", "v1")     # the zero-shot part scores on the rule the frozen model was fitted on
+
+
+def coll(d):
+    """Collapse verdict of one run record (kpi dict) under RULE."""
+    return int(d["state"] != "healthy") if RULE == "v2" else int(d["collapse_v1"])
 N_MC = 4000
 
 
@@ -56,8 +63,8 @@ def by(recs, sim, pr):
 
 
 def healthy(vals_runs, m):
-    # v1 rule: the M2 model in translator_model.json was fitted on v1 healthy runs and is not refitted (v1.5)
-    h = [d[m] for d in vals_runs if not d["collapse_v1"] and d.get(m) is not None and np.isfinite(d[m])]
+    # healthy under the rule the M2 model in translator_model.json was fitted on
+    h = [d[m] for d in vals_runs if not coll(d) and d.get(m) is not None and np.isfinite(d[m])]
     return h if h else [d[m] for d in vals_runs if d.get(m) is not None]
 
 
@@ -71,6 +78,7 @@ def jeffreys(k, n):
 def index_features(scen, sub, pr):
     sc = json.load(open(scenario_path(scen)))
     a3, l_data = _module(sc)
+    kp = {r["seed"]: r["kpi"] for r in runs(scen, sub) if r["sim"] == "6tisch" and r["profile"] == pr and r.get("kpi")}
     F = []
     for s in sc["seeds"]["list"]:
         d = os.path.join(BENCH, "results", "runs", scen, sub, "6tisch", pr, "seed_%d" % s)
@@ -80,10 +88,14 @@ def index_features(scen, sub, pr):
         r = a3.run_record("6tisch", p, l_data)
         ntx = sum(v["n_tx"] for v in r["nodes"].values())
         net = r["net"]
-        coll = int(net["pdr_net"] < 0.95 or not np.isfinite(net["lat_s"]) or net["lat_s"] > 10)
+        if RULE == "v2":
+            assert abs(kp[s]["pdr_net"] - net["pdr_net"]) < 1e-12, (scen, sub, pr, s)
+            src_c = coll(kp[s])
+        else:
+            src_c = int(net["pdr_net"] < 0.95 or not np.isfinite(net["lat_s"]) or net["lat_s"] > 10)
         F.append({"retx": float(np.nanmean([v["retx"] for v in r["nodes"].values()])), "ctrl_rate": float(net["ctrl_rate"]),
                   "rho_eff": float(net["rho_eff"]), "drop_rate": sum(net["drops"].values()) / ntx if ntx else 0.0,
-                  "src_collapse": coll})
+                  "src_collapse": src_c})
     return {k: float(np.mean([f[k] for f in F])) for k in TM["feats"]}
 
 
@@ -192,12 +204,12 @@ def main():
                 f = index_features(scen, s, pr)
                 c = c_index(f)
                 pd = predict(x, c, rng)
-                k = sum(d["collapse_v1"] for d in coo)   # v1 rule, as the frozen model
+                k = sum(coll(d) for d in coo)   # same rule as the frozen model
                 rec = {"scenario": scen, "submission": s, "profile": pr, "c": c, "features": f,
                        "c_extrap": not (TM["c_train_range"][0] <= c <= TM["c_train_range"][1]),
                        "p_pred": pd["p_mean"], "k": int(k), "n": len(coo), "metrics": {}}
                 for m in METRICS:
-                    hobs = [d[m] for d in coo if not d["collapse_v1"]]
+                    hobs = [d[m] for d in coo if not coll(d)]
                     aobs = [d[m] for d in coo]
                     ch, pih = cov(pd["m"][m]["Sh"], hobs)
                     ca, pia = cov(pd["m"][m]["Sm"], aobs)
@@ -234,7 +246,11 @@ def main():
     res["m2_agg"] = A
     json.dump(res, open(os.path.join(OUT, "generalization.json"), "w"), indent=1, default=float)
     write_tables(res)
-    figure(res)
+    try:
+        import matplotlib.pyplot  # noqa: F401
+        figure(res)
+    except ImportError:
+        print("matplotlib.pyplot not available: %s not regenerated" % FIG)
     print(open(os.path.join(OUT, "tables.md")).read())
 
 
@@ -245,9 +261,11 @@ def pct(v, d=0):
 def write_tables(res):
     R = res["ranking"]
     L = ["Collapse counts use the v2 rule (v1.5: not formed, or PDR against the offered load < 0.90, or latency > 10 s; "
-         "nf = not formed). The order includes the static control reference, which the leaderboard does not rank. "
-         "Tables G-5 to G-7 (zero-shot M2) keep the v1 rule (PDR_net < 0.95 or latency > 10 s), because the frozen M2 model "
-         "was fitted on it; see docs/METRIC_REVISION_V1_5.md.", "",
+         "nf = not formed). The order includes the static control reference, which the leaderboard does not rank. " +
+         ("Tables G-5 to G-7 (zero-shot M2) use the v2 rule too: the frozen tree16 M2 model was refitted on it "
+          "(v1.6, docs/METRIC_REVISION_V1_6.md)." if RULE == "v2" else
+          "Tables G-5 to G-7 (zero-shot M2) keep the v1 rule (PDR_net < 0.95 or latency > 10 s), because the frozen M2 model "
+          "was fitted on it; see docs/METRIC_REVISION_V1_5.md."), "",
          "### Table G-1 — Order on the official key (Cooja, incl. control) and Cooja collapse k/n [Jeffreys 95% CI] per topology", "",
          "| Profile | Scheduler | " + " | ".join(TLAB[s] for s in [REF] + TOPOS) + " |", "|---|---|" + "---|" * 4]
     for pr in PROFILES:
@@ -416,7 +434,7 @@ def figure(res):
     ax.set_ylim(0, 1.08)
     ax.set_ylabel("share of Cooja runs inside 95% PI", fontsize=8.5, color=INK2)
     ax.legend(fontsize=8, frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(0, 1.13))
-    ax.set_title("(d) Zero-shot out-of-topology prediction: 95% PI coverage (v1 rule)", fontsize=9.5, color=INK, loc="left", pad=22)
+    ax.set_title("(d) Zero-shot out-of-topology prediction: 95%% PI coverage (%s rule)" % RULE, fontsize=9.5, color=INK, loc="left", pad=22)
     # (e) median relative error
     ax = fig.add_subplot(gs[1, 2])
     style_axes(ax)

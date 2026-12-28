@@ -66,3 +66,7 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 - From v1.5 on, TSCH-Sim runs use commit `20890b2be626343209f32ed8d425b25681384672` with `patches/tsch-sim-heap-fix.patch` applied (`git -C repos/tsch-sim apply ../../patches/tsch-sim-heap-fix.patch`). The patch fixes the timer queue in `heap.mjs`, which returned some timers late and lowered the offered load. Reported upstream as edi-riga/tsch-sim#37. Effect: `docs/METRIC_REVISION_V1_5.md` §4.
 - Contiki-NG and the 6TiSCH Simulator are unchanged at the commits above.
 
+
+## 6. v1.6 refit environment (2026-12-28)
+
+- The translator model, case studies and zero-shot generalization were refitted on the v2 rule in a Linux cloud workspace: Python 3, numpy 2.5.5, scipy 1.18.1, 6TiSCH Simulator dependencies as in §3 (k7 0.4.2 from the sdist), no matplotlib (figures not regenerated). 6TiSCH Simulator at the commit in §1, unmodified. Cooja was not run; its published records were reused. With `--rule v1` these versions reproduce the v1.5 model exactly (`docs/METRIC_REVISION_V1_6.md` §2).

@@ -1,6 +1,6 @@
 # Vaka Çalışmaları — MSF (RFC 9033) ve ALICE'den esinlenen Orchestra link-based: 6TiSCH → Cooja tahmini ve doğrulaması
 
-> **v1.5 note (2026-12-28):** The numbers in this document use the v1 collapse rule (PDR_net < 0.95 or latency > 10 s) and the unpatched TSCH-Sim. The models described here were not refitted in v1.5. "Dedicated static" is now the unranked "Static collision-free schedule (control reference)". What changed: [`METRIC_REVISION_V1_5.md`](METRIC_REVISION_V1_5.md).
+> **v1.5 note (2026-12-28):** The numbers in this document use the v1 collapse rule (PDR_net < 0.95 or latency > 10 s) and the unpatched TSCH-Sim. The models described here were not refitted in v1.5. "Dedicated static" is now the unranked "Static collision-free schedule (control reference)". What changed: [`METRIC_REVISION_V1_5.md`](METRIC_REVISION_V1_5.md). **v1.6 (2026-12-28):** the models were refitted on the v2 rule; the current numbers, and how they differ from the ones below, are in [`METRIC_REVISION_V1_6.md`](METRIC_REVISION_V1_6.md).
 
 Tarih: 2026-12-10. Sürüm: `v1.1-platform-release`. Cooja/Contiki-NG bu çalışmada **high-fidelity reference simulator** olarak kullanılır.
 

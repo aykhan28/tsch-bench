@@ -20,11 +20,15 @@ Two predictors are evaluated; both are fixed in docs/CASE_STUDIES_VALIDATION.md 
       mode from a per-metric linear calibration on the transformed scale, Cooja healthy run value ~ a + b * T(6TiSCH
       healthy median of the same scheduler/profile cell), fitted across benchmark schedulers; evaluated
       leave-one-scheduler-out (LOSO).
+Collapse rule: --rule v2 (default, v1.6, docs/METRIC_REVISION_V1_6.md) or --rule v1 (the v1.5 model).
 Outputs: benchmark/case_studies/results/case_studies.json, tables.md, translator_model.json (for the web page).
 """
+import argparse
+import csv
 import json
 import os
 import sys
+import zlib
 
 import numpy as np
 
@@ -39,6 +43,7 @@ import analyze_poc_v4_mixture as v4  # noqa: E402
 from harness.kpi import _module       # noqa: E402
 
 OUT = os.path.join(HERE, "results")
+RULE = "v2"            # collapse rule the models are fitted and scored on; set in main() from --rule
 SC = json.load(open(os.path.join(BENCH, "scenarios", "tree16_v3.json")))
 PROFILES = ["R1_light", "R2_mod", "R3_heavy"]
 BENCH_SUBS = ["minimal", "orchestra", "orchestra_sender", "orchestra_link", "dedicated_static"]
@@ -50,9 +55,22 @@ B_CAL = 400
 
 
 # ------------------------------------------------------------------ data
+def sixtisch_records(sub):
+    """Harness run records (6TiSCH) of one submission: {(profile, seed): kpi}."""
+    p = (os.path.join(BENCH, "results", SC["id"], sub, "runs.jsonl") if sub in BENCH_SUBS
+         else os.path.join(HERE, "results", sub, "runs.jsonl"))
+    out = {}
+    for line in open(p):
+        r = json.loads(line)
+        if r["sim"] == "6tisch" and r.get("kpi"):
+            out[(r["profile"], r["seed"])] = r["kpi"]
+    return out
+
+
 def sixtisch_runs(sub):
     """Per-seed 6TiSCH features of one submission (all profiles) from raw runs, PoC v3 parser."""
     a3, l_data = _module(SC)
+    recs = sixtisch_records(sub) if RULE == "v2" else None
     out = {}
     for pr in PROFILES:
         L = []
@@ -68,7 +86,12 @@ def sixtisch_runs(sub):
             rec["retx"] = float(np.nanmean([v["retx"] for v in r["nodes"].values()]))
             rec["drop_rate"] = sum(net["drops"].values()) / ntx if ntx else 0.0
             rec["seed"] = s
-            rec["collapse"] = v4.mode_primary(rec)
+            if RULE == "v2":
+                k = recs[(pr, s)]
+                assert abs(k["pdr_net"] - rec["pdr_net"]) < 1e-12, (sub, pr, s)   # same run as the harness record
+                rec["collapse"] = int(k["state"] != "healthy")
+            else:
+                rec["collapse"] = v4.mode_primary(rec)
             L.append(rec)
         out[pr] = L
     return out
@@ -79,9 +102,8 @@ def cooja_runs(sub):
     for line in open(os.path.join(BENCH, "results", SC["id"], sub, "runs.jsonl")):
         r = json.loads(line)
         if r["sim"] == "cooja" and r.get("kpi"):
-            # the models here were fitted on the v1 collapse rule; keep it after the v1.5 metric revision
             k = dict(r["kpi"], seed=r["seed"])
-            k["collapse"] = k.get("collapse_v1", k["collapse"])
+            k["collapse"] = int(k["state"] != "healthy") if RULE == "v2" else k.get("collapse_v1", k["collapse"])
             out[r["profile"]].append(k)
     return out
 
@@ -170,9 +192,31 @@ def mixture(p_draws, Sh, Sc, rng, n=4000):
     return np.where(m, rng.choice(Sc, n), rng.choice(Sh, n))
 
 
+def apply_rule(R):
+    """v2: attach the v2 verdict of each pilot_v3 training run (v2_training_states.csv) and make v4.mode_primary
+    return it, so the V4 collapse model and the 6TiSCH index feature src_collapse use the v2 rule."""
+    if RULE != "v2":
+        return
+    st = {(r["sim"], r["regime"], int(r["seed"])): int(r["collapse_v2"])
+          for r in csv.DictReader(open(os.path.join(HERE, "v2_training_states.csv")))}
+    for (sim, rg), L in R.items():
+        if sim in ("cooja", "6tisch"):
+            for d in L:
+                d["_collapse_v2"] = st[(sim, rg, d["seed"])]
+    orig = v4.mode_primary
+    v4.mode_primary = lambda d: d["_collapse_v2"] if "_collapse_v2" in d else orig(d)
+
+
 def main():
+    global OUT, RULE
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rule", choices=["v1", "v2"], default="v2", help="collapse rule (v2 = docs/METRIC_REVISION_V1_5.md)")
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args()
+    RULE, OUT = a.rule, a.out
     os.makedirs(OUT, exist_ok=True)
     R = v4.load()
+    apply_rule(R)
     modes = {(rg, i): v4.mode_primary(d) for rg in v4.REGIMES for i, d in enumerate(R[("cooja", rg)])}
     train = [(g, d, modes[(g, i)]) for g in v4.REGIMES for i, d in enumerate(R[("cooja", g)])]
     st, c_of = train_index(R)
@@ -183,10 +227,14 @@ def main():
     rng = np.random.default_rng(0)
 
     # ---- M2 calibration data: per (scheduler, profile) cell
+    # a cell without any healthy Cooja run has no healthy-mode target: healthy_vals() would fall back to its collapsed
+    # runs and put them into the healthy-mode fit, so such cells are left out (v2: Minimal R3_heavy, 0/10 healthy;
+    # under v1 every cell has at least one healthy Cooja run, so v1 results are unchanged)
+    no_healthy = [(s, pr) for s in BENCH_SUBS for pr in PROFILES if not any(not d["collapse"] for d in coo[s][pr])]
     cal_cells = {m: {(s, pr): (float(np.median(healthy_vals(src[s][pr], m))), healthy_vals(coo[s][pr], m))
-                     for s in BENCH_SUBS for pr in PROFILES} for m in METRICS}
+                     for s in BENCH_SUBS for pr in PROFILES if (s, pr) not in no_healthy} for m in METRICS}
 
-    res = {"c_train": dict(c_of), "index_stats": st, "cells": {}, "loso": {}, "msf": {}}
+    res = {"rule": RULE, "cal_cells_without_healthy_cooja": ["%s/%s" % x for x in no_healthy], "c_train": dict(c_of), "index_stats": st, "cells": {}, "loso": {}, "msf": {}}
     for s in BENCH_SUBS + CASE_SUBS:
         for pr in PROFILES:
             runs = src[s][pr]
@@ -198,13 +246,14 @@ def main():
             # M1 for each metric
             P_ref, Sc_by = None, {}
             for j, m in enumerate(METRICS):
-                S, Sk, P = m1_predict(train, c_of, c, m, seed=hash((s, pr, m)) % 2**31)
+                S, Sk, P = m1_predict(train, c_of, c, m, seed=zlib.crc32(("%s/%s/%s" % (s, pr, m)).encode()))
                 P_ref = P if P_ref is None else P_ref
                 Sc_by[m] = Sk[1]
                 cell["m1"][m] = {"mix_q": qd(S), "healthy_q": qd(Sk[0]),
                                  "collapse_q": qd(Sk[1]) if Sk[1] is not None else None, "_S": S}
             cell["p_collapse"] = {"mean": float(P_ref.mean()), "ci95": qd(P_ref)[0::4]}
             cell["src_median"] = {m: float(np.median(healthy_vals(runs, m))) for m in METRICS}
+            cell["src_n_healthy"] = int(sum(not d["collapse"] for d in runs))   # 0: src_median is taken over all runs
             # M2: LOSO calibration for benchmark schedulers; full fit for MSF
             for m in METRICS:
                 tr = [v for (ss, _), v in cal_cells[m].items() if ss != s]
@@ -257,7 +306,7 @@ def main():
 
     # ---- translator model for the web page (M2 fitted on all five schedulers + M1 grids)
     cgrid = [round(x, 2) for x in np.arange(-6.0, 4.01, 0.25)]
-    tm = {"scenario": SC["id"], "feats": FEATS, "index_stats": st, "c_train_range": [min(c_train), max(c_train)],
+    tm = {"scenario": SC["id"], "rule": RULE, "feats": FEATS, "index_stats": st, "c_train_range": [min(c_train), max(c_train)],
           "transform": {"pdr": "logit", "dc": "logit", "lat_s": "log", "ctrl_rate": "log"},
           "cal": {m: fit_cal(list(cal_cells[m].values()), m, np.random.default_rng(2)) for m in METRICS},
           "cgrid": cgrid, "p_draws": [], "collapse_draws": {m: [] for m in METRICS}}

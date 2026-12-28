@@ -1,4 +1,4 @@
-Collapse counts use the v2 rule (v1.5: not formed, or PDR against the offered load < 0.90, or latency > 10 s; nf = not formed). The order includes the static control reference, which the leaderboard does not rank. Tables G-5 to G-7 (zero-shot M2) keep the v1 rule (PDR_net < 0.95 or latency > 10 s), because the frozen M2 model was fitted on it; see docs/METRIC_REVISION_V1_5.md.
+Collapse counts use the v2 rule (v1.5: not formed, or PDR against the offered load < 0.90, or latency > 10 s; nf = not formed). The order includes the static control reference, which the leaderboard does not rank. Tables G-5 to G-7 (zero-shot M2) use the v2 rule too: the frozen tree16 M2 model was refitted on it (v1.6, docs/METRIC_REVISION_V1_6.md).
 
 ### Table G-1 — Order on the official key (Cooja, incl. control) and Cooja collapse k/n [Jeffreys 95% CI] per topology
 
@@ -78,39 +78,39 @@ CSPA_healthy = share of Cooja healthy-mode runs inside the M2 healthy-mode 95% P
 
 | Topology | cells (with ≥1 healthy Cooja run) | CSPA healthy (M2) | CSPA mixture (M2 + V4-C1) | CSPA naive | |P̂−p| | Brier | cells with c outside training range |
 |---|---|---|---|---|---|---|---|
-| T_small_10n | 6 (6) | **0.88** | 0.88 | 0.25 | 0.02 | 0.000 | 6/6 |
-| T_dense_24n | 6 (2) | **1.00** | 0.86 | 0.20 | 0.27 | 0.160 | 5/6 |
-| T_deep_20n | 6 (5) | **0.90** | 0.94 | 0.09 | 0.10 | 0.065 | 6/6 |
-| all three | 18 (13) | **0.90** | 0.89 | 0.18 | 0.13 | 0.075 | 17/18 |
+| T_small_10n | 6 (6) | **0.89** | 0.89 | 0.25 | 0.00 | 0.000 | 6/6 |
+| T_dense_24n | 6 (3) | **0.83** | 0.91 | 0.20 | 0.22 | 0.155 | 6/6 |
+| T_deep_20n | 6 (4) | **0.88** | 0.93 | 0.09 | 0.06 | 0.033 | 6/6 |
+| all three | 18 (13) | **0.87** | 0.91 | 0.18 | 0.09 | 0.063 | 18/18 |
 
 ### Table G-6 — Zero-shot M2 per metric (all three topologies): coverage and median relative error (healthy mode)
 
 | Metric | healthy coverage M2 | mixture coverage | naive coverage | median rel. error M2 | median rel. error naive |
 |---|---|---|---|---|---|
-| PDR | 0.85 | 0.93 | 0.27 | 0% | 0% |
-| Latency | 0.96 | 0.92 | 0.28 | 19% | 14% |
-| Duty cycle | 0.81 | 0.82 | 0.18 | 71% | 46% |
-| Control | 1.00 | 0.89 | 0.00 | 10% | 475% |
+| PDR | 0.91 | 0.98 | 0.27 | 1% | 1% |
+| Latency | 0.89 | 0.87 | 0.28 | 17% | 18% |
+| Duty cycle | 0.69 | 0.80 | 0.18 | 132% | 20% |
+| Control | 1.00 | 1.00 | 0.00 | 12% | 489% |
 
 ### Table G-7 — Zero-shot M2 per cell (healthy mode): predicted median [95% PI] vs Cooja healthy median
 
 | Topology | Scheduler | Profile | c | P̂ / Cooja k/n | PDR | Latency [s] | DC | Control |
 |---|---|---|---|---|---|---|---|---|
-| T_small_10n | Static control (ref.) | R1_light | -11.1 ⚠ | 0.02 / 0/5 | 97.7% [97.1%, 98.5%] / **97.6%** | 0.16 [0.12, 0.29] / **0.15** ⚠ | 3.8% [1.1%, 13.4%] / **3.0%** | 4.66 [3.83, 5.75] / **4.52** ⚠ |
-| T_small_10n | Static control (ref.) | R3_heavy | -10.8 ⚠ | 0.02 / 0/5 | 98.7% [98.6%, 99.2%] / **98.8%** ⚠ | 0.16 [0.12, 0.30] / **0.15** ⚠ | 3.8% [1.2%, 12.9%] / **3.0%** | 4.68 [3.89, 5.75] / **4.52** ⚠ |
-| T_small_10n | Orchestra RB (rpl_ns) | R1_light | -10.5 ⚠ | 0.02 / 0/5 | 97.7% [97.1%, 98.5%] / **97.6%** | 0.15 [0.12, 0.30] / **0.23** ⚠ | 3.8% [1.2%, 13.5%] / **2.8%** | 4.74 [4.09, 5.73] / **4.49** |
-| T_small_10n | Orchestra RB (rpl_ns) | R3_heavy | -10.2 ⚠ | 0.02 / 0/5 | 98.7% [98.6%, 99.2%] / **98.7%** ⚠ | 0.18 [0.15, 0.33] / **0.24** | 3.8% [1.2%, 13.6%] / **2.8%** | 4.73 [4.10, 5.72] / **4.51** |
-| T_small_10n | 6TiSCH Minimal | R1_light | -6.4 ⚠ | 0.02 / 0/5 | 97.7% [97.1%, 98.6%] / **97.6%** | 1.10 [0.50, 2.01] / **0.88** | 3.8% [1.2%, 13.6%] / **1.0%** ⚠ | 4.77 [4.07, 5.74] / **4.49** ⚠ |
-| T_small_10n | 6TiSCH Minimal | R3_heavy | -5.3 ⚠ | 0.03 / 0/5 | 97.3% [96.4%, 98.4%] / **98.7%** | 1.20 [0.53, 2.27] / **1.54** | 3.7% [1.1%, 11.2%] / **1.0%** ⚠ | 4.76 [4.18, 5.74] / **4.50** |
-| T_dense_24n | Static control (ref.) | R1_light | -3.6 ⚠ | 0.07 / 0/5 | 97.7% [97.1%, 98.6%] / **97.6%** | 0.16 [0.13, 0.31] / **0.15** | 3.8% [1.2%, 13.1%] / **2.9%** | 4.98 [4.32, 6.10] / **4.60** |
-| T_dense_24n | Static control (ref.) | R3_heavy | -3.0 ⚠ | 0.11 / 0/5 | 98.7% [98.6%, 99.2%] / **98.8%** | 0.16 [0.13, 0.31] / **0.16** | 3.8% [1.1%, 13.4%] / **2.9%** | 5.09 [4.35, 6.16] / **4.58** |
-| T_dense_24n | Orchestra RB (rpl_ns) | R1_light | -1.4 ⚠ | 0.29 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
-| T_dense_24n | Orchestra RB (rpl_ns) | R3_heavy | -1.1 | 0.34 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
-| T_dense_24n | 6TiSCH Minimal | R1_light | +23.6 ⚠ | 0.97 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
-| T_dense_24n | 6TiSCH Minimal | R3_heavy | +16.7 ⚠ | 0.97 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
-| T_deep_20n | Static control (ref.) | R1_light | -5.1 ⚠ | 0.03 / 0/5 | 97.3% [96.5%, 98.3%] / **97.6%** | 0.15 [0.12, 0.29] / **0.14** ⚠ | 3.7% [1.1%, 13.0%] / **4.7%** | 5.13 [4.37, 6.33] / **4.53** |
-| T_deep_20n | Static control (ref.) | R3_heavy | -4.2 ⚠ | 0.05 / 0/5 | 98.5% [98.4%, 99.0%] / **98.8%** | 0.16 [0.12, 0.29] / **0.14** ⚠ | 3.7% [1.1%, 12.6%] / **4.7%** | 5.31 [4.40, 6.35] / **4.53** |
-| T_deep_20n | Orchestra RB (rpl_ns) | R1_light | -4.1 ⚠ | 0.06 / 0/5 | 97.3% [96.4%, 98.3%] / **97.6%** | 0.37 [0.27, 0.67] / **0.50** | 3.8% [1.1%, 13.7%] / **2.8%** | 5.40 [4.45, 6.90] / **4.54** |
-| T_deep_20n | Orchestra RB (rpl_ns) | R3_heavy | -3.4 ⚠ | 0.08 / 0/5 | 98.5% [98.3%, 99.0%] / **98.8%** | 0.38 [0.27, 0.70] / **0.53** | 3.8% [1.2%, 13.3%] / **2.8%** | 5.49 [4.46, 7.08] / **4.54** |
-| T_deep_20n | 6TiSCH Minimal | R1_light | +4.1 ⚠ | 0.97 / 3/5 | 93.5% [87.6%, 96.1%] / **91.4%** ⚠ | 3.29 [0.94, 6.72] / **5.65** ⚠ | 3.3% [1.1%, 14.0%] / **2.1%** | 5.96 [4.46, 9.02] / **5.44** ⚠ |
-| T_deep_20n | 6TiSCH Minimal | R3_heavy | +10.0 ⚠ | 0.97 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
+| T_small_10n | Static control (ref.) | R1_light | -11.8 ⚠ | 0.00 / 0/5 | 97.7% [97.5%, 98.1%] / **97.6%** | 0.15 [0.13, 0.26] / **0.15** ⚠ | 3.6% [2.3%, 4.3%] / **3.0%** | 4.56 [3.69, 5.71] / **4.52** ⚠ |
+| T_small_10n | Static control (ref.) | R3_heavy | -11.5 ⚠ | 0.00 / 0/5 | 98.7% [98.6%, 99.0%] / **98.8%** ⚠ | 0.15 [0.13, 0.26] / **0.15** ⚠ | 3.6% [2.3%, 4.3%] / **3.0%** | 4.59 [3.74, 5.70] / **4.52** ⚠ |
+| T_small_10n | Orchestra RB (rpl_ns) | R1_light | -11.2 ⚠ | 0.00 / 0/5 | 97.7% [97.5%, 98.1%] / **97.6%** | 0.15 [0.13, 0.27] / **0.23** ⚠ | 3.9% [2.6%, 4.7%] / **2.8%** | 4.73 [4.06, 5.65] / **4.49** |
+| T_small_10n | Orchestra RB (rpl_ns) | R3_heavy | -10.9 ⚠ | 0.00 / 0/5 | 98.7% [98.6%, 99.0%] / **98.7%** ⚠ | 0.18 [0.15, 0.31] / **0.24** | 3.9% [2.6%, 4.7%] / **2.8%** | 4.76 [4.10, 5.64] / **4.51** |
+| T_small_10n | 6TiSCH Minimal | R1_light | -7.2 ⚠ | 0.00 / 0/5 | 97.7% [97.4%, 98.1%] / **97.6%** | 1.09 [0.88, 2.15] / **0.88** | 7.6% [4.0%, 10.4%] / **1.0%** ⚠ | 4.81 [4.01, 5.67] / **4.49** ⚠ |
+| T_small_10n | 6TiSCH Minimal | R3_heavy | -5.5 ⚠ | 0.01 / 0/5 | 98.5% [98.4%, 98.8%] / **98.7%** | 1.19 [0.94, 2.36] / **1.54** | 7.5% [4.0%, 10.2%] / **1.0%** ⚠ | 4.77 [4.11, 5.64] / **4.50** |
+| T_dense_24n | Static control (ref.) | R1_light | -4.5 ⚠ | 0.02 / 0/5 | 97.7% [97.4%, 98.1%] / **97.6%** | 0.16 [0.14, 0.28] / **0.15** | 3.6% [2.4%, 4.4%] / **2.9%** | 5.26 [4.36, 6.32] / **4.60** |
+| T_dense_24n | Static control (ref.) | R3_heavy | -3.8 ⚠ | 0.05 / 0/5 | 98.7% [98.6%, 98.9%] / **98.8%** | 0.16 [0.13, 0.28] / **0.16** | 3.6% [2.4%, 4.4%] / **2.9%** | 5.27 [4.34, 6.36] / **4.58** |
+| T_dense_24n | Orchestra RB (rpl_ns) | R1_light | -2.3 ⚠ | 0.25 / 4/5 | 97.3% [97.0%, 97.7%] / **90.2%** | 0.35 [0.30, 0.63] / **0.24** | 3.8% [2.5%, 4.6%] / **2.8%** | 5.49 [4.34, 7.36] / **4.52** ⚠ |
+| T_dense_24n | Orchestra RB (rpl_ns) | R3_heavy | -2.0 ⚠ | 0.32 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
+| T_dense_24n | 6TiSCH Minimal | R1_light | +18.5 ⚠ | 1.00 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
+| T_dense_24n | 6TiSCH Minimal | R3_heavy | +11.7 ⚠ | 1.00 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
+| T_deep_20n | Static control (ref.) | R1_light | -4.6 ⚠ | 0.02 / 0/5 | 97.3% [97.0%, 97.8%] / **97.6%** | 0.15 [0.12, 0.27] / **0.14** ⚠ | 2.4% [1.6%, 3.4%] / **4.7%** | 5.33 [4.34, 6.75] / **4.53** |
+| T_deep_20n | Static control (ref.) | R3_heavy | -3.7 ⚠ | 0.05 / 1/5 | 98.5% [98.4%, 98.8%] / **98.8%** | 0.15 [0.13, 0.26] / **0.14** ⚠ | 2.4% [1.5%, 3.5%] / **4.7%** | 5.37 [4.35, 6.72] / **4.53** |
+| T_deep_20n | Orchestra RB (rpl_ns) | R1_light | -3.6 ⚠ | 0.06 / 0/5 | 97.3% [97.0%, 97.8%] / **97.6%** | 0.37 [0.33, 0.67] / **0.50** | 3.9% [2.5%, 4.7%] / **2.8%** | 5.58 [4.31, 7.76] / **4.54** ⚠ |
+| T_deep_20n | Orchestra RB (rpl_ns) | R3_heavy | -3.0 ⚠ | 0.11 / 0/5 | 98.5% [98.4%, 98.8%] / **98.8%** | 0.39 [0.34, 0.71] / **0.53** | 3.8% [2.5%, 4.6%] / **2.8%** | 5.64 [4.28, 8.13] / **4.54** ⚠ |
+| T_deep_20n | 6TiSCH Minimal | R1_light | +4.5 ⚠ | 1.00 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |
+| T_deep_20n | 6TiSCH Minimal | R3_heavy | +6.2 ⚠ | 1.00 / 5/5 | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) | — (no healthy Cooja run) |

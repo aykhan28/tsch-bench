@@ -270,6 +270,10 @@
             "type": "string"
           },
           "description": "Raw C lines appended to project-conf.h (guarded by #ifndef __ASSEMBLER__), e.g. extern declarations of custom Orchestra rules."
+        },
+        "contiki_patch": {
+          "type": "string",
+          "description": "Repo-relative patch applied (patch -p1) to a copy of the pinned Contiki-NG before the build, e.g. an upstream fix not merged yet. A scenario deviation: list it in deviations."
         }
       },
       "additionalProperties": false

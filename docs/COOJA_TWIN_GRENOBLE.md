@@ -14,109 +14,122 @@ the same network.
 ## 2. What is the same and what differs
 
 Same as tree16_v3 (`experiments/pilot_v3_3sim`): firmware (byte-identical copy), MAC, RPL, traffic profiles R1_light /
-R3_heavy, 30 min runs with the 600–1770 s window, KPI parser, collapse rule v2, the four schedulers of the night
-campaign (`minimal`, `orchestra`, `orchestra_sender`, `orchestra_link`) with their unchanged submissions.
+R3_heavy, 30 min runs with the 600–1770 s window, KPI parser (the tree16_v3 instance, as `score_testbed.py` uses),
+collapse rule v2, and the submissions of the night campaign (`minimal`, `orchestra`, `orchestra_sender`,
+`orchestra_link`), plus `orchestra_fix3355` (§5).
 
 Different: node coordinates and the radio medium.
 
 - **Nodes** (`grenoble16_nodes.json`): root m3-135, senders m3-138…171, in the Cooja id order of `to_cooja_log.py`
-  (root → 1, senders → 2..16 by M3 number). Coordinates from a public snapshot of the IoT-LAB node list
-  (openwsn-berkeley/mercator, `metas/locations.json`, 2019). The live node list was not reachable from this session
-  (no route to the IoT-LAB API). The corridor length root → m3-171, 10.8 m, equals what `pick_nodes.py` printed from
-  the live list. m3-138 is missing in the snapshot; it is placed at (1.00, 13.83) from the regular F2 grid
-  (odd numbers x = 0.40, even x = 1.00, one pair every 0.60 m). **To check against `iotlab-status`.**
+  (root → 1, senders → 2..16 by M3 number). `[VERIFIED]` Coordinates from the live IoT-LAB node list of 2026-12-28
+  (`iotlab-status`, the file `pick_nodes.py` read; all 16 Alive). A first version used a public 2019 snapshot of the
+  node list (openwsn-berkeley/mercator) with m3-138 placed from the corridor grid at (1.00, 13.83); the live list has
+  the same coordinates for all 16 nodes. The corridor is 10.8 m long, nodes under the raised floor (z = −0.04 m).
 - **Radio, main twin `grenoble16_dgrm`**: Cooja DirectedGraphMedium, one edge per ordered node pair with its own
-  reception ratio (asymmetric), fitted to testbed pilot 2 (§3).
+  reception ratio (asymmetric), fitted to the two testbed pilots on these nodes (§3). Pairs below a ratio of 0.02 get
+  no edge (no reception, no interference).
 - **Radio, sensitivity twin `grenoble16_udgm`**: Cooja UDGM disk, 5 m range (reception ratio 1 at 0 m falling to 0.3 at
-  5 m), interference 10 m. Range chosen by a grid (§3).
+  5 m), interference 10 m. Range chosen by a grid against pilot 2 (§3).
 
 ## 3. Calibration
 
-Data: pilot 2 (experiment 467263, Minimal, R1_light, one 30 min run), converted with `to_cooja_log.py`.
+Data: pilot 2 (experiment 467263, Minimal, R1_light) and pilot 2b (467268, Orchestra RB, R1_light), one 30 min run
+each on the same 16 nodes, converted with `to_cooja_log.py`.
 
-`[VERIFIED]` What the pilot shows about the links (`link_stats.py`):
+`[VERIFIED]` What the pilots show about the links (`link_stats.py`):
 - Frames were decoded up to 7.8 m away, and the reception share falls only slowly with distance (0.5 at < 1 m, about
   0.3 at 2–5 m, 0.2–0.4 at 5–8 m). A disk model does not describe this.
-- Links are strongly asymmetric. m3-145 is heard well by many nodes (0.70 at 3 m by the root), but the root's frames
-  reach m3-145 in 0.06 of the cases. Unicast from the far senders to m3-145 succeeds in 4–13 % of the attempts.
-- All 16 nodes were associated 84–100 % of the time, yet the six furthest senders delivered nothing.
+- Links are asymmetric. m3-145 is heard well by many nodes (0.70 at 3 m by the root), the root's frames reach it in
+  0.06 of the cases.
+- The same link looks very different under the two schedulers. m3-171 → m3-145 (7.8 m): 4 % of unicast attempts
+  acknowledged under Minimal, 52 % under Orchestra. In Minimal's single shared cell most losses are collisions.
 
-Fit target (`calibrate_dgrm.py`): for each ordered pair (s, d), the share of the frames s sent in broadcast cells (EB,
-DIO, DIS) that d logged as received, counted only while d was associated. This is not the bare link PRR: it also
-contains collisions in the shared cell and half-duplex. So the twin is run with the same scheduler and load as the pilot
-(Minimal, R1, 12 seeds 9001–9012), the same share is measured in its logs, and each edge ratio is scaled until the two
-match. Every one of the 240 ordered pairs had at least 20 such frames in the pilot and was fitted. Edges below a ratio
-of 0.02 are left out (they neither deliver nor interfere).
+Fit (`calibrate_dgrm.py`). Targets per ordered pair (s, d):
+1. the share of the frames s sent in broadcast cells (EB, DIO, DIS) that d logged as received, counted only while d was
+   associated (not the bare PRR: it also contains collisions and half-duplex);
+2. the unicast ACK success of s → d (links with at least 30 attempts), split equally between the two directions.
+The twin is run with the same scheduler and load as each pilot (Minimal R1 and Orchestra RB R1, 10 seeds 9001–9010
+each), the same statistics are measured in its logs, and each edge ratio is scaled by the geometric mean of the
+target/twin ratios, capped at 1. Three rounds (`links_dgrm.json`, `iterations`).
 
-`[VERIFIED]` Fit: mean absolute error of the broadcast share 0.035 (RMSE 0.07, bias −0.03) over 240 pairs. The
-starting guess (1.6 × the testbed share, capped at 1) was already this close; the three fitting rounds did not improve
-it further (seed noise). 35 of the 240 ratios end at 1.0. UDGM grid with the same target (8 seeds): 2/3/5/8/12 m give
-MAE 0.17/0.16/0.16/0.18/0.20; 5 m was taken (lowest RMSE among the best two). The per-link model fits the target
-4–5 times better than any disk. Files: `links_dgrm.json`, `udgm_fit.json`.
+`[VERIFIED]` Fit after the last round, broadcast share MAE / unicast ACK bias:
 
-## 4. Validation on what was not fitted
+| Pilot | broadcast MAE | broadcast bias | unicast MAE | unicast bias |
+|---|---|---|---|---|
+| Minimal (pilot 2) | 0.078 | −0.050 | 0.138 | −0.133 |
+| Orchestra RB (pilot 2b) | 0.044 | −0.004 | 0.267 | −0.267 |
 
-`validate_twin.py`, twin Minimal R1 (12 seeds) against pilot 2. Files: `validation_pilot2_dgrm.json`,
-`validation_pilot2_udgm.json`.
+34 of the 240 ratios end at 1.0, 143 pairs have an edge. The unicast bias does not close: links with ratio 1.0 in both
+directions still get less ACK success in the twin than on the testbed (§4).
 
-| | Pilot 2 (testbed) | DGRM twin, median [10–90 %] | UDGM twin |
-|---|---|---|---|
-| PDR against offered load | 0.30 | 0.14 [0.10–0.17] | 0.07 |
-| latency [s] | 18.4 | 25.3 [16.4–34.2] | 36.5 |
-| formed | 1.00 | 0.67 [0.60–0.73] | 0.63 |
-| duty cycle | 0.023 | 0.084 [0.044–0.119] | 0.092 |
-| v2 state | collapsed | 11/12 not formed, 1/12 collapsed | 8/8 not formed |
-| unicast ACK success per link (60 links) | — | MAE 0.135, bias −0.134, Spearman 0.88 | MAE 0.15, Spearman 0.57 |
+A first fit used pilot 2 and the broadcast share only (`links_dgrm_v1_pilot2only.json`; broadcast MAE 0.035 on pilot 2).
+It matched Minimal's broadcast receptions better but was far too pessimistic for Orchestra: on pilot 2b it gave PDR 0.51
+against 0.88, routed the far nodes over 4–5 hops against 2 on the testbed, and had a unicast bias of −0.42
+(`validation_v1_pilot2b_dgrm.json`). Its campaign numbers are in the git history of this branch (commit 91f783f).
 
-Per node (DGRM): the nodes next to the root deliver in both (m3-138/139: 20/19 packets on the testbed, 16/15 median in
-the twin) and the senders from m3-152 on deliver nothing in both. In between the twin delivers less: m3-145 18 vs 4,
-m3-149 15 vs 0. Hop counts of the delivering nodes match (1 next to the root, 2 for m3-142/144/149). The far nodes stay
-associated less in the twin (m3-164: 0.24 vs 0.92 of the run).
+UDGM grid (pilot 2, broadcast target, 8 seeds; `udgm_fit.json`): 2/3/5/8/12 m give MAE 0.17/0.16/0.16/0.18/0.20.
+5 m was taken. The per-link model fits 2–4 times better than any disk.
 
-So the twin reproduces **which** nodes reach the root and which links are good (rank correlation 0.88), but it is
-**harsher than the testbed**: every unicast link succeeds about 13 percentage points less often, and the network
-forms worse, delivers half as much and spends more energy.
+## 4. Validation against the pilots
+
+`validate_twin.py`, last-round twin runs (10 seeds) against each pilot. Files: `validation_pilot2_dgrm.json`,
+`validation_pilot2b_dgrm.json`. The links were fitted on these same runs, so this checks the KPIs and routes that the
+fit did not target, not an independent run.
+
+| | Pilot 2 Minimal R1 | DGRM twin, median [10–90 %] | Pilot 2b Orchestra RB R1 | DGRM twin |
+|---|---|---|---|---|
+| PDR against offered load | 0.30 | 0.16 [0.11–0.19] | 0.88 | 0.81 [0.48–0.87] |
+| latency [s] | 18.4 | 24.3 [18.9–31.0] | 0.17 | 0.44 [0.36–0.55] |
+| formed | 1.00 | 0.87 [0.72–0.93] | 1.00 | 1.00 |
+| participation | 0.47 | 0.47 | 1.00 | 1.00 |
+| duty cycle | 0.023 | 0.068 [0.033–0.077] | 0.022 | 0.030 [0.028–0.039] |
+| v2 state | collapsed | 7 collapsed, 3 not formed | collapsed | 10/10 collapsed |
+| hops of delivered packets (per-node means) | 1–2.2 | 1–2.5 | 1–2.5 | 1–3.3 |
+| unicast ACK success, rank corr. | — | Spearman 0.80 | — | Spearman 0.88 |
+
+`[VERIFIED]` The twin gets the state of both pilots right, the Orchestra PDR within 0.07, the routes (1–2 hops near
+the root, 2–3 far away) and the order of link qualities. It is **harsher than the testbed**: Minimal delivers half as
+much and spends 3 times the energy; under Orchestra latency is 2–3 times higher and some seeds lose far more packets
+(10 % quantile 0.48).
 
 `[HYPOTHESIS]` Cause: capture. In Cooja two frames that overlap at a receiver destroy each other; the M3's AT86RF231
-usually keeps the stronger one. In Minimal's single shared cell overlaps are frequent. Supporting this: links with
-ratio 1.0 in both directions still get only 0.28–0.40 ACK success in the twin against 0.56–0.70 on the testbed, and
-dropping weak edges (thresholds 0.15 and 0.30 instead of 0.02) did not help (bias −0.13 both times). A capture-aware
-medium is not available in Cooja; adding one would be a simulator change.
+usually keeps the stronger one. Supporting this: links fitted to 1.0 in both directions still get 0.3–0.5 less ACK
+success in the twin than on the testbed, and dropping weak edges (thresholds 0.15 and 0.30 instead of 0.02) did not
+help in the first fit. A capture-aware medium is not available in Cooja; adding one would be a simulator change.
 
 ## 5. Night-campaign cells in the twin
 
-`benchmark/results/grenoble16_dgrm/<scheduler>/runs.jsonl` (30 seeds, 6001–6030) and
-`benchmark/results/grenoble16_udgm/…` (10 seeds). Table: `benchmark/results/testbed_twin/twin_cells.md`
-(`summarize_twin.py`).
+`[VERIFIED]` `benchmark/results/grenoble16_dgrm/<submission>/runs.jsonl` (30 seeds, 6001–6030) and
+`benchmark/results/grenoble16_udgm/…` (10 seeds). Not healthy k/n (v2 rule), and medians over all runs of PDR
+against the offered load · latency [s] · duty cycle. Jeffreys intervals and healthy-mode medians:
+`benchmark/results/testbed_twin/twin_cells.md` (`summarize_twin.py`).
 
-`[VERIFIED]` Not healthy k/n (v2 rule), and medians over all runs of PDR against the offered load · latency [s] ·
-duty cycle. tree16_v3 = the benchmark's Cooja reference (10 seeds). `fix3355` = Orchestra RB with Contiki-NG PR #3355
-(commit 0ed1445) applied, everything else identical (10 seeds, `benchmark/results/grenoble16_dgrm_fix3355/`).
+`orchestra_fix3355` = the `orchestra` submission built on Contiki-NG 0c5e78b9f with PR #3355 (commit 0ed1445,
+`patches/contiki-ng-pr3355-0ed1445.patch`; the Cooja adapter and `build_iotlab.py` apply it through the submission's
+`contiki_patch` key). Not ranked.
 
-| Scheduler | Profile | DGRM twin (30) | UDGM twin (10) | tree16_v3 (10) |
+| Submission | Profile | DGRM twin (30) | UDGM twin (10) | tree16_v3 (10) |
 |---|---|---|---|---|
-| minimal | R1 | 30/30 (28 not formed) · 0.15 · 19.7 · 0.059 | 10/10 (10 nf) · 0.07 · 32.6 · 0.109 | 4/10 · 0.99 · 2.4 · 0.010 |
-| minimal | R3 | 30/30 (26 nf) · 0.13 · 25.0 · 0.069 | 10/10 (10 nf) · 0.06 · 33.9 · 0.095 | 10/10 · 0.15 · 18.4 · 0.214 |
-| orchestra | R1 | 30/30 · 0.51 · 0.54 · 0.041 | 10/10 · 0.56 · 0.44 · 0.032 | 0/10 · 1.00 · 0.32 · 0.028 |
-| orchestra | R3 | 30/30 · 0.49 · 0.62 · 0.048 | 10/10 · 0.52 · 0.60 · 0.046 | 0/10 · 1.00 · 0.35 · 0.028 |
-| orchestra + fix3355 | R1 | 0/10 · 1.00 · 0.58 · 0.028 | — | — |
-| orchestra + fix3355 | R3 | 0/10 · 1.00 · 0.67 · 0.028 | — | — |
-| orchestra_sender | R1 | 19/30 · 0.85 · 1.04 · 0.051 | 5/10 · 0.91 · 0.82 · 0.051 | 0/10 · 1.00 · 0.27 · 0.042 |
-| orchestra_sender | R3 | 24/30 · 0.80 · 1.70 · 0.052 | 9/10 · 0.82 · 1.37 · 0.051 | 0/10 · 1.00 · 0.27 · 0.043 |
-| orchestra_link | R1 | 16/30 · 0.89 · 0.50 · 0.046 | 5/10 · 0.90 · 0.53 · 0.049 | 0/10 · 1.00 · 0.21 · 0.042 |
-| orchestra_link | R3 | 18/30 · 0.87 · 0.55 · 0.047 | 4/10 · 0.91 · 0.49 · 0.049 | 0/10 · 1.00 · 0.21 · 0.043 |
+| minimal | R1 | 30/30 (5 not formed) · 0.15 · 25.8 · 0.078 | 10/10 (10 nf) · 0.07 · 32.6 · 0.109 | 4/10 · 0.99 · 2.4 · 0.010 |
+| minimal | R3 | 30/30 (10 nf) · 0.13 · 30.0 · 0.081 | 10/10 (10 nf) · 0.06 · 33.9 · 0.095 | 10/10 · 0.15 · 18.4 · 0.214 |
+| orchestra | R1 | 29/30 · 0.68 · 0.47 · 0.030 | 10/10 · 0.56 · 0.44 · 0.032 | 0/10 · 1.00 · 0.32 · 0.028 |
+| orchestra | R3 | 29/30 · 0.57 · 0.52 · 0.034 | 10/10 · 0.52 · 0.60 · 0.046 | 0/10 · 1.00 · 0.35 · 0.028 |
+| orchestra_fix3355 | R1 | 0/30 · 0.99 · 0.46 · 0.028 | 0/10 · 1.00 · 0.48 · 0.028 | — |
+| orchestra_fix3355 | R3 | 0/30 · 0.98 · 0.51 · 0.029 | 0/10 · 0.99 · 0.56 · 0.028 | — |
+| orchestra_sender | R1 | 14/30 · 0.91 · 1.16 · 0.046 | 5/10 · 0.91 · 0.82 · 0.051 | 0/10 · 1.00 · 0.27 · 0.042 |
+| orchestra_sender | R3 | 25/30 · 0.85 · 1.40 · 0.048 | 9/10 · 0.82 · 1.37 · 0.051 | 0/10 · 1.00 · 0.27 · 0.043 |
+| orchestra_link | R1 | 13/30 · 0.90 · 0.71 · 0.044 | 5/10 · 0.90 · 0.53 · 0.049 | 0/10 · 1.00 · 0.21 · 0.042 |
+| orchestra_link | R3 | 26/30 · 0.84 · 0.69 · 0.047 | 4/10 · 0.91 · 0.49 · 0.049 | 0/10 · 1.00 · 0.21 · 0.043 |
 
-Jeffreys intervals and healthy-mode medians: `benchmark/results/testbed_twin/twin_cells.md`.
-
-- On this node set every scheduler loses packets that it does not lose on tree16_v3. The Orchestra variants stay at
-  low latency (0.5–1.7 s) and miss the 0.90 threshold on PDR: some far senders get only part of their packets through.
-- Stock Orchestra RB fails in all 60 twin runs (PDR about 0.5; the eight senders from m3-152 on deliver a median 27 % (R1) and
-  21 % (R3) of their offered packets, against 100 % and 99 % with the fix). With PR #3355 applied it is healthy in all 20 runs (PDR 1.00). `[VERIFIED]` for the twin;
-  `[HYPOTHESIS]` for the testbed: lossy links cause frequent parent switches, which is what triggers the #3355 stall
-  (unicast to a former time source without a Tx link). The testbed firmware is built from 0c5e78b9f, without the fix.
-- Orchestra sender- and link-based are borderline: PDR medians 0.80–0.91, half or more of the runs below 0.90.
-- Minimal is not healthy at both profiles, mostly because the network does not form (in the twin; §4 says the twin
-  is harsher here than the testbed).
+- Stock Orchestra RB is not healthy in 58 of 60 DGRM runs; with PR #3355 it is healthy in 60 of 60 (and in 20 of 20
+  UDGM runs). The radio, the seeds and every other setting are the same, so in the twin the difference is the
+  #3355 stall alone. `[HYPOTHESIS]` for the testbed: lossy links cause frequent parent and time-source changes, which
+  is what triggers the stall (unicast to a former time source without a Tx link). Pilot 2b fits this: four senders
+  stopped delivering after 18–29 min, and for m3-164 the stop follows two time-source changes.
+- With the fix, Orchestra RB is the only scheduler that stays healthy on this node set. The sender- and link-based
+  variants are near the 0.90 line at R1 and mostly below it at R3; their losses come from the far senders.
+- Minimal is not healthy at both profiles. A sixth (R1) to a third (R3) of the runs do not form (fewer than in the first fit),
+  so the twin's "not formed" should be read as "collapsed" on the testbed, where pilot 2 formed fully.
 
 ## 6. Reading the testbed against the twin
 
@@ -130,38 +143,46 @@ adds the twin cells next to the testbed and tree16_v3 cells in `benchmark/result
 
 What the twin predicts for this node set, with the limits of §4:
 
-- **Minimal:** not healthy at R1 and R3, as in pilot 2. Expect the testbed to deliver more than the twin (pilot 2: PDR
-  0.30 against the twin's 0.14) and to be "collapsed" rather than "not formed".
-- **Orchestra RB:** not healthy, with low latency and PDR around 0.5, if the #3355 stall is what the twin shows. A
-  testbed cell with the #3355-fixed firmware would test this directly; the twin says it should then be healthy.
-- **Orchestra sender / link:** near the 0.90 line. A 0/5 or 5/5 testbed cell would both be compatible with the twin's
-  rates (Jeffreys intervals in `twin_cells.md`); the healthy-mode levels (latency 0.5–1 s, duty cycle about 0.045)
+- **Minimal:** not healthy at R1 and R3. The testbed should deliver more than the twin (pilot 2: PDR 0.30 against 0.16)
+  and be "collapsed" rather than "not formed".
+- **Orchestra RB (stock firmware, as flashed in nights 1 and 2):** not healthy, PDR 0.5–0.9 with low latency; pilot 2b
+  (0.88) sits at the upper end of the twin's range.
+- **Orchestra RB with #3355 (`orchestra_fix3355`, night 2, 3 × R1 + 3 × R3):** healthy, PDR about 0.98–0.99. A testbed
+  result of 0/3 against stock RB's failures would support the stall as the cause; failures with the fix would point to
+  the links or to capture instead.
+- **Orchestra sender / link:** near the 0.90 line. With 5 testbed repetitions both 0/5 and 5/5 are compatible with the
+  twin's rates (Jeffreys intervals in `twin_cells.md`); the healthy-mode levels (latency 0.6–1 s, duty cycle about 0.043)
   are the sharper comparison.
-- **Against tree16_v3:** the claim "every Orchestra variant 0/10" is a tree16_v3 result. On these 16 nodes the twin
-  does not reproduce it for sender- and link-based Orchestra (and for RB only with the #3355 fix), so a testbed "not healthy" for Orchestra is not by
-  itself a contradiction of the Cooja reference; compare it with the twin cell.
+- **Against tree16_v3:** "every Orchestra variant 0/10" is a tree16_v3 result. On these 16 nodes the twin reproduces it
+  only for RB with the #3355 fix, so a testbed "not healthy" for Orchestra is not by itself a contradiction of the
+  Cooja reference; compare it with the twin cell.
 
 ## 7. Limits
 
-- One pilot run (Minimal, R1, one evening) is the whole calibration. Link quality in a building changes with time of
-  day and with other users' traffic; the night runs may see other links.
-- The twin is harsher than the testbed on contention (§4). Where it says "not healthy", the testbed may still be
-  healthy if the cause is collisions; where the cause is a link that is weak in both, the twin should hold.
+- Two pilot runs (one evening, Minimal and Orchestra RB at R1) are the whole calibration, and the validation in §4 uses
+  the same runs. Link quality in a building changes with time of day and with other users' traffic; the night runs may
+  see other links.
+- The twin is harsher than the testbed (§4), most likely because Cooja has no capture effect. Where it says "not
+  healthy" because of collisions, the testbed may still be healthy; where the cause is a weak link or the #3355
+  stall, the twin should hold.
 - Foreign traffic on the channels (another PAN in the pilot logs) and clock drift are not modelled.
-- m3-138's position is inferred; positions are from a 2019 snapshot.
-- Cooja loads DGRM edges before the motes exist in some runs (a race in `Simulation.addMote`); the Cooja adapter
-  retries such a load, which never started the simulation, so results are unaffected.
+- Cooja sometimes loads DGRM edges before the motes exist (a race in `Simulation.addMote`), and sometimes stops with a
+  known NullPointerException after a finished run. The Cooja adapter repeats both; a repeated run gives the same result
+  for the same seed.
 
 ## 8. Reproduce
 
 ```bash
 python3 benchmark/testbed/iotlab/to_cooja_log.py <pilot2 rep_0> /tmp/tb_p2
-python3 benchmark/testbed/twin/calibrate_dgrm.py /tmp/tb_p2 --iters 3 --seeds 12 -P 4      # -> links_dgrm.json
+python3 benchmark/testbed/iotlab/to_cooja_log.py <pilot2b rep_0> /tmp/tb_p2b
+python3 benchmark/testbed/twin/calibrate_dgrm.py /tmp/tb_p2:minimal:R1_light /tmp/tb_p2b:orchestra:R1_light \
+    --unicast --iters 3 --seeds 10 -P 4                                                     # -> links_dgrm.json
 python3 benchmark/testbed/twin/calibrate_dgrm.py /tmp/tb_p2 --udgm 2,3,5,8,12 --seeds 8 --out benchmark/testbed/twin/udgm_fit.json
 python3 benchmark/testbed/twin/gen_twin.py dgrm && python3 benchmark/testbed/twin/gen_twin.py udgm --tx 5 --intf 10 --rx 0.3
-python3 benchmark/harness/run_benchmark.py --scenario grenoble16_dgrm --submissions minimal orchestra orchestra_sender \
-    orchestra_link --profiles R1_light R3_heavy --seeds 30 --max-cooja 4
+python3 benchmark/harness/run_benchmark.py --scenario grenoble16_dgrm --submissions minimal orchestra orchestra_fix3355 \
+    orchestra_sender orchestra_link --profiles R1_light R3_heavy --seeds 30 --max-cooja 4
 python3 benchmark/testbed/twin/summarize_twin.py grenoble16_dgrm grenoble16_udgm > benchmark/results/testbed_twin/twin_cells.md
+python3 benchmark/testbed/twin/validate_twin.py /tmp/tb_p2b <twin run dirs>                  # §4
 ```
 
 Contiki-NG 0c5e78b9f, Cooja fabff3e, JDK 25 (Ubuntu openjdk-25-jdk-headless). One twin run takes 25–60 s.

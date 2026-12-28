@@ -12,6 +12,10 @@ in docs/VERSIONS.md. Testbed-only additions, all in the Makefile block marked "i
   * RF2XX_TX_POWER: radio TX power (default -17 dBm) so that 16 nodes in one corridor form a multi-hop network;
   * __int64_t_defined: the M3 build picks GCC's freestanding <stdint.h>, which leaves newlib's PRIx64 undefined
     (os/lib/random.c uses it in a debug log line). The define only enables those printf macros.
+A submission whose Cooja adapter sets contiki_patch (e.g. orchestra_fix3355) is built on a copy of the pinned Contiki-NG
+with that patch applied, as in Cooja; build_info.json records the patch and its sha256, and the boot line reads
+"Contiki-NG-<RELSTR>-<patch name>". Set RELSTR=develop/v5.2-240-g0c5e78b9f when
+building from a shallow clone, so that unpatched builds stay byte-identical to the committed ones.
 Output: benchmark/testbed/iotlab/firmware/<scenario>/<submission>/<profile>/{node-root,node-sender}.elf (debug info
 stripped)
 and build_info.json (commits, flags, sha256).
@@ -30,7 +34,7 @@ BENCH = os.path.abspath(os.path.join(HERE, "..", ".."))
 WS = os.path.dirname(BENCH)
 sys.path.insert(0, BENCH)
 from adapters.base import scenario_path                                  # noqa: E402
-from adapters.cooja import CONTIKI, ROUTING, apply_conf_lines, apply_defines  # noqa: E402
+from adapters.cooja import CONTIKI, ROUTING, apply_conf_lines, apply_defines, patched_contiki  # noqa: E402
 
 TX_POWERS = {"3": "PHY_POWER_3dBm", "0": "PHY_POWER_0dBm", "-3": "PHY_POWER_m3dBm", "-9": "PHY_POWER_m9dBm",
              "-17": "PHY_POWER_m17dBm"}
@@ -49,6 +53,8 @@ def sha256(path):
 
 def build(scenario, sub, profile, arch, tx_power, out_root, jobs):
     a = dict(sub["adapters"]["cooja"])
+    patch = a.get("contiki_patch")
+    contiki = patched_contiki(patch) if patch else CONTIKI
     src = os.path.join(WS, scenario["materialization"]["cooja"]["firmware_dir"])
     out = os.path.join(out_root, scenario["id"], sub["id"], profile)
     fw = os.path.join(out, "src")
@@ -61,7 +67,7 @@ def build(scenario, sub, profile, arch, tx_power, out_root, jobs):
     conf = apply_conf_lines(conf, a.get("conf_lines", []))
     open(os.path.join(fw, "project-conf.h"), "w").write(conf)
     mk = open(os.path.join(src, "Makefile")).read()
-    mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + CONTIKI, mk, flags=re.M)
+    mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + contiki, mk, flags=re.M)
     mk = re.sub(r"^MAKE_ROUTING = .*$", "MAKE_ROUTING = " + make_routing, mk, flags=re.M)
     for dst, f in a.get("files", {}).items():
         shutil.copy(os.path.join(WS, f.format(scenario=scenario["id"])), os.path.join(fw, dst))
@@ -77,12 +83,16 @@ def build(scenario, sub, profile, arch, tx_power, out_root, jobs):
     open(os.path.join(fw, "Makefile"), "w").write(mk)
     period = scenario["traffic"]["profiles"][profile]["period_s"]
     cmd = ["make", "-j%d" % jobs, "TARGET=iotlab", "BOARD=m3", "ARCH_PATH=" + arch, "SEND_INTERVAL_S=%d" % period]
+    if patch:   # boot line names the patch ("Starting Contiki-NG-<RELSTR>"); a shallow clone has no tags to describe
+        cmd.append("RELSTR=%s-%s" % (os.environ.get("RELSTR", "develop/v5.2-240-g0c5e78b9f"),
+                                     os.path.splitext(os.path.basename(patch))[0]))
     r = subprocess.run(cmd, cwd=fw, capture_output=True, text=True)
     open(os.path.join(out, "build.log"), "w").write(r.stdout + r.stderr)
     if r.returncode:
         raise SystemExit("build failed: %s/%s (see %s)" % (sub["id"], profile, os.path.join(out, "build.log")))
     info = {"scenario": scenario["id"], "submission": sub["id"], "profile": profile, "send_interval_s": period,
-            "tx_power": TX_POWERS[tx_power], "contiki_ng": git_head(CONTIKI), "iotlab_arch": git_head(os.path.dirname(arch)),
+            "tx_power": TX_POWERS[tx_power], "contiki_ng": git_head(CONTIKI),
+            "contiki_ng_patch": ({"file": patch, "sha256": sha256(os.path.join(WS, patch))} if patch else None), "iotlab_arch": git_head(os.path.dirname(arch)),
             "make": " ".join(cmd), "files": {}}
     for prog in ("node-root", "node-sender"):
         elf = os.path.join(fw, "build", "iotlab", "m3", prog + ".iotlab")

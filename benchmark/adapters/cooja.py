@@ -22,6 +22,29 @@ PROTECTED_DEFINES = {"TSCH_CONF_DEFAULT_TIMESLOT_TIMING", "TSCH_CONF_DEFAULT_HOP
                      "RPL_CONF_DIS_INTERVAL", "SEND_INTERVAL_S"}
 
 
+def sha256(path):
+    import hashlib
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def patched_contiki(patch):
+    """Copy of the pinned Contiki-NG tree with one patch applied (adapter key contiki_patch), cached per patch hash.
+    Cooja itself (tools/cooja, jar included) is copied unchanged."""
+    import subprocess
+    import tempfile
+    patch = os.path.join(WS, patch)
+    dst = os.path.join(tempfile.gettempdir(), "contiki-ng-" + sha256(patch)[:12])
+    if not os.path.isdir(dst):
+        tmp = "%s.tmp%d" % (dst, os.getpid())
+        shutil.copytree(CONTIKI, tmp, ignore=shutil.ignore_patterns(".git"), symlinks=True)
+        subprocess.run(["patch", "-p1", "-s", "-i", patch], cwd=tmp, check=True)
+        try:
+            os.rename(tmp, dst)
+        except OSError:            # another worker finished first
+            shutil.rmtree(tmp, ignore_errors=True)
+    return dst
+
+
 def java():
     if os.environ.get("COOJA_JAVA"):
         return os.environ["COOJA_JAVA"]
@@ -67,7 +90,8 @@ class CoojaAdapter(Adapter):
         conf = apply_conf_lines(conf, a.get("conf_lines", []))
         open(os.path.join(fw, "project-conf.h"), "w").write(conf)
         mk = open(os.path.join(src, "Makefile")).read()
-        mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + CONTIKI, mk, flags=re.M)
+        contiki = patched_contiki(a["contiki_patch"]) if a.get("contiki_patch") else CONTIKI
+        mk = re.sub(r"^CONTIKI = .*$", "CONTIKI = " + contiki, mk, flags=re.M)
         mk = re.sub(r"^MAKE_ROUTING = .*$", "MAKE_ROUTING = " + make_routing, mk, flags=re.M)
         for dst, f in a.get("files", {}).items():
             shutil.copy(os.path.join(WS, f), os.path.join(fw, dst))
@@ -86,7 +110,7 @@ class CoojaAdapter(Adapter):
         open(csc_path, "w").write(csc)
         argv = [java(), "-Xms256M", "-Xmx1536M", "--enable-native-access=ALL-UNNAMED", "-jar",
                 os.path.join(COOJA, "build", "libs", "cooja.jar"), "--no-gui", "--cooja=" + COOJA,
-                "--contiki=" + CONTIKI, "--logdir=" + spec.outdir, "--random-seed=%d" % spec.seed, csc_path]
+                "--contiki=" + contiki, "--logdir=" + spec.outdir, "--random-seed=%d" % spec.seed, csc_path]
         return argv, spec.outdir, dict(os.environ)
 
     def run(self, spec):
@@ -97,8 +121,11 @@ class CoojaAdapter(Adapter):
             meta = super().run(spec)
             out = os.path.join(spec.outdir, "run.stdout")
             txt = open(out, errors="replace").read() if os.path.exists(out) else ""
-            if meta["exit_code"] == 0 or not ("Exception when loading simulation" in txt
-                                               and "DirectedGraphMedium.setConfigXML" in txt):
+            load_race = "Exception when loading simulation" in txt and "DirectedGraphMedium.setConfigXML" in txt
+            # known Cooja shutdown NPE after the run (LogScriptEngine.deactivateScript, scriptThread null; see
+            # benchmark/README.md "Verification of the core"): the run is repeated, as in v1.0
+            shutdown_npe = '"this.scriptThread" is null' in txt
+            if meta["exit_code"] == 0 or not (load_race or shutdown_npe):
                 break
         shutil.rmtree(os.path.join(spec.outdir, "fw", "build"), ignore_errors=True)
         return meta

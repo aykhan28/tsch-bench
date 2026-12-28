@@ -51,6 +51,21 @@ The converter was checked end to end: a Cooja run (tree16_v3, Minimal, R3, seed 
 serial_aggregator format with other node names and 16-bit firmware ids, converted back and scored. All 18 KPIs
 were identical to the original run's.
 
+**Night 2 with the #3355-fixed Orchestra RB (branch `cooja-twin-grenoble`).** The Cooja twin and pilot 2b point to
+the Orchestra rpl_ns stall of contiki-ng#3354/#3355 on this node set (`docs/COOJA_TWIN_GRENOBLE.md`). The submission
+`orchestra_fix3355` is the `orchestra` submission built on Contiki-NG 0c5e78b9f with PR #3355 (commit 0ed1445,
+`patches/contiki-ng-pr3355-0ed1445.patch`); `build_iotlab.py` builds it into `firmware/tree16_v3/orchestra_fix3355/`
+(boot line `Contiki-NG-develop/v5.2-240-g0c5e78b9f-contiki-ng-pr3355-0ed1445`). Rebuilding the unpatched firmware
+here with `RELSTR=develop/v5.2-240-g0c5e78b9f` gives byte-identical ELFs to the committed ones (sha256 checked for
+minimal and orchestra, R1 and R3). `runs_night2.txt` now has 22 runs: repetitions 4–5 of the four schedulers
+(16) plus `orchestra_fix3355` 3 × R1 and 3 × R3, one fixed run after every third run.
+
+Time: in the pilots a run took 1800 s plus 24–25 s for flashing and the start (campaign.log start to t0), so about
+30.5 min; the plan's 31.5 min per run is kept as the margin. 22 runs = 11.2–11.6 h. With `-d 720` (12 h) and a start at
+19:00 Grenoble time the experiment ends by 07:00, two hours before the 09:00 limit; a start as late as 20:45 still ends
+by 08:45. Five repetitions each (26 runs, 13.2–13.7 h, `-d 830`) would only fit with a start before about 19:15, so 3 + 3
+was chosen. Night 1 is unchanged.
+
 **Cooja twin.** `benchmark/testbed/twin/` runs the same cells in Cooja on these 16 nodes' own positions, with links
 fitted to pilot 2; `score_testbed.py --twin grenoble16_dgrm grenoble16_udgm` puts the twin next to each testbed cell.
 Results and limits: `docs/COOJA_TWIN_GRENOBLE.md`.
@@ -137,7 +152,7 @@ The campaign runs on the frontend, so the laptop can be closed after `nohup`. Un
 stops at once because its standard input is closed; `run_campaign.sh` therefore pipes `sleep` into it for the
 length of the run (fixed after the first pilot attempt, which stopped after 27 lines).
 
-The main campaign is the same with `runs_night1.txt` (24 runs, `-d 780`) and `runs_night2.txt` (16 runs, `-d 540`),
+The main campaign is the same with `runs_night1.txt` (24 runs, `-d 780`) and `runs_night2.txt` (22 runs with the #3355-fixed Orchestra RB on branch `cooja-twin-grenoble`, `-d 720`; 16 runs, `-d 540`, on `testbed-iotlab`),
 each started after 19:00 Grenoble time (18:00 UTC in winter); with `-r <epoch>` both nights can be reserved in
 advance (at most 2 reservations). Logs come back with
 `scp -r shirinza@grenoble.iot-lab.info:tschbench/logs .` and are scored with

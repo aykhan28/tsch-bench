@@ -3,8 +3,8 @@
  "site": "grenoble",
  "corridor": "F2 (raised floor, nodes under the tiles)",
  "units": "meters (IoT-LAB site coordinates)",
- "source": "openwsn-berkeley/mercator, metas/locations.json (commit 3e894477, 2019-04-24): a public snapshot of the IoT-LAB node list with x, y, z. The corridor length root -> m3-171 (10.8 m) matches the value pick_nodes.py printed from the live node list on 2026-12-28.",
- "inferred": "m3-138 is missing from that snapshot. The F2 floor nodes sit on a regular grid (odd numbers x = 0.40, even x = 1.00, one pair every 0.60 m along y), so m3-138 is placed at (1.00, 13.83), next to m3-137 (0.40, 13.83). Check against the live node list (iotlab-status) when it is available.",
+ "source": "Live IoT-LAB node list of 2026-12-28 (iotlab-status --nodes --site grenoble --archi m3:at86rf231 --state Alive, the nodes.json that pick_nodes.py read): all 16 nodes Alive, coordinates as below. The first version of this file used a public 2019 snapshot (openwsn-berkeley/mercator, metas/locations.json); it has the same coordinates for the 15 nodes it lists.",
+ "inferred": "m3-138 was missing from the 2019 snapshot and was placed at (1.00, 13.83) from the F2 grid; the live list has exactly that position, so no coordinate is inferred any more.",
  "root": "m3-135",
  "nodes": [
   {
@@ -13,7 +13,7 @@
    "x": 0.4,
    "y": 14.43,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 2,
@@ -21,7 +21,7 @@
    "x": 1.0,
    "y": 13.83,
    "z": -0.04,
-   "source": "inferred"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 3,
@@ -29,7 +29,7 @@
    "x": 0.4,
    "y": 13.23,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 4,
@@ -37,7 +37,7 @@
    "x": 1.0,
    "y": 12.63,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 5,
@@ -45,7 +45,7 @@
    "x": 1.0,
    "y": 12.03,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 6,
@@ -53,7 +53,7 @@
    "x": 0.4,
    "y": 11.43,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 7,
@@ -61,7 +61,7 @@
    "x": 1.0,
    "y": 10.83,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 8,
@@ -69,7 +69,7 @@
    "x": 0.4,
    "y": 10.23,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 9,
@@ -77,7 +77,7 @@
    "x": 1.0,
    "y": 9.63,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 10,
@@ -85,7 +85,7 @@
    "x": 1.0,
    "y": 9.03,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 11,
@@ -93,7 +93,7 @@
    "x": 0.4,
    "y": 7.83,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 12,
@@ -101,7 +101,7 @@
    "x": 1.0,
    "y": 6.63,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 13,
@@ -109,7 +109,7 @@
    "x": 1.0,
    "y": 6.03,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 14,
@@ -117,7 +117,7 @@
    "x": 0.4,
    "y": 4.83,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 15,
@@ -125,7 +125,7 @@
    "x": 0.4,
    "y": 4.23,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   },
   {
    "cooja_id": 16,
@@ -133,7 +133,7 @@
    "x": 0.4,
    "y": 3.63,
    "z": -0.04,
-   "source": "mercator"
+   "source": "iotlab-status 2026-12-28"
   }
  ]
 }

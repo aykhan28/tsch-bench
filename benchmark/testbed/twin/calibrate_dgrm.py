@@ -67,7 +67,8 @@ def load_race(spec):
     if not os.path.exists(out):
         return False
     txt = open(out, errors="replace").read()
-    return "Exception when loading simulation" in txt and "DirectedGraphMedium.setConfigXML" in txt
+    return (("Exception when loading simulation" in txt and "DirectedGraphMedium.setConfigXML" in txt)
+            or '"this.scriptThread" is null' in txt)   # known Cooja shutdown NPE: repeat the run
 
 
 def run_retry(spec, tries=5):
@@ -78,12 +79,12 @@ def run_retry(spec, tries=5):
     return meta
 
 
-def run_twin(links, it, seeds, workdir, P, edge_min, profile="R1_light", medium=None):
+def run_twin(links, it, seeds, workdir, P, edge_min, profile="R1_light", medium=None, submission="minimal"):
     exp = os.path.join(workdir, "it%d" % it if isinstance(it, int) else it)
     medium = medium or gen_twin.dgrm_xml(links, edge_min=edge_min)
     sc = gen_twin.materialize("dgrm_cal", medium, {"model": "DGRM_measured"},
                               outdir=os.path.join(exp, "exp"), scen_dir=os.path.join(exp, "scen"))
-    sub = json.load(open(os.path.join(WS, "benchmark", "submissions", "minimal", "submission.json")))
+    sub = json.load(open(os.path.join(WS, "benchmark", "submissions", submission, "submission.json")))
     specs = [RunSpec(sc, profile, s, sub, os.path.join(exp, "runs", "seed_%d" % s)) for s in seeds]
     with ThreadPoolExecutor(P) as ex:
         metas = list(ex.map(run_retry, specs))
@@ -102,7 +103,10 @@ def err(tb, sim, ks=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("testbed_run")
+    ap.add_argument("testbed_run", nargs="+", help="converted testbed run dirs, each as dir[:submission[:profile]] "
+                    "(default minimal:R1_light); the twin is run with the same submission and profile for each")
+    ap.add_argument("--unicast", action="store_true", help="also fit unicast ACK success per link (split between the "
+                    "two directions of the link)")
     ap.add_argument("--iters", type=int, default=6)
     ap.add_argument("--seeds", type=int, default=8)
     ap.add_argument("-P", type=int, default=4)
@@ -113,15 +117,21 @@ def main():
     ap.add_argument("--udgm-rx", type=float, default=0.3, help="UDGM success ratio at the range")
     ap.add_argument("--start", help="link file to start from (warm start) instead of 1.6 * B_tb")
     a = ap.parse_args()
-    tb_st = link_stats.parse(a.testbed_run)
-    tb = ratios(tb_st)
-    tb_n = counts(tb_st)
-    nodes = tb_st["nodes"]
+    pilots = []
+    for arg in a.testbed_run:
+        d, sub, pr = (arg.split(":") + ["minimal", "R1_light"])[:3] if ":" in arg else (arg, "minimal", "R1_light")
+        st_ = link_stats.parse(d)
+        pilots.append({"dir": d, "submission": sub, "profile": pr, "b": ratios(st_), "n": counts(st_),
+                       "uc": {k: ok / n for k, (ok, n) in st_["uc"].items() if n >= 30}})
+    nodes = link_stats.parse(pilots[0]["dir"])["nodes"]
     pairs = ["%d>%d" % (s, d) for s in nodes for d in nodes if s != d]
-    for k in pairs:
-        tb.setdefault(k, 0.0)
-    fit = [k for k in pairs if tb_n.get(k, 0) >= MIN_N]
-    p = {k: min(1.0, 1.6 * tb[k]) for k in pairs}
+    for pl in pilots:
+        for k in pairs:
+            pl["b"].setdefault(k, 0.0)
+        pl["fit"] = {k for k in pairs if pl["n"].get(k, 0) >= MIN_N}
+    tb, tb_n = pilots[0]["b"], pilots[0]["n"]
+    fit = sorted(set().union(*[pl["fit"] for pl in pilots]))
+    p = {k: min(1.0, 1.6 * max(pl["b"][k] for pl in pilots)) for k in pairs}
     if a.start:
         p.update(json.load(open(a.start))["ratio"])
     seeds = list(range(9001, 9001 + a.seeds))           # calibration seeds, disjoint from the campaign seeds
@@ -138,19 +148,48 @@ def main():
         json.dump({"description": "UDGM range grid against the testbed pilot (calibrate_dgrm.py --udgm)", "target": KEY,
                    "calibration_seeds": seeds, "grid": res}, open(a.out, "w"), indent=1)
         return
+    sims = {}
     for it in range(a.iters + 1):
-        sim = pooled(run_twin(p, it, seeds, a.workdir, a.P, a.edge_min))
-        e = err(tb, sim, fit)
-        hist.append(dict(e, iter=it))
-        print("iter %d  MAE %.3f  RMSE %.3f  bias %+.3f" % (it, e["mae"], e["rmse"], e["bias"]), flush=True)
+        logf = {k: [] for k in pairs}
+        row = {"iter": it}
+        for i, pl in enumerate(pilots):
+            runs = run_twin(p, "it%d_%d" % (it, i), seeds, a.workdir, a.P, a.edge_min, pl["profile"], submission=pl["submission"])
+            sim = pooled(runs)
+            sims[i] = sim
+            e = err(pl["b"], sim, sorted(pl["fit"]))
+            uc_sim = {}
+            for r in runs:
+                for k, (ok, n) in r["uc"].items():
+                    u = uc_sim.setdefault(k, [0, 0])
+                    u[0] += ok
+                    u[1] += n
+            uc_sim = {k: ok / n for k, (ok, n) in uc_sim.items() if n >= 30}
+            ucd = [uc_sim[k] - v for k, v in pl["uc"].items() if k in uc_sim]
+            row["%s_%s" % (pl["submission"], pl["profile"])] = dict(e, uc_mae=sum(map(abs, ucd)) / len(ucd) if ucd else None,
+                                                                    uc_bias=sum(ucd) / len(ucd) if ucd else None)
+            print("iter %d %-9s bc MAE %.3f bias %+.3f | uc MAE %s bias %s" % (it, pl["submission"], e["mae"], e["bias"],
+                  "%.3f" % row["%s_%s" % (pl["submission"], pl["profile"])]["uc_mae"] if ucd else "-",
+                  "%+.3f" % row["%s_%s" % (pl["submission"], pl["profile"])]["uc_bias"] if ucd else "-"), flush=True)
+            for k in pl["fit"]:
+                logf[k].append(math.log((pl["b"][k] + E) / (sim.get(k, 0.0) + E)))
+            if a.unicast:
+                for k, v in pl["uc"].items():
+                    if k in uc_sim and k in logf:
+                        f = 0.5 * math.log((v + E) / (uc_sim[k] + E))
+                        s_, d_ = k.split(">")
+                        logf[k].append(f)
+                        logf["%s>%s" % (d_, s_)].append(f)
+        hist.append(row)
         if it == a.iters:
             break
-        p = {k: (min(1.0, max(0.0, p[k] * ((tb[k] + E) / (sim.get(k, 0.0) + E)) ** 0.7)) if k in fit else p[k])
-             for k in pairs}
-    json.dump({"description": "DGRM link reception ratios of the Grenoble twin, fitted to testbed pilot 2 (467263, Minimal R1) "
+        p = {k: (min(1.0, max(0.0, p[k] * math.exp(0.7 * sum(v) / len(v)))) if v else p[k]) for k, v in logf.items()}
+    sim = sims[0]
+    json.dump({"description": "DGRM link reception ratios of the Grenoble twin, fitted to the testbed pilots in testbed_runs "
                               "by calibrate_dgrm.py. ratio = Cooja edge ratio; b_testbed / b_twin = broadcast-cell reception share "
                               "(fit target) in the testbed and in the twin's last iteration.",
-               "testbed_run": "experiment 467263, tree16_v3 minimal R1_light rep 0", "calibration_seeds": seeds,
+               "testbed_runs": [{"dir": os.path.basename(pl["dir"].rstrip("/")), "submission": pl["submission"],
+                                 "profile": pl["profile"]} for pl in pilots], "unicast_fitted": a.unicast,
+               "calibration_seeds": seeds,
                "target": KEY, "fitted_pairs": len(fit), "min_frames": MIN_N, "edge_min_ratio": a.edge_min,
                "iterations": hist, "ratio": {k: round(p[k], 4) for k in pairs},
                "b_testbed": {k: round(tb[k], 4) for k in pairs}, "b_twin": {k: round(sim.get(k, 0.0), 4) for k in pairs}},

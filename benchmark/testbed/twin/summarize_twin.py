@@ -16,7 +16,7 @@ from scipy.stats import beta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-SUBS = ["minimal", "orchestra", "orchestra_sender", "orchestra_link"]
+SUBS = ["minimal", "orchestra", "orchestra_fix3355", "orchestra_sender", "orchestra_link"]
 PROFILES = ["R1_light", "R3_heavy"]
 
 

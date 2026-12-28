@@ -1,0 +1,2 @@
+# pilot 2b: same 16 nodes as pilot 2 (467263), Orchestra RB, to separate node choice from Minimal (1 run x 30 min)
+tree16_v3 orchestra R1_light 0

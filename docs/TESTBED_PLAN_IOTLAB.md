@@ -111,6 +111,15 @@ from m3-140 to m3-176 delivered packets over 1–5 hops (mean 1.98). The run tes
 scheduler, so it is not part of the results. `pick_nodes.py` now stops with a warning when one spacing is more
 than twice the median. Next pilot: `--first 135 --last 178 --step 2 --root-last` (root m3-178 again).
 
+**Result of the second pilot (experiment 467263, Minimal, R1_light).** root m3-135, senders
+138…171 (10.8 m, mean spacing 0.86 m). All 16 nodes associated (formed 1.0), but the run collapsed (PDR against
+the offered load 0.30, latency 18.4 s). The six senders furthest from the root (m3-152, 162, 164, 167, 169, 171)
+never delivered a packet: they associated 3 times each, left the network 4–8 times, had no route for almost every
+packet (NOTREACH), and 88–96 % of their unicast transmissions got no ACK; the nodes next to the root delivered
+28–29 of 29 packets. Hops 1–4, mean 1.40. This looks like contention in Minimal's single shared cell (Cooja:
+Minimal R1 not healthy in 4/10 runs, 13/30 with 30 seeds), but weak links cannot be excluded from this run alone.
+Pilot 2b (`runs_pilot_orchestra.txt`) runs Orchestra RB on the same nodes to separate the two.
+
 The campaign runs on the frontend, so the laptop can be closed after `nohup`. Under `nohup`, `serial_aggregator`
 stops at once because its standard input is closed; `run_campaign.sh` therefore pipes `sleep` into it for the
 length of the run (fixed after the first pilot attempt, which stopped after 27 lines).

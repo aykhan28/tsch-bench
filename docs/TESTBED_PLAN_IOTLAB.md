@@ -124,6 +124,15 @@ packet (NOTREACH), and 88–96 % of their unicast transmissions got no ACK; the 
 Minimal R1 not healthy in 4/10 runs, 13/30 with 30 seeds), but weak links cannot be excluded from this run alone.
 Pilot 2b (`runs_pilot_orchestra.txt`) runs Orchestra RB on the same nodes to separate the two.
 
+**Result of pilot 2b (experiment 467268, Orchestra RB, R1_light, same 16 nodes).** All 16 nodes associated and
+all 15 senders delivered (participation 1.0, formed 1.0, latency 0.17 s), against 9 of 15 with Minimal on the
+same nodes. PDR against the offered load was 0.882, just under the 0.90 threshold, so the run counts as collapsed
+under the v2 rule. The loss comes from four senders (m3-144, 149, 164, 171) that stopped delivering after 18–29
+minutes; the other eleven delivered every packet. `[HYPOTHESIS]` For m3-164 the stop follows two time-source
+changes, which fits the Orchestra rpl_ns bug of contiki-ng#3354, but this has not been checked. Decision: the node
+set is usable (the gap between Minimal and Orchestra on the same nodes is large), so the night campaign starts;
+whether the late stops repeat is one of the things it measures.
+
 The campaign runs on the frontend, so the laptop can be closed after `nohup`. Under `nohup`, `serial_aggregator`
 stops at once because its standard input is closed; `run_campaign.sh` therefore pipes `sleep` into it for the
 length of the run (fixed after the first pilot attempt, which stopped after 27 lines).

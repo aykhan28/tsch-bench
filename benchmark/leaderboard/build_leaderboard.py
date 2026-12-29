@@ -118,7 +118,7 @@ def markdown(doc):
          "with an RPL parent before the end of the warm-up; otherwise it *collapses* when PDR against the offered load is below 0.90 or "
          "the mean latency is above 10 s. P_collapse counts both. The v1 rule (PDR_net < 0.95 or latency > 10 s) left silent nodes "
          "out of PDR_net; see `docs/METRIC_REVISION_V1_5.md`. The threshold matters: see the sweep there.",
-         "- TSCH-Sim results use TSCH-Sim with `patches/tsch-sim-heap-fix.patch` (timer heap bug, edi-riga/tsch-sim#37).",
+         "- TSCH-Sim results use upstream TSCH-Sim `2fe2cea` (timer heap fix for edi-riga/tsch-sim#37 in PR #38; no link penalty for local drops in PR #39, `docs/TSCHSIM_PR39.md`).",
          "- *Static collision-free schedule* is a control reference (offline, topology-aware, dedicated cells): shown, not ranked.",
          "- Ranking rule and CSCS: `[PROPOSED]`.",
          "- n = %s seeds per cell. Jeffreys 95%% intervals are wide at this n (0/10 → [0, 0.22]; 0/5 → [0, 0.38])." % doc["n_seeds"], "",
@@ -186,7 +186,7 @@ def markdown(doc):
           "python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 \\",
           "    --submissions minimal orchestra orchestra_sender orchestra_link dedicated_static \\",
           "    --profiles R1_light R2_mod R3_heavy --seeds 10 -P 8 --max-cooja 4",
-          "# TSCH-Sim with patches/tsch-sim-heap-fix.patch applied (see README, Setup)",
+          "# TSCH-Sim at upstream commit 2fe2cea (see README, Setup)",
           "python3 benchmark/leaderboard/build_leaderboard.py", "```", ""]
     return "\n".join(L)
 

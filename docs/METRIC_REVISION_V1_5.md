@@ -103,6 +103,13 @@ removed timers) and fixed both upstream in PR #38 (merge commit `52a55b2`). The 
 our patch (the moved element is sifted up, then down) and gives identical results on all 320 TSCH-Sim runs, so the
 benchmark now pins TSCH-Sim to `52a55b2` without a local patch (`docs/TSCHSIM_UPSTREAM_FIX.md`).
 
+Update 2026-12-29 (branch `v2-integration`): TSCH-Sim is pinned to `2fe2cea`, which adds upstream PR #39. Of its
+changes only one moves results: a packet dropped before it was transmitted no longer raises the link's ETX, as in
+Contiki-NG (`link-stats.c`) and the 6TiSCH Simulator. 28 of the 240 published TSCH-Sim runs change, Minimal apart from
+a few Orchestra RB latencies; no ranking changes. TSCH-Sim's Minimal is now healthy far more often than in Cooja and the
+6TiSCH Simulator (tree16_v3 R3_heavy not healthy 18/30 → 4/30, Cooja 30/30), so its Minimal CSCS falls (tree16_v3
+R3_heavy 0.42 → 0.03). Full evaluation: `docs/TSCHSIM_PR39.md`.
+
 ## 5. Other known simulator effects in the published cells
 
 - **Contiki-NG bug (contiki-ng#3354, fix #3355).** Orchestra RB collapses in Cooja on T_dense_24n (R1 4/5, R3 5/5)

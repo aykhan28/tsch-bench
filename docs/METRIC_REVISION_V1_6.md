@@ -128,6 +128,16 @@ control reference has DC coverage 0.00 (v1: 1.00); Minimal goes from 0.63 / 0.90
 - The translator page now expects `src_collapse` as the share of 6TiSCH runs that are not healthy under the v2
   rule, which needs PDR against the offered load and the formed share, not only PDR_net.
 
+### TSCH-Sim with PR #39 (branch `v2-integration`)
+
+On `v2-integration` the v2 refit is combined with TSCH-Sim `2fe2cea` (upstream PR #39, `docs/TSCHSIM_PR39.md`).
+M1, M2, the case studies and the zero-shot check take the 6TiSCH Simulator as their only source, so none of their
+numbers changes (checked: `analyze_generalization.py` reproduces every M2 and V4 value; only TSCH-Sim CSCS move). What
+changes is the TSCH-Sim CSCS of Minimal in the leaderboard and in Table G-4: e.g. T_small_10n R3_heavy, tree16
+reference 0.42 → 0.03, and the CSCS stability summary (Spearman tree16 vs new topologies 0.47 → 0.44, mean |Δ| 0.245 →
+0.279). Fig. 8 was regenerated. TSCH-Sim's Minimal is now sturdier than in Cooja and the 6TiSCH Simulator; the cause
+is not known and is listed as an open threat.
+
 ## 5. Not done
 
 (`docs/figures/fig8_multi_topology_generalization.png` was regenerated with the v2 model; panel (d) and (e) show

@@ -1,12 +1,12 @@
 # TSCH Benchmark Leaderboard
 
-_Generated 2026-12-28 17:01 by `benchmark/leaderboard/build_leaderboard.py`. Do not edit by hand._
+_Generated 2026-12-29 11:48 by `benchmark/leaderboard/build_leaderboard.py`. Do not edit by hand._
 
 Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Cooja results. 6TiSCH Simulator and TSCH-Sim columns show how each scheduler behaves there and how well they agree with Cooja (CSCS).
 
 - Components 1–3 (collapse probability, healthy mode, collapse mode): three-component structure `[VERIFIED]` in `docs/POC_V4_RESULTS.md` §1.
 - **Collapse rule (v2, since v1.5) `[PROPOSED]`:** a run is *not formed* when fewer than 80 % of the senders were synchronised with an RPL parent before the end of the warm-up; otherwise it *collapses* when PDR against the offered load is below 0.90 or the mean latency is above 10 s. P_collapse counts both. The v1 rule (PDR_net < 0.95 or latency > 10 s) left silent nodes out of PDR_net; see `docs/METRIC_REVISION_V1_5.md`. The threshold matters: see the sweep there.
-- TSCH-Sim results use TSCH-Sim with `patches/tsch-sim-heap-fix.patch` (timer heap bug, edi-riga/tsch-sim#37).
+- TSCH-Sim results use upstream TSCH-Sim `2fe2cea` (timer heap fix for edi-riga/tsch-sim#37 in PR #38; no link penalty for local drops in PR #39, `docs/TSCHSIM_PR39.md`).
 - *Static collision-free schedule* is a control reference (offline, topology-aware, dedicated cells): shown, not ranked.
 - Ranking rule and CSCS: `[PROPOSED]`.
 - n = 5/10 seeds per cell. Jeffreys 95% intervals are wide at this n (0/10 → [0, 0.22]; 0/5 → [0, 0.38]).
@@ -16,7 +16,7 @@ Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Co
 | Scenario | # | Scheduler | Mean rank | Cooja P_collapse (mean over profiles) | CSCS (mean) | Profiles |
 |---|---|---|---|---|---|---|
 | t_deep_20n | 1 | Orchestra (receiver-based, RPL non-storing rule set) | 1.00 | 0.00 | 0.43 | 2 |
-| t_deep_20n | 2 | 6TiSCH Minimal (RFC 8180) | 2.00 | 1.00 | 0.39 | 2 |
+| t_deep_20n | 2 | 6TiSCH Minimal (RFC 8180) | 2.00 | 1.00 | 0.36 | 2 |
 | t_dense_24n | 1 | Orchestra (receiver-based, RPL non-storing rule set) | 1.00 | 0.90 | 0.01 | 2 |
 | t_dense_24n | 2 | 6TiSCH Minimal (RFC 8180) | 1.50 | 1.00 | 0.47 | 2 |
 | t_small_10n | 1 | Orchestra (receiver-based, RPL non-storing rule set) | 1.00 | 0.00 | 0.77 | 2 |
@@ -24,14 +24,14 @@ Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Co
 | tree16_v3 | 1 | Orchestra SB (sender-based, RPL storing rule) | 1.33 | 0.00 | 0.76 | 3 |
 | tree16_v3 | 2 | Orchestra link-based (ALICE-inspired, RPL storing) | 2.00 | 0.00 | 0.76 | 3 |
 | tree16_v3 | 3 | Orchestra (receiver-based, RPL non-storing rule set) | 2.67 | 0.00 | 0.75 | 3 |
-| tree16_v3 | 4 | 6TiSCH Minimal (RFC 8180) | 4.00 | 0.77 | 0.31 | 3 |
+| tree16_v3 | 4 | 6TiSCH Minimal (RFC 8180) | 4.00 | 0.77 | 0.24 | 3 |
 
 ## t_deep_20n / R1_light
 
 | # | Scheduler | Fidelity (6TiSCH / TSCH-Sim / Cooja) | P_collapse 6TiSCH | P_collapse TSCH-Sim | **P_collapse Cooja** [95% CI] | Cooja healthy PDR (offered) | Cooja healthy latency [s] | Cooja healthy DC [%] | Cooja collapse-mode PDR (offered) | CSCS 6TiSCH [90% CI] | CSCS TSCH-Sim [90% CI] |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Orchestra (receiver-based, RPL non-storing rule set) | port / native / native | 5/5 (5 nf) | 0/5 | **0/5** [0.00, 0.38] | 1.004 | 0.50 | 2.76 | — | 0.00 [0.00, 0.00] | 0.91 [0.89, 0.93] |
-| 2 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (5 nf) | 1/5 | **5/5 (2 nf)** [0.62, 1.00] | — | — | — | 0.181 | 0.34 [0.29, 0.40] | 0.08 [0.00, 0.23] |
+| 2 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (5 nf) | 0/5 | **5/5 (2 nf)** [0.62, 1.00] | — | — | — | 0.181 | 0.34 [0.29, 0.40] | 0.00 [0.00, 0.00] |
 | ref | Static collision-free schedule (control reference) | port / port / port | 5/5 (5 nf) | 0/5 | **0/5** [0.00, 0.38] | 1.004 | 0.14 | 4.72 | — | 0.00 [0.00, 0.00] | 0.91 [0.91, 0.92] |
 
 ## t_deep_20n / R3_heavy
@@ -39,7 +39,7 @@ Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Co
 | # | Scheduler | Fidelity (6TiSCH / TSCH-Sim / Cooja) | P_collapse 6TiSCH | P_collapse TSCH-Sim | **P_collapse Cooja** [95% CI] | Cooja healthy PDR (offered) | Cooja healthy latency [s] | Cooja healthy DC [%] | Cooja collapse-mode PDR (offered) | CSCS 6TiSCH [90% CI] | CSCS TSCH-Sim [90% CI] |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Orchestra (receiver-based, RPL non-storing rule set) | port / native / native | 5/5 (5 nf) | 0/5 | **0/5** [0.00, 0.38] | 1.001 | 0.53 | 2.78 | — | 0.00 [0.00, 0.00] | 0.81 [0.77, 0.86] |
-| 2 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (5 nf) | 5/5 | **5/5 (3 nf)** [0.62, 1.00] | — | — | — | 0.179 | 0.44 [0.36, 0.46] | 0.70 [0.59, 0.78] |
+| 2 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (5 nf) | 5/5 | **5/5 (3 nf)** [0.62, 1.00] | — | — | — | 0.179 | 0.44 [0.36, 0.46] | 0.66 [0.53, 0.78] |
 | ref | Static collision-free schedule (control reference) | port / port / port | 5/5 (5 nf) | 0/5 | **1/5 (1 nf)** [0.02, 0.63] | 1.001 | 0.14 | 4.73 | 0.960 | 0.03 [0.00, 0.25] | 0.58 [0.15, 0.92] |
 
 ## t_dense_24n / R1_light
@@ -47,14 +47,14 @@ Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Co
 | # | Scheduler | Fidelity (6TiSCH / TSCH-Sim / Cooja) | P_collapse 6TiSCH | P_collapse TSCH-Sim | **P_collapse Cooja** [95% CI] | Cooja healthy PDR (offered) | Cooja healthy latency [s] | Cooja healthy DC [%] | Cooja collapse-mode PDR (offered) | CSCS 6TiSCH [90% CI] | CSCS TSCH-Sim [90% CI] |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Orchestra (receiver-based, RPL non-storing rule set) | port / native / native | 0/5 | 0/5 | **4/5** [0.37, 0.98] | 0.928 | 0.24 | 2.76 | 0.784 | 0.02 [0.00, 0.16] | 0.03 [0.00, 0.25] |
-| 2 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (5 nf) | 5/5 (2 nf) | **5/5 (5 nf)** [0.62, 1.00] | — | — | — | 0.127 | 0.47 [0.41, 0.49] | 0.48 [0.45, 0.53] |
+| 2 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (5 nf) | 5/5 (1 nf) | **5/5 (5 nf)** [0.62, 1.00] | — | — | — | 0.127 | 0.47 [0.41, 0.49] | 0.49 [0.44, 0.56] |
 | ref | Static collision-free schedule (control reference) | port / port / port | 0/5 | 0/5 | **0/5** [0.00, 0.38] | 1.003 | 0.15 | 2.87 | — | 0.73 [0.72, 0.74] | 0.92 [0.91, 0.93] |
 
 ## t_dense_24n / R3_heavy
 
 | # | Scheduler | Fidelity (6TiSCH / TSCH-Sim / Cooja) | P_collapse 6TiSCH | P_collapse TSCH-Sim | **P_collapse Cooja** [95% CI] | Cooja healthy PDR (offered) | Cooja healthy latency [s] | Cooja healthy DC [%] | Cooja collapse-mode PDR (offered) | CSCS 6TiSCH [90% CI] | CSCS TSCH-Sim [90% CI] |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (4 nf) | 5/5 (2 nf) | **5/5 (5 nf)** [0.62, 1.00] | — | — | — | 0.109 | 0.46 [0.42, 0.48] | 0.46 [0.43, 0.51] |
+| 1 | 6TiSCH Minimal (RFC 8180) | native / native / native | 5/5 (4 nf) | 5/5 (1 nf) | **5/5 (5 nf)** [0.62, 1.00] | — | — | — | 0.109 | 0.46 [0.42, 0.48] | 0.48 [0.43, 0.53] |
 | 1 | Orchestra (receiver-based, RPL non-storing rule set) | port / native / native | 0/5 | 0/5 | **5/5** [0.62, 1.00] | — | — | — | 0.852 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | ref | Static collision-free schedule (control reference) | port / port / port | 0/5 | 0/5 | **0/5** [0.00, 0.38] | 1.001 | 0.16 | 2.88 | — | 0.74 [0.74, 0.74] | 0.92 [0.92, 0.93] |
 
@@ -101,7 +101,7 @@ Cooja/Contiki-NG is the **high-fidelity reference simulator**; ranks use only Co
 | 1 | Orchestra link-based (ALICE-inspired, RPL storing) | port / native / native | 0/10 | 0/10 | **0/10** [0.00, 0.22] | 1.000 | 0.21 | 4.25 | — | 0.65 [0.65, 0.65] | 0.88 [0.87, 0.88] |
 | 2 | Orchestra SB (sender-based, RPL storing rule) | port / native / native | 0/10 | 0/10 | **0/10** [0.00, 0.22] | 1.000 | 0.27 | 4.25 | — | 0.65 [0.65, 0.65] | 0.88 [0.88, 0.88] |
 | 3 | Orchestra (receiver-based, RPL non-storing rule set) | port / native / native | 0/10 | 0/10 | **0/10** [0.00, 0.22] | 1.000 | 0.35 | 2.77 | — | 0.64 [0.64, 0.65] | 0.81 [0.75, 0.85] |
-| 4 | 6TiSCH Minimal (RFC 8180) | native / native / native | 8/10 | 6/10 | **10/10** [0.78, 1.00] | — | — | — | 0.149 | 0.26 [0.18, 0.34] | 0.42 [0.21, 0.58] |
+| 4 | 6TiSCH Minimal (RFC 8180) | native / native / native | 8/10 | 1/10 | **10/10** [0.78, 1.00] | — | — | — | 0.149 | 0.26 [0.18, 0.34] | 0.03 [0.00, 0.09] |
 | ref | Static collision-free schedule (control reference) | port / port / port | 0/10 | 0/10 | **0/10** [0.00, 0.22] | 1.000 | 0.14 | 3.50 | — | 0.73 [0.73, 0.73] | 0.92 [0.91, 0.92] |
 
 ## Component details (all simulators)
@@ -116,7 +116,7 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 | Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.996 [0.988–1.001] | 0.52 [0.52–0.53] | 2.07 [2.07–2.07] | 4.5 [4.5–4.5] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | Cooja (ref.) | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 1.004 [1.001–1.004] | 0.50 [0.50–0.52] | 2.76 [2.76–2.76] | 4.5 [4.5–4.6] | — | — |
 | 6TiSCH Minimal (RFC 8180) | 6TiSCH Sim. | native | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.745 [0.650–0.794] | 5.1 [3.6–7.3] |
-| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 1/5 = 0.20 [0.02, 0.63] | 0.992 [0.987–0.995] | 3.55 [3.46–3.75] | 0.81 [0.81–1.45] | 4.7 [4.6–4.8] | 0.818 [0.818–0.818] | 4.6 [4.6–4.6] |
+| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.993 [0.993–1.001] | 3.68 [3.48–4.30] | 0.81 [0.81–0.81] | 4.6 [4.6–4.6] | — | — |
 | 6TiSCH Minimal (RFC 8180) | Cooja (ref.) | native | 5 | 5/5 = 1.00 [0.62, 1.00] (2 nf) | — | — | — | — | 0.181 [0.054–0.769] | 17.5 [3.4–43.8] |
 | Static collision-free schedule (control reference) | 6TiSCH Sim. | port | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.864 [0.861–0.872] | 0.1 [0.1–0.1] |
 | Static collision-free schedule (control reference) | TSCH-Sim | port | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.996 [0.996–1.001] | 0.13 [0.13–0.13] | 3.51 [3.51–3.51] | 4.5 [4.5–4.5] | — | — |
@@ -130,7 +130,7 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 | Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.991 [0.991–0.992] | 0.59 [0.55–0.60] | 2.11 [2.10–2.11] | 4.8 [4.6–4.9] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | Cooja (ref.) | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 1.001 [0.999–1.001] | 0.53 [0.52–0.54] | 2.78 [2.78–2.78] | 4.5 [4.5–4.6] | — | — |
 | 6TiSCH Minimal (RFC 8180) | 6TiSCH Sim. | native | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.680 [0.547–0.723] | 8.3 [5.5–13.7] |
-| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 5/5 = 1.00 [0.62, 1.00] | — | — | — | — | 0.290 [0.213–0.468] | 34.2 [24.1–48.7] |
+| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 5/5 = 1.00 [0.62, 1.00] | — | — | — | — | 0.746 [0.526–0.873] | 27.1 [26.2–42.4] |
 | 6TiSCH Minimal (RFC 8180) | Cooja (ref.) | native | 5 | 5/5 = 1.00 [0.62, 1.00] (3 nf) | — | — | — | — | 0.179 [0.043–0.251] | 25.6 [17.4–42.4] |
 | Static collision-free schedule (control reference) | 6TiSCH Sim. | port | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.869 [0.868–0.869] | 0.1 [0.1–0.1] |
 | Static collision-free schedule (control reference) | TSCH-Sim | port | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.999 [0.997–1.000] | 0.13 [0.13–0.13] | 3.54 [3.54–3.54] | 4.5 [4.5–4.6] | — | — |
@@ -144,7 +144,7 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 | Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.986 [0.981–0.997] | 0.28 [0.27–0.29] | 2.06 [2.06–2.07] | 4.7 [4.6–4.7] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | Cooja (ref.) | native | 5 | 4/5 = 0.80 [0.37, 0.98] | 0.928 [0.928–0.928] | 0.24 [0.24–0.24] | 2.76 [2.76–2.76] | 4.5 [4.5–4.5] | 0.784 [0.682–0.885] | 0.2 [0.2–0.3] |
 | 6TiSCH Minimal (RFC 8180) | 6TiSCH Sim. | native | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.506 [0.372–0.542] | 4.3 [3.6–5.1] |
-| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 5/5 = 1.00 [0.62, 1.00] (2 nf) | — | — | — | — | 0.140 [0.096–0.192] | 34.0 [29.5–54.0] |
+| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 5/5 = 1.00 [0.62, 1.00] (1 nf) | — | — | — | — | 0.196 [0.120–0.297] | 36.5 [23.2–50.0] |
 | 6TiSCH Minimal (RFC 8180) | Cooja (ref.) | native | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.127 [0.076–0.207] | 16.7 [8.2–18.4] |
 | Static collision-free schedule (control reference) | 6TiSCH Sim. | port | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.992 [0.983–0.994] | 0.15 [0.15–0.15] | 2.31 [2.31–2.31] | 26.0 [25.8–26.0] | — | — |
 | Static collision-free schedule (control reference) | TSCH-Sim | port | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.994 [0.994–0.999] | 0.14 [0.14–0.14] | 2.17 [2.17–2.17] | 4.6 [4.6–4.6] | — | — |
@@ -155,7 +155,7 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 | Scheduler | Simulator | Adapter | n | P_collapse [Jeffreys 95% CI] | Healthy PDR | Healthy latency | Healthy DC | Healthy control | Collapse PDR | Collapse latency |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 6TiSCH Minimal (RFC 8180) | 6TiSCH Sim. | native | 5 | 5/5 = 1.00 [0.62, 1.00] (4 nf) | — | — | — | — | 0.411 [0.373–0.443] | 6.3 [4.4–8.8] |
-| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 5/5 = 1.00 [0.62, 1.00] (2 nf) | — | — | — | — | 0.116 [0.098–0.123] | 57.0 [45.0–62.4] |
+| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 5 | 5/5 = 1.00 [0.62, 1.00] (1 nf) | — | — | — | — | 0.137 [0.080–0.187] | 48.2 [35.5–71.6] |
 | 6TiSCH Minimal (RFC 8180) | Cooja (ref.) | native | 5 | 5/5 = 1.00 [0.62, 1.00] (5 nf) | — | — | — | — | 0.109 [0.071–0.158] | 22.3 [18.9–30.6] |
 | Orchestra (receiver-based, RPL non-storing rule set) | 6TiSCH Sim. | port | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.982 [0.980–0.983] | 0.46 [0.44–0.49] | 2.21 [2.18–2.93] | 24.3 [24.3–24.3] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 5 | 0/5 = 0.00 [0.00, 0.38] | 0.969 [0.964–0.972] | 0.32 [0.31–0.33] | 2.09 [2.08–2.09] | 4.7 [4.7–4.8] | — | — |
@@ -220,7 +220,7 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 | Orchestra SB (sender-based, RPL storing rule) | TSCH-Sim | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.998 [0.998–1.001] | 0.26 [0.26–0.26] | 3.15 [3.15–3.15] | 4.5 [4.5–4.5] | — | — |
 | Orchestra SB (sender-based, RPL storing rule) | Cooja (ref.) | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 1.003 [0.995–1.005] | 0.27 [0.27–0.27] | 4.25 [4.25–4.25] | 5.5 [5.5–5.5] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | 6TiSCH Sim. | port | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.993 [0.990–0.995] | 0.22 [0.20–0.24] | 2.13 [2.13–2.13] | 27.0 [26.6–27.2] | — | — |
-| Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.997 [0.987–1.000] | 0.34 [0.33–0.34] | 2.06 [2.06–2.07] | 4.5 [4.5–4.5] | — | — |
+| Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.997 [0.987–1.001] | 0.34 [0.33–0.34] | 2.06 [2.06–2.07] | 4.5 [4.5–4.5] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | Cooja (ref.) | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 1.001 [0.999–1.001] | 0.34 [0.33–0.35] | 2.76 [2.76–2.76] | 4.5 [4.5–4.5] | — | — |
 | Orchestra link-based (ALICE-inspired, RPL storing) | 6TiSCH Sim. | port | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.989 [0.987–0.991] | 0.22 [0.22–0.23] | 1.95 [1.95–1.95] | 26.9 [26.6–27.0] | — | — |
 | Orchestra link-based (ALICE-inspired, RPL storing) | TSCH-Sim | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.999 [0.996–1.002] | 0.20 [0.20–0.20] | 3.14 [3.14–3.14] | 4.5 [4.5–4.5] | — | — |
@@ -246,7 +246,7 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 | Orchestra (receiver-based, RPL non-storing rule set) | TSCH-Sim | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.993 [0.985–0.995] | 0.36 [0.34–0.38] | 2.08 [2.08–2.10] | 4.5 [4.5–4.6] | — | — |
 | Orchestra (receiver-based, RPL non-storing rule set) | Cooja (ref.) | native | 10 | 0/10 = 0.00 [0.00, 0.22] | 1.000 [0.997–1.002] | 0.35 [0.34–0.36] | 2.77 [2.77–2.77] | 4.5 [4.5–4.5] | — | — |
 | 6TiSCH Minimal (RFC 8180) | 6TiSCH Sim. | native | 10 | 8/10 = 0.80 [0.50, 0.96] | 0.921 [0.912–0.929] | 3.61 [3.60–3.63] | 6.59 [5.79–7.40] | 24.5 [24.4–24.6] | 0.845 [0.756–0.891] | 3.3 [2.8–4.1] |
-| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 10 | 6/10 = 0.60 [0.30, 0.85] | 0.997 [0.993–0.997] | 5.72 [4.85–6.55] | 0.83 [0.82–0.83] | 4.6 [4.6–4.7] | 0.478 [0.414–0.638] | 15.5 [6.4–25.6] |
+| 6TiSCH Minimal (RFC 8180) | TSCH-Sim | native | 10 | 1/10 = 0.10 [0.01, 0.38] | 0.997 [0.985–0.998] | 6.78 [5.38–7.08] | 0.83 [0.82–0.83] | 4.6 [4.6–4.7] | 0.921 [0.921–0.921] | 11.1 [11.1–11.1] |
 | 6TiSCH Minimal (RFC 8180) | Cooja (ref.) | native | 10 | 10/10 = 1.00 [0.78, 1.00] | — | — | — | — | 0.149 [0.005–0.347] | 18.3 [0.2–36.6] |
 | Static collision-free schedule (control reference) | 6TiSCH Sim. | port | 10 | 0/10 = 0.00 [0.00, 0.22] | 0.994 [0.992–0.995] | 0.15 [0.14–0.15] | 2.76 [2.76–2.76] | 28.4 [28.3–28.6] | — | — |
 | Static collision-free schedule (control reference) | TSCH-Sim | port | 10 | 0/10 = 0.00 [0.00, 0.22] | 1.000 [0.998–1.000] | 0.13 [0.13–0.14] | 2.63 [2.63–2.63] | 4.5 [4.5–4.5] | — | — |
@@ -272,6 +272,6 @@ Healthy mode: median [IQR]. Collapse mode: median [min–max]. DC in %; latency 
 python3 benchmark/harness/run_benchmark.py --scenario tree16_v3 \
     --submissions minimal orchestra orchestra_sender orchestra_link dedicated_static \
     --profiles R1_light R2_mod R3_heavy --seeds 10 -P 8 --max-cooja 4
-# TSCH-Sim with patches/tsch-sim-heap-fix.patch applied (see README, Setup)
+# TSCH-Sim at upstream commit 2fe2cea (see README, Setup)
 python3 benchmark/leaderboard/build_leaderboard.py
 ```

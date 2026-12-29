@@ -44,7 +44,7 @@ Lead: rbc vs rbs → tie, rbc vs sb → sb, rbc vs link → link, rbs vs sb → 
 
 Same numbering, Cooja vs 6TiSCH latency, Spearman: RB (Contiki hash) 0.63 (n=20), SB 0.95 (n=20), link-based 0.91 (n=20)
 
-## Cooja, t_small_10n/R1_light (pairs over 2 complete numberings)
+## Cooja, t_small_10n/R1_light (pairs over 20 complete numberings)
 
 Model wait per relay hop, published vs median over numberings: RB 15.0 vs 8.4, SB 13.4 vs 7.1 slots.
 
@@ -52,12 +52,12 @@ Model wait per relay hop, published vs median over numberings: RB 15.0 vs 8.4, S
 |---|---|---|---|---|---|---|
 | RB | 0.225 s (3/3) | 0.171 [0.146, 0.204] s | 20 of 20 | 0.98 | 2.75–2.75% | 0 of 60 |
 | SB | 0.211 s (3/3) | 0.156 [0.141, 0.182] s | 20 of 20 | 0.97 | 3.90–3.90% | 0 of 60 |
-| link-based | 0.152 s (3/3) | 0.183 [0.176, 0.190] s | 0 of 2 | – | 3.89–3.90% | 0 of 6 |
+| link-based | 0.152 s (3/3) | 0.174 [0.129, 0.193] s | 5 of 20 | – | 3.89–3.90% | 1 of 60 |
 
-Pairs (faster in how many): rb<sb 0, rb<link 2, sb<link 2
+Pairs (faster in how many): rb<sb 6, rb<link 8, sb<link 12
 Lead: rb vs sb → tie, rb vs link → tie, sb vs link → tie
 
-## Cooja, t_dense_24n/R1_light (pairs over 2 complete numberings)
+## Cooja, t_dense_24n/R1_light (pairs over 20 complete numberings)
 
 Model wait per relay hop, published vs median over numberings: RB 11.6 vs 8.7, SB 9.5 vs 8.9 slots.
 
@@ -65,12 +65,12 @@ Model wait per relay hop, published vs median over numberings: RB 11.6 vs 8.7, S
 |---|---|---|---|---|---|---|
 | RB | 0.243 s (1/3) | 0.216 [0.204, 0.241] s | 17 of 20 | 0.50 | 2.74–2.76% | 27 of 60 | no healthy run in numbering(s) 15 |
 | SB | 0.189 s (3/3) | 0.190 [0.178, 0.212] s | 9 of 20 | 0.63 | 3.80–3.95% | 0 of 60 |
-| link-based | 0.215 s (3/3) | 0.183 [0.176, 0.189] s | 2 of 2 | – | 3.95–4.00% | 0 of 6 |
+| link-based | 0.215 s (3/3) | 0.192 [0.180, 0.238] s | 17 of 20 | – | 3.80–4.02% | 0 of 60 |
 
-Pairs (faster in how many): rb<sb 0, rb<link 0, sb<link 1
-Lead: rb vs sb → tie, rb vs link → tie, sb vs link → tie
+Pairs (faster in how many): rb<sb 1, rb<link 2, sb<link 15
+Lead: rb vs sb → sb, rb vs link → link, sb vs link → tie
 
-## Cooja, t_deep_20n/R1_light (pairs over 1 complete numberings)
+## Cooja, t_deep_20n/R1_light (pairs over 20 complete numberings)
 
 Model wait per relay hop, published vs median over numberings: RB 15.1 vs 8.5, SB 14.5 vs 8.2 slots.
 
@@ -78,8 +78,8 @@ Model wait per relay hop, published vs median over numberings: RB 15.1 vs 8.5, S
 |---|---|---|---|---|---|---|
 | RB | 0.504 s (3/3) | 0.326 [0.269, 0.378] s | 20 of 20 | 0.98 | 2.76–2.76% | 2 of 60 |
 | SB | 0.470 s (3/3) | 0.312 [0.268, 0.360] s | 20 of 20 | 0.96 | 4.19–4.30% | 8 of 60 |
-| link-based | 0.299 s (3/3) | 0.359 [0.359, 0.359] s | 0 of 1 | – | 4.20–4.20% | 0 of 3 |
+| link-based | 0.299 s (3/3) | 0.340 [0.287, 0.377] s | 4 of 20 | – | 4.19–4.30% | 15 of 60 |
 
-Pairs (faster in how many): rb<sb 0, rb<link 0, sb<link 0
+Pairs (faster in how many): rb<sb 8, rb<link 11, sb<link 14
 Lead: rb vs sb → tie, rb vs link → tie, sb vs link → tie
 

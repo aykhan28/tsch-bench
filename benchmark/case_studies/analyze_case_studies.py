@@ -22,6 +22,10 @@ Two predictors are evaluated; both are fixed in docs/CASE_STUDIES_VALIDATION.md 
       leave-one-scheduler-out (LOSO).
 Collapse rule: --rule v2 (default, v1.6, docs/METRIC_REVISION_V1_6.md) or --rule v1 (the v1.5 model).
 Outputs: benchmark/case_studies/results/case_studies.json, tables.md, translator_model.json (for the web page).
+
+Seed-count check (docs/SEEDS30_CRITICAL_CELLS.md): --results-dir points at another benchmark/results tree,
+--src-seeds / --cooja-seeds choose the seeds (e.g. 3001-3030), --skip-msf leaves out the MSF case study.
+Defaults reproduce the published v1.6 run.
 """
 import argparse
 import csv
@@ -45,6 +49,9 @@ from harness.kpi import _module       # noqa: E402
 OUT = os.path.join(HERE, "results")
 RULE = "v2"            # collapse rule the models are fitted and scored on; set in main() from --rule
 SC = json.load(open(os.path.join(BENCH, "scenarios", "tree16_v3.json")))
+RESULTS = os.path.join(BENCH, "results")   # --results-dir
+SRC_SEEDS = list(SC["seeds"]["list"])      # --src-seeds (6TiSCH)
+COOJA_SEEDS = list(SC["seeds"]["list"])    # --cooja-seeds
 PROFILES = ["R1_light", "R2_mod", "R3_heavy"]
 BENCH_SUBS = ["minimal", "orchestra", "orchestra_sender", "orchestra_link", "dedicated_static"]
 CASE_SUBS = ["msf", "msf_l101"]          # 6TiSCH only (benchmark/case_studies/run_msf.py)
@@ -57,7 +64,7 @@ B_CAL = 400
 # ------------------------------------------------------------------ data
 def sixtisch_records(sub):
     """Harness run records (6TiSCH) of one submission: {(profile, seed): kpi}."""
-    p = (os.path.join(BENCH, "results", SC["id"], sub, "runs.jsonl") if sub in BENCH_SUBS
+    p = (os.path.join(RESULTS, SC["id"], sub, "runs.jsonl") if sub in BENCH_SUBS
          else os.path.join(HERE, "results", sub, "runs.jsonl"))
     out = {}
     for line in open(p):
@@ -74,8 +81,8 @@ def sixtisch_runs(sub):
     out = {}
     for pr in PROFILES:
         L = []
-        for s in SC["seeds"]["list"]:
-            d = os.path.join(BENCH, "results", "runs", SC["id"], sub, "6tisch", pr, "seed_%d" % s)
+        for s in SRC_SEEDS:
+            d = os.path.join(RESULTS, "runs", SC["id"], sub, "6tisch", pr, "seed_%d" % s)
             p = a3.parse("6tisch", d)
             if p is None:
                 continue
@@ -99,9 +106,9 @@ def sixtisch_runs(sub):
 
 def cooja_runs(sub):
     out = {pr: [] for pr in PROFILES}
-    for line in open(os.path.join(BENCH, "results", SC["id"], sub, "runs.jsonl")):
+    for line in open(os.path.join(RESULTS, SC["id"], sub, "runs.jsonl")):
         r = json.loads(line)
-        if r["sim"] == "cooja" and r.get("kpi"):
+        if r["sim"] == "cooja" and r.get("kpi") and r["seed"] in COOJA_SEEDS:
             k = dict(r["kpi"], seed=r["seed"])
             k["collapse"] = int(k["state"] != "healthy") if RULE == "v2" else k.get("collapse_v1", k["collapse"])
             out[r["profile"]].append(k)
@@ -207,13 +214,26 @@ def apply_rule(R):
     v4.mode_primary = lambda d: d["_collapse_v2"] if "_collapse_v2" in d else orig(d)
 
 
+def seed_range(txt):
+    lo, _, hi = txt.partition("-")
+    return list(range(int(lo), int(hi or lo) + 1))
+
+
 def main():
-    global OUT, RULE
+    global OUT, RULE, RESULTS, SRC_SEEDS, COOJA_SEEDS, CASE_SUBS
     ap = argparse.ArgumentParser()
     ap.add_argument("--rule", choices=["v1", "v2"], default="v2", help="collapse rule (v2 = docs/METRIC_REVISION_V1_5.md)")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--results-dir", default=RESULTS, help="benchmark results tree with runs.jsonl and raw 6TiSCH runs")
+    ap.add_argument("--src-seeds", type=seed_range, help="6TiSCH seeds, e.g. 3001-3030 (default: scenario list)")
+    ap.add_argument("--cooja-seeds", type=seed_range, help="Cooja seeds, e.g. 3001-3030 (default: scenario list)")
+    ap.add_argument("--skip-msf", action="store_true", help="leave out the MSF case study (no raw MSF runs needed)")
     a = ap.parse_args()
-    RULE, OUT = a.rule, a.out
+    RULE, OUT, RESULTS = a.rule, a.out, a.results_dir
+    SRC_SEEDS = a.src_seeds or SRC_SEEDS
+    COOJA_SEEDS = a.cooja_seeds or COOJA_SEEDS
+    if a.skip_msf:
+        CASE_SUBS = []
     os.makedirs(OUT, exist_ok=True)
     R = v4.load()
     apply_rule(R)
@@ -269,7 +289,7 @@ def main():
             if s in coo:
                 obs = coo[s][pr]
                 k = int(sum(d["collapse"] for d in obs))
-                cell["cooja"] = {"n": len(obs), "k": k, "median": {m: float(np.median([d[m] for d in obs]))
+                cell["cooja"] = {"n": len(obs), "k": k, "median": {m: float(np.median([d[m] for d in obs if d[m] is not None]))
                                                                     for m in METRICS}}
                 cell["brier"] = float(np.mean([(cell["p_collapse"]["mean"] - d["collapse"]) ** 2 for d in obs]))
                 for meth in ("m1", "m2", "naive"):
@@ -280,7 +300,7 @@ def main():
                     cell[meth][m].pop("_S")
             res["cells"]["%s/%s" % (s, pr)] = cell
             print("%-17s %-9s c=%+6.2f p=%.2f%s" % (s, pr, c, cell["p_collapse"]["mean"],
-                  "" if s not in coo else "  cooja k=%d/10" % cell["cooja"]["k"]), flush=True)
+                  "" if s not in coo else "  cooja k=%d/%d" % (cell["cooja"]["k"], cell["cooja"]["n"])), flush=True)
 
     # ---- aggregate accuracy per scheduler and method (held-out schedulers only for the headline)
     agg = {}
@@ -294,7 +314,8 @@ def main():
                                                             for pr in PROFILES]))} for m in METRICS}
             a[meth]["cspa"] = float(np.mean([a[meth][m]["cov"] for m in METRICS]))
         a["p_abs_err"] = float(np.mean([abs(res["cells"]["%s/%s" % (s, pr)]["p_collapse"]["mean"] -
-                                            res["cells"]["%s/%s" % (s, pr)]["cooja"]["k"] / 10) for pr in PROFILES]))
+                                            res["cells"]["%s/%s" % (s, pr)]["cooja"]["k"] /
+                                            res["cells"]["%s/%s" % (s, pr)]["cooja"]["n"]) for pr in PROFILES]))
         a["brier"] = float(np.mean([res["cells"]["%s/%s" % (s, pr)]["brier"] for pr in PROFILES]))
         agg[s] = a
     res["agg"] = agg

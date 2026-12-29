@@ -82,10 +82,45 @@ is not used anywhere else.
 > simulators: the 6TiSCH Simulator port of the receiver-based rule used a different hash, which accounts for its
 > 1.6× latency gap to Cooja.
 
+## Beyond Cooja and tree16 (2026-12-29) `[VERIFIED]`
+
+Same 20 numberings (plus the published one) and 3 seeds per numbering, scored with the v2 rule; the lead rule
+(faster in at least 17 of 20 numberings) was fixed before these runs. Full tables:
+`benchmark/case_studies/results/numbering_more.md`.
+
+**6TiSCH Simulator, tree16_v3, R1–R3 (756 runs).** With the Contiki-NG hash ported into the 6TiSCH Orchestra
+(`numbering_6tisch/`), the effect is the same as in Cooja: the published numbering is slower than 18, 20 and 20 of 20
+numberings for RB and 20 of 20 in every profile for SB; link-based is barely affected (2–3 of 20); DC does not move.
+Per numbering, 6TiSCH and Cooja latencies rank the numberings alike (Spearman 0.63–0.97; 0.85 or more in all but RB R3). With the 6TiSCH port's
+own hash (SAX, as published) the effect is reversed: the published numbering is the fastest RB numbering (0–1 of 20
+faster), and three numberings (1, 13, 15) give no healthy run in any seed or profile. The published 6TiSCH RB result is
+therefore also a numbering draw, in the other direction; why those three numberings fail was not investigated.
+Lead rule: SB ahead of both RB variants in every profile; SB vs link-based a tie in R1 (16/20), SB ahead in R2 and R3
+(17/20).
+
+**Cooja, generalization topologies, R1_light and R3_heavy (738 runs).** Published numbering slower than how many
+of 20 numberings (R1 / R3):
+
+| Topology | RB | SB | link-based | wait model Spearman (RB, SB) |
+|---|---|---|---|---|
+| T_small_10n | 20 / 18 | 20 / 20 | 5 / 5 | 0.92–0.99 |
+| T_deep_20n | 20 / 20 | 20 / 20 | 4 / 4 | 0.89–0.98 |
+| T_dense_24n | 17 / – (published collapses in all 3 R3 runs) | 9 / 8 | 17 / 17 | 0.50–0.63 |
+
+- The effect holds on the two tree-like topologies for RB and SB, in both profiles. On T_deep_20n the median over
+  numberings is about a third faster than the published value (RB 0.50 → 0.33 s in R1).
+- It does not hold for SB on T_dense_24n, where the wait model itself predicts almost no difference (published 9.5
+  against 8.9 slots median), and there link-based is the variant hit (17 of 20). In T_dense_24n RB, 27 of 60 (R1) and
+  31 of 60 (R3) runs collapse from the `rpl_ns` bug in every numbering, so the RB comparison there is weak.
+- DC is unchanged within a variant in every cell (largest spread SB T_dense_24n R3, 3.81–4.49%).
+- Lead rule: on T_small_10n and T_deep_20n every pair is a tie, except SB ahead of RB on T_small_10n R3. On
+  T_dense_24n SB and link-based are ahead of RB, and tie with each other. So outside tree16 the numbering-robust
+  ranking separates the Orchestra variants less than the published single numbering suggests.
+
 ## Not covered
 
-- Cooja only. The 6TiSCH Simulator and TSCH-Sim ports were not run over numberings.
-- One topology (tree16_v3); the generalization topologies were not run over numberings.
+- TSCH-Sim was not run over numberings. The 6TiSCH Simulator and the generalization topologies are covered in the
+  next section; T_dense_24n and T_deep_20n only in R1_light and R3_heavy.
 - 3 seeds per numbering. In R1 the median seed range within a numbering (RB 0.017 s, SB 0.006 s, link-based
   0.011 s) is about a quarter of the p10–p90 spread between numberings (0.084, 0.024, 0.042 s), so per-numbering
   medians still carry some seed noise.

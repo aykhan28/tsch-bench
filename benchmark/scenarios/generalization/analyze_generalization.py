@@ -41,6 +41,7 @@ MNAME = {"pdr": "PDR", "lat_s": "Latency", "dc": "Duty cycle", "ctrl_rate": "Con
 TRF = {"logit": (lambda y: np.log(np.clip(y, 1e-4, 1 - 1e-4) / (1 - np.clip(y, 1e-4, 1 - 1e-4))), lambda z: 1 / (1 + np.exp(-z))),
        "log": (lambda y: np.log(np.maximum(y, 1e-3)), np.exp)}
 TM = json.load(open(os.path.join(BENCH, "case_studies", "results", "translator_model.json")))
+GEN_SEEDS = json.load(open(scenario_path(TOPOS[0])))["seeds"]["list"]
 RULE = TM.get("rule", "v1")     # the zero-shot part scores on the rule the frozen model was fitted on
 
 
@@ -449,7 +450,7 @@ def figure(res):
     ax.set_ylabel("|pred. median / Cooja healthy median − 1| [%]", fontsize=8, color=INK2)
     ax.legend(fontsize=8, frameon=False)
     ax.set_title("(e) Healthy-mode median error, all 3 topologies", fontsize=9.5, color=INK, loc="left")
-    fig.text(0.01, 0.005, "Cooja/Contiki-NG = high-fidelity reference simulator. New topologies: 5 seeds (4001–4005), R1_light and R3_heavy; "
+    fig.text(0.01, 0.005, "Cooja/Contiki-NG = high-fidelity reference simulator. New topologies: %d seeds (%d–%d), R1_light and R3_heavy; " % (len(GEN_SEEDS), GEN_SEEDS[0], GEN_SEEDS[-1]) +
              "tree16_v3: 10 seeds. M2 and V4-C1 frozen from benchmark/case_studies/results/translator_model.json (fitted on tree16_v3 only). "
              "docs/GENERALIZATION_RESULTS.md", fontsize=7, color=INK2)
     fig.savefig(FIG, dpi=300, bbox_inches="tight", facecolor="white")

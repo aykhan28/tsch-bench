@@ -10,6 +10,7 @@ benchmark/case_studies/results/<dir>/<scenario>/<id>/runs.jsonl
 import argparse
 import json
 import os
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -37,13 +38,23 @@ def main():
     sc = load("scenario", a.scenario)
     sub = json.load(open(os.path.join(HERE, a.dir, a.submission, "submission.json")))
     jsonschema.validate(sub, json.load(open(os.path.join(BENCH, "schemas", "submission.schema.json"))))
-    jobs = [(RunSpec(sc, pr, s, sub, os.path.join(BENCH, "results", "runs", sc["id"], sub["id"], a.sim, pr, "seed_%d" % s)), a.sim)
-            for pr in a.profiles for s in sc["seeds"]["list"][:a.seeds]]
-    with ThreadPoolExecutor(a.jobs) as ex:
-        recs = list(ex.map(one, jobs))
     res = os.path.join(HERE, "results", a.dir, sc["id"], sub["id"])
     os.makedirs(res, exist_ok=True)
     path = os.path.join(res, "runs.jsonl")
+    # a run with a committed record that has KPIs is not run or parsed again (its raw output may have been pruned);
+    # a run without one is run from scratch (an earlier attempt may have been cut short, e.g. by a full disk)
+    good = {(r["sim"], r["profile"], r["seed"]) for r in map(json.loads, open(path)) if r.get("kpi")} if os.path.exists(path) else set()
+    jobs = []
+    for pr in a.profiles:
+        for s in sc["seeds"]["list"][:a.seeds]:
+            if (a.sim, pr, s) in good:
+                continue
+            out = os.path.join(BENCH, "results", "runs", sc["id"], sub["id"], a.sim, pr, "seed_%d" % s)
+            if os.path.isdir(out):
+                shutil.rmtree(out)
+            jobs.append((RunSpec(sc, pr, s, sub, out), a.sim))
+    with ThreadPoolExecutor(a.jobs) as ex:
+        recs = list(ex.map(one, jobs))
     done = {(r["sim"], r["profile"], r["seed"]) for r in recs}
     keep = [r for r in map(json.loads, open(path)) if (r["sim"], r["profile"], r["seed"]) not in done] if os.path.exists(path) else []
     with open(path, "w") as f:

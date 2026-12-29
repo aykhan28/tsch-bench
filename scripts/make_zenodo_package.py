@@ -102,7 +102,13 @@ def main():
             except Exception as e:  # noqa: BLE001
                 bad.append((k, "parse error: %s" % e))
                 continue
-            diffs = [m for m in pub[k]["kpi"] if not same(kpi.get(m), pub[k]["kpi"][m], 0.0)]
+            pk = pub[k]["kpi"]
+            if "state" not in pk:   # v1-format record (before v1.5): its "collapse" is the v1 verdict
+                diffs = [m for m in pk if m != "collapse" and not same(kpi.get(m), pk[m], 0.0)]
+                if not same(kpi.get("collapse_v1"), pk.get("collapse"), 0.0):
+                    diffs.append("collapse")
+            else:
+                diffs = [m for m in pk if not same(kpi.get(m), pk[m], 0.0)]
             if diffs:
                 bad.append((k, "KPIs differ: " + ", ".join(diffs)))
                 continue

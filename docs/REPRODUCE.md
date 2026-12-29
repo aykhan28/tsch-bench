@@ -32,14 +32,14 @@ deleted).
 
 ## Tiers
 
-| Tier | What runs | Runs | Wall clock on 4 vCPU |
+| Tier | What runs | Runs | Wall clock measured here (4 vCPU, shared with other jobs) |
 |---|---|---|---|
-| `smoke` | tree16_v3, all five schedulers, R1_light, first seed, Cooja + 6TiSCH + TSCH-Sim | 15 | ~3 min |
-| `tree16` | tree16_v3, 5 schedulers × 3 profiles × 10 seeds × 3 simulators | 450 | ~1.5 h |
-| `generalization` | 3 topologies × 3 schedulers × 2 profiles × 5 seeds × 3 simulators | 270 | ~1.5 h |
-| `msf` | MSF and MSF with L = 101 on tree16_v3, 6TiSCH Simulator only | 60 | ~15 min |
-| `analysis` | case studies, generalization analysis, leaderboard (needs the raw runs of the tiers above) | — | ~10 min |
-| `all` | `tree16` + `generalization` + `msf` + `analysis` | 780 | ~3.5 h |
+| `smoke` | tree16_v3, all five schedulers, R1_light, first seed, Cooja + 6TiSCH + TSCH-Sim | 15 | 3–5 min |
+| `tree16` | tree16_v3, 5 schedulers × 3 profiles × 10 seeds × 3 simulators | 450 | 1 h 48 min |
+| `generalization` | 3 topologies × 3 schedulers × 2 profiles × 5 seeds × 3 simulators | 270 | not measured |
+| `msf` | MSF and MSF with L = 101 on tree16_v3, 6TiSCH Simulator only | 60 | 6 min |
+| `analysis` | case studies, generalization analysis, leaderboard (needs the raw runs of the tiers above) | — | not measured |
+| `all` | `tree16` + `generalization` + `msf` + `analysis` | 780 | not measured |
 
 ## Output
 
@@ -62,8 +62,11 @@ equality; wall-clock time is ignored). The script exits with code 1 if any recor
 | Check | Result |
 |---|---|
 | `smoke`, native (Ubuntu 24.04, OpenJDK 25.0.5, Python 3.12, numpy 2.5.3) | 15 / 15 records identical |
-| `smoke`, Docker image built from `docker/Dockerfile` | see `docs/REPRODUCE_CHECK.md` |
-| larger tiers | see `docs/REPRODUCE_CHECK.md` |
+| `smoke`, Docker image built from `docker/Dockerfile` | 15 / 15 records identical |
+| `tree16`, Docker | 450 / 450 records and 5 / 5 `scores.json` identical |
+| `msf`, Docker | 60 / 60 identical on every KPI of the (pre-v1.5) published records |
+
+Details: [`REPRODUCE_CHECK.md`](REPRODUCE_CHECK.md).
 
 ## Not covered
 

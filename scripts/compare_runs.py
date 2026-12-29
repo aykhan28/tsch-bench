@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--no-scores", action="store_true", help="skip scores.json (subset runs)")
     a = ap.parse_args()
     pub, new = records(a.published), records(a.regenerated)
-    ident, diff, missing, failed = [], [], [], []
+    ident, diff, missing, failed, oldfmt = [], [], [], [], []
     for k, r in sorted(new.items()):
         if not r.get("kpi"):
             failed.append(k)
@@ -61,8 +61,15 @@ def main():
             missing.append(k)
             continue
         p = pub[k]
-        dk = [m for m in sorted(set(r["kpi"]) | set(p.get("kpi") or {}))
-              if m not in IGNORE and not same(r["kpi"].get(m), (p.get("kpi") or {}).get(m), a.rtol)]
+        pk = p.get("kpi") or {}
+        dk = [m for m in sorted(set(r["kpi"]) | set(pk))
+              if m not in IGNORE and not same(r["kpi"].get(m), pk.get(m), a.rtol)]
+        if dk and "state" not in pk and "state" in r["kpi"]:
+            # published record predates the v2 rule (v1.5): compare the KPIs it has; its "collapse" is the v1 verdict
+            shared = [m for m in sorted(pk) if m not in IGNORE and m != "collapse" and not same(r["kpi"].get(m), pk[m], a.rtol)]
+            if not shared and same(r["kpi"].get("collapse_v1"), pk.get("collapse"), 0.0):
+                oldfmt.append((k, []))
+                continue
         (diff if dk else ident).append((k, dk))
     # derived scores
     sdiff, schecked = [], 0
@@ -77,6 +84,7 @@ def main():
              "| | count |", "|---|---|",
              "| run records regenerated | %d |" % len(new),
              "| identical to the published record (all KPIs%s) | %d |" % (", rtol %g" % a.rtol if a.rtol else ", exact", len(ident)),
+             "| identical on every KPI of a v1-format published record (no v2 fields; its collapse = v1 verdict) | %d |" % len(oldfmt),
              "| different | %d |" % len(diff),
              "| no published record with that key (new seeds or cells) | %d |" % len(missing),
              "| run failed / no KPIs | %d |" % len(failed),
@@ -92,7 +100,7 @@ def main():
     print(rep)
     if a.out:
         open(a.out, "w").write(rep)
-        json.dump({"identical": len(ident), "different": [list(k) + [dk] for k, dk in diff],
+        json.dump({"identical": len(ident), "identical_v1_format": len(oldfmt), "different": [list(k) + [dk] for k, dk in diff],
                    "missing": [list(k) for k in missing], "failed": [list(k) for k in failed],
                    "scores_different": sdiff, "scores_compared": schecked},
                   open(os.path.splitext(a.out)[0] + ".json", "w"), indent=1)

@@ -50,6 +50,8 @@ Per-metric tables: [`results_m2_pi/seeds10/`](../benchmark/case_studies/results_
 - **Orchestra RB latency is not fixed by either variant** (coverage 0.00 in all six runs). The LOO interval widens from
   [0.175, 0.205] s to [0.138, 0.246] s (R1, 30 seeds); the Cooja runs are at 0.30–0.36 s.
 - The price is wider intervals for every scheduler, about 2× on average.
+- With the receiver hash of the RB port changed to Contiki-NG's (§3a), the LOO pool also covers Orchestra RB latency
+  (CSPA 1.00).
 
 ## 3. Why Orchestra RB latency cannot be covered `[VERIFIED]` / `[INFERRED]`
 
@@ -70,9 +72,40 @@ Where the offset comes from `[VERIFIED]`: median node latency by hop count, seed
 
 The first hop costs the same; every further hop costs about 0.14 s in Cooja (close to the expected wait for the
 next receiver's cell in a 17-slot unicast slotframe of 10 ms slots) but only about 0.04–0.05 s in the RB port. The SB port
-does not show this. `[HYPOTHESIS]` One of the deviations declared for the RB port in `submission.json` lets a relayed
-packet leave in the same slotframe more often than in Contiki-NG: the receiver hash (slot = 1 + h mod 16 instead of
-h mod 17), the TX cell installed on demand, or the slot-priority rule. Not tested.
+does not show this. The cause is the receiver hash of the port (§3a).
+
+### 3a. Cause found and tested: the receiver hash of the port `[VERIFIED]`
+
+In Contiki-NG the RB unicast cell of a receiver is `ORCHESTRA_LINKADDR_HASH(addr) % 17`, and the hash is the last byte
+of the link-layer address, i.e. the Cooja node id. In tree16_v3 node ids grow with depth, so a relay that received in its
+own slot waits for its parent's (smaller) slot: on average **11.9 slots** per relay hop (computed from the topology). The
+published port uses the MSF SAX hash instead (`slot = 1 + h mod 16`), which gives **5.5 slots** per relay hop on the same
+tree (computed from the port's cells in the 6TiSCH log). That matches the measured per-hop costs above (≈ 0.14 s vs
+≈ 0.04–0.05 s).
+
+Test: [`benchmark/case_studies/rb_port_contiki_hash/`](../benchmark/case_studies/rb_port_contiki_hash/) is the same
+port with Contiki-NG's hash (`slot = (mote id + 1) mod 17`, channel offset `hash mod 2 + 2`). 30 new 6TiSCH runs
+(R1–R3, seeds 3001–3010, all healthy):
+
+| Profile | median latency: published port | port with Contiki hash | Cooja (native) | DC: port / Contiki-hash port / Cooja |
+|---|---|---|---|---|
+| R1_light | 0.194 s | 0.349 s | 0.316 s | 2.12% / 2.12% / 2.76% |
+| R2_mod | 0.221 s | 0.380 s | 0.336 s | 2.13% / 2.13% / 2.76% |
+| R3_heavy | 0.229 s | 0.408 s | 0.346 s | 2.14% / 2.14% / 2.77% |
+
+The Cooja/6TiSCH latency ratio goes from about 1.6 to 0.85–0.91 (SB and link-based: 0.95). The DC gap is unchanged.
+
+M2 with this port as the RB source (10 seeds, [`results_m2_pi/seeds10_rb_contiki_hash/`](../benchmark/case_studies/results_m2_pi/seeds10_rb_contiki_hash/m2_pi_variants.md)):
+
+| Held out | v1.6 intervals | LOO pool | random intercept |
+|---|---|---|---|
+| Orchestra RB: CSPA (latency coverage) | 0.66 (0.63) | **1.00 (1.00)** | 0.67 (0.70) |
+| Static reference: CSPA | 0.50 | 0.95 | 1.00 |
+| Minimal / SB / link-based: CSPA | 0.96 / 1.00 / 0.99 | 0.97 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 |
+
+With the hash fixed and the LOO pool, every held-out scheduler is at 0.95 or above. (With the v1.6 intervals the
+static reference drops from 0.75 to 0.50, because the RB cells now pull the control-rate calibration; the LOO pool
+absorbs that.)
 
 Checked and ruled out `[VERIFIED]`: the Contiki-NG `rpl_ns` bug (#3354). With the fix of #3355 (commit 0ed144530)
 applied to the pinned Contiki-NG, all 30 tree16_v3 Orchestra RB Cooja runs (3 profiles × seeds 3001–3010) are identical
@@ -83,8 +116,11 @@ in every KPI to the published runs, so the RB latency offset is not caused by th
 - Use the scheduler-level LOO residual pool for the translator's intervals. It has no tuning parameter and no
   distributional assumption, it works with 10 seeds, it fixes the DC misses and lowers the mean interval score; the
   intervals become about 2–3× wider.
+- Change the published Orchestra RB port to Contiki-NG's receiver hash (§3a). This removes a declared deviation; it
+  needs a rerun of the RB 6TiSCH cells on all topologies and changes the RB CSCS values on the leaderboard. Not done
+  here; for the author to decide.
 - State on the translator page that it covers schedulers whose 6TiSCH implementation behaves like their Contiki-NG
-  implementation, and that Orchestra RB's port is a known exception in latency (×1.6).
+  implementation.
 - A port-conformance check (same scenario, compare per-link slot timing between the port and the native firmware)
   would catch such cases before they reach the calibration. Not done.
 - Not changed: `analyze_case_studies.py`, `translator_model.json`, the site. Adopting the LOO pool means adding the

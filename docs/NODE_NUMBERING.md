@@ -38,6 +38,39 @@ is healthy. Order with the leaderboard key (PDR at 1%, `RANK_STABILITY.md`):
 - Minimal and the static reference do not use the hash. Minimal stays last under every numbering.
 - Real deployments have arbitrary addresses, so neither the published numbering nor the reversed one is "the" result.
 
+## Random permutations `[VERIFIED]`
+
+To see where the published numbering sits among arbitrary ones, 10 random permutations of the node ids 1–16 were
+drawn before any run (`make_perm_variants.py`, `random.Random(20261229 + k)`, listed in `results/perms.json`), and the
+hash became P(id) (HASH2 = P(a1) + 264·P(a2)). Orchestra RB, SB and link-based, R1_light, seeds 3001–3003:
+90 new Cooja runs, 88 healthy (permutation 8 RB seed 3001 collapsed at PDR 0.79; permutation 3 link-based seed 3002
+did not form, 7 of 15 joined). Healthy median latency over the 3 seeds:
+
+| Scheduler | published numbering | min / median / max over 10 permutations | published rank (1 = fastest of 11) |
+|---|---|---|---|
+| Orchestra RB | 0.315 s | 0.208 / 0.246 / 0.299 s | 11 |
+| Orchestra SB | 0.268 s | 0.201 / 0.217 / 0.229 s | 11 |
+| Orchestra link-based | 0.212 s | 0.199 / 0.234 / 0.253 s | 2 |
+
+- For RB and SB the published numbering is slower than every one of the 10 random numberings; for link-based it is
+  among the fastest. The published latencies are therefore not typical of arbitrary addresses.
+- Order of the three variants (leaderboard key, PDR at 1%): SB > link-based > RB in 6 of 10, SB > RB > link-based
+  in 3, and the published order link-based > SB > RB in 1. SB is faster than link-based in 9 of 10 and than RB in
+  10 of 10.
+- Healthy median DC is unchanged under every permutation (RB 2.76%, SB and link-based 4.24%).
+- Limits: 3 seeds per permutation, one profile, one topology, Cooja only. The 2 unhealthy runs are single events;
+  they are counted in the order key (healthy share first) but change no pairwise latency count.
+
+Reproduce:
+
+```bash
+python3 benchmark/case_studies/make_perm_variants.py
+for k in 0 1 2 3 4 5 6 7 8 9; do for s in rb sb link; do
+  python3 benchmark/case_studies/run_cooja_variant.py --submission ${s}_hash_perm$k --profiles R1_light --seeds 3
+done; done
+python3 benchmark/case_studies/perm_analysis.py      # -> benchmark/case_studies/results/perm.{json,md}
+```
+
 ## What this means `[PROPOSED]`
 
 - Report Orchestra latencies as a distribution over node numberings: e.g. draw a random permutation of the node ids
@@ -45,8 +78,8 @@ is healthy. Order with the leaderboard key (PDR at 1%, `RANK_STABILITY.md`):
   numberings.
 - The same applies to the 6TiSCH Simulator port and to TSCH-Sim: each simulator's address-to-slot mapping has to match
   Contiki-NG's for a cross-simulator comparison of these rules (`M2_SCHEDULER_VARIANCE.md` §3a).
-- Not done: random permutations per seed, the generalization topologies, the 6TiSCH Simulator and TSCH-Sim under the
-  same variants. The leaderboard is unchanged.
+- Not done: the generalization topologies, the R2/R3 profiles over random numberings, the 6TiSCH Simulator and
+  TSCH-Sim under the same variants. The leaderboard is unchanged.
 
 ## Reproduce
 

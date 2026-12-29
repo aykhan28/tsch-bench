@@ -69,6 +69,15 @@ def gen():
                 out = os.path.join(HERE, "numbering_gen", d["id"])
                 os.makedirs(out, exist_ok=True)
                 json.dump(d, open(os.path.join(out, "submission.json"), "w"), indent=1)
+        for s, base in (("rb", "orchestra"), ("sb", "orchestra_sender"), ("link", "orchestra_link")):
+            d = json.load(open(os.path.join(BENCH, "submissions", base, "submission.json")))   # published numbering
+            d["id"] = "%s_hash_n%d_permid" % (s, n)
+            d["name"] += " (published numbering, case-study copy)"
+            for sim in ("6tisch", "tschsim"):
+                d["adapters"][sim] = {"fidelity": "unavailable"}
+            out = os.path.join(HERE, "numbering_gen", d["id"])
+            os.makedirs(out, exist_ok=True)
+            json.dump(d, open(os.path.join(out, "submission.json"), "w"), indent=1)
         json.dump({"seed": "20261229 + 1000 * N + k", "perms": perms},
                   open(os.path.join(HERE, "results", "perms_n%d.json" % n), "w"), indent=1)
 

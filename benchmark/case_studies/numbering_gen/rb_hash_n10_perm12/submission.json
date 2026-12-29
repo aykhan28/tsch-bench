@@ -1,0 +1,66 @@
+{
+ "schema_version": "0.1",
+ "id": "rb_hash_n10_perm12",
+ "name": "Orchestra (receiver-based, RPL non-storing rule set) \u2014 Contiki-NG address hash: random permutation 12 of 10 ids (experiment)",
+ "version": "contiki-ng-builtin",
+ "category": "autonomous",
+ "authors": [
+  "Duquennoy, Al Nahas, Landsiedel, Watteyne (SenSys 2015)"
+ ],
+ "references": [
+  "doi:10.1145/2809695.2809714"
+ ],
+ "description": "Autonomous multi-slotframe schedule from local RPL state: EB slotframe (397), receiver-based unicast slotframe (17, hash of receiver address), common shared slotframe (31).",
+ "slotframes": [
+  {
+   "handle": 0,
+   "length": 397,
+   "purpose": "EB per time source",
+   "cell_options": "TX own / RX time source"
+  },
+  {
+   "handle": 1,
+   "length": 17,
+   "purpose": "unicast per neighbor, receiver-based (rpl_ns rule)",
+   "cell_options": "RX own hash slot / TX|SHARED at neighbor hash slot"
+  },
+  {
+   "handle": 2,
+   "length": 31,
+   "purpose": "default common (broadcast, DIO/DIS, rest)",
+   "cell_options": "TX|RX|SHARED"
+  }
+ ],
+ "requires": {
+  "routing": "RPL (non-storing)",
+  "sixp": false
+ },
+ "adapters": {
+  "6tisch": {
+   "fidelity": "unavailable"
+  },
+  "tschsim": {
+   "fidelity": "unavailable"
+  },
+  "cooja": {
+   "fidelity": "native",
+   "modules": [
+    "os/services/orchestra"
+   ],
+   "defines": {
+    "TSCH_SCHEDULE_CONF_WITH_6TISCH_MINIMAL": 0,
+    "ORCHESTRA_CONF_EBSF_PERIOD": 397,
+    "ORCHESTRA_CONF_UNICAST_PERIOD": 17,
+    "ORCHESTRA_CONF_COMMON_SHARED_PERIOD": 31
+   },
+   "source": "repos/contiki-ng/os/services/orchestra/ (default rules: eb_per_time_source, unicast_per_neighbor_rpl_ns, default_common; orchestra-conf.h:49-51)",
+   "deviations": [
+    "ORCHESTRA_CONF_LINKADDR_HASH = P(last address byte), P = permutation 12 of ids 1..10: [5, 4, 7, 1, 10, 2, 8, 3, 6, 9]"
+   ],
+   "conf_lines": [
+    "#define ORCHESTRA_CONF_LINKADDR_HASH(addr) ((addr) != NULL ? ((const uint8_t[32]){0,5,4,7,1,10,2,8,3,6,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31})[(addr)->u8[LINKADDR_SIZE - 1] & 31] : -1)",
+    "#define ORCHESTRA_CONF_LINKADDR_HASH2(addr1, addr2) (((const uint8_t[32]){0,5,4,7,1,10,2,8,3,6,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31})[(addr1)->u8[LINKADDR_SIZE - 1] & 31] + 264 * ((const uint8_t[32]){0,5,4,7,1,10,2,8,3,6,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31})[(addr2)->u8[LINKADDR_SIZE - 1] & 31])"
+   ]
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "schema_version": "0.1",
+ "id": "sb_6t_perm8",
+ "name": "SB port, 6TiSCH Simulator, node numbering 8 (experiment)",
+ "version": "contiki-ng-builtin",
+ "category": "autonomous",
+ "authors": [
+  "Duquennoy, Al Nahas, Landsiedel, Watteyne (SenSys 2015)"
+ ],
+ "references": [
+  "doi:10.1145/2809695.2809714"
+ ],
+ "description": "Orchestra with the sender-based unicast_per_neighbor_rpl_storing rule: a node transmits in its own hashed slot, its parent listens in each child's slot. Needs RPL neighbour (child) knowledge.",
+ "slotframes": [
+  {
+   "handle": 0,
+   "length": 397,
+   "purpose": "EB per time source",
+   "cell_options": "TX own / RX time source"
+  },
+  {
+   "handle": 1,
+   "length": 17,
+   "purpose": "unicast, sender-based (rpl_storing rule)",
+   "cell_options": "TX|SHARED own slot / RX at each child's slot"
+  },
+  {
+   "handle": 2,
+   "length": 31,
+   "purpose": "default common",
+   "cell_options": "TX|RX|SHARED"
+  }
+ ],
+ "requires": {
+  "routing": "RPL storing mode (child set)",
+  "sixp": false
+ },
+ "adapters": {
+  "6tisch": {
+   "fidelity": "port",
+   "sf_class": "NumSbPerm8",
+   "plugin": "benchmark/case_studies/numbering_6tisch/sixtisch_perm_ports.py:SchedulingFunctionNumSbPerm8",
+   "settings": {
+    "tsch_slotframeLength": 31
+   },
+   "source": "benchmark/submissions/orchestra_sender/sixtisch_port.py + benchmark/adapters/sixtisch_sdk.py",
+   "deviations": [
+    "Non-storing RPL in the 6TiSCH Simulator: the parent learns its children from DAOs that a child unicasts to it naming it as parent (storing-mode RPL learns them the same way); children expire after 3 DAO periods (180 s).",
+    "No EB slotframe: EBs and DIOs use the Minimal cell of slotframe 0 (length 31) in the default_common role; slotframe 0 has priority over slotframe 1 on coincident slots.",
+    "Downward unicast uses the common cell (no downward data in the scenario).",
+    "Hash of the node with common id c taken as that of P(c), permutation 8 of results/perms.json."
+   ]
+  },
+  "tschsim": {
+   "fidelity": "unavailable"
+  },
+  "cooja": {
+   "fidelity": "unavailable"
+  }
+ }
+}

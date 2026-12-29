@@ -1,0 +1,62 @@
+{
+ "schema_version": "0.1",
+ "id": "link_6t_perm8",
+ "name": "link-based port, 6TiSCH Simulator, node numbering 8 (experiment)",
+ "version": "contiki-ng-builtin",
+ "category": "autonomous",
+ "authors": [
+  "Duquennoy, Al Nahas, Landsiedel, Watteyne (SenSys 2015)"
+ ],
+ "references": [
+  "doi:10.1145/2809695.2809714",
+  "ALICE: Kim et al., IPSN 2019, doi:10.1145/3302506.3310394"
+ ],
+ "description": "Orchestra with the unicast_per_neighbor_link_based rule: one cell per directed parent-child link at HASH2(from,to) = from + 264*to (mod 17), so different links of the same node do not share a slot. ALICE-inspired, without ALICE's per-slotframe rotation.",
+ "slotframes": [
+  {
+   "handle": 0,
+   "length": 397,
+   "purpose": "EB per time source",
+   "cell_options": "TX own / RX time source"
+  },
+  {
+   "handle": 1,
+   "length": 17,
+   "purpose": "unicast, link-based (HASH2 per directed link)",
+   "cell_options": "TX|SHARED to parent / RX from each child"
+  },
+  {
+   "handle": 2,
+   "length": 31,
+   "purpose": "default common",
+   "cell_options": "TX|RX|SHARED"
+  }
+ ],
+ "requires": {
+  "routing": "RPL storing mode (child set)",
+  "sixp": false
+ },
+ "adapters": {
+  "6tisch": {
+   "fidelity": "port",
+   "sf_class": "NumLinkPerm8",
+   "plugin": "benchmark/case_studies/numbering_6tisch/sixtisch_perm_ports.py:SchedulingFunctionNumLinkPerm8",
+   "settings": {
+    "tsch_slotframeLength": 31
+   },
+   "source": "benchmark/submissions/orchestra_link/sixtisch_port.py + benchmark/adapters/sixtisch_sdk.py",
+   "deviations": [
+    "Non-storing RPL in the 6TiSCH Simulator: the parent learns its children from DAOs that a child unicasts to it naming it as parent (storing-mode RPL learns them the same way); children expire after 3 DAO periods (180 s).",
+    "No EB slotframe: EBs and DIOs use the Minimal cell of slotframe 0 (length 31) in the default_common role; slotframe 0 has priority over slotframe 1 on coincident slots.",
+    "Downward unicast uses the common cell (no downward data in the scenario).",
+    "Hash of the node with common id c taken as that of P(c), permutation 8 of results/perms.json."
+   ]
+  },
+  "tschsim": {
+   "fidelity": "unavailable"
+  },
+  "cooja": {
+   "fidelity": "unavailable"
+  }
+ }
+}

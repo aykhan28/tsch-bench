@@ -66,3 +66,13 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 - From v1.5 on, TSCH-Sim runs use commit `20890b2be626343209f32ed8d425b25681384672` with `patches/tsch-sim-heap-fix.patch` applied (`git -C repos/tsch-sim apply ../../patches/tsch-sim-heap-fix.patch`). The patch fixes the timer queue in `heap.mjs`, which returned some timers late and lowered the offered load. Reported upstream as edi-riga/tsch-sim#37. Effect: `docs/METRIC_REVISION_V1_5.md` §4.
 - Contiki-NG and the 6TiSCH Simulator are unchanged at the commits above.
 
+## 6. TSCH-Sim pinned to the upstream fix (2026-12-29)
+
+- The maintainer confirmed edi-riga/tsch-sim#37 ("both are valid") and merged the fix as PR #38, merge commit
+  `52a55b2f1d96cce42d69258528e4bd79aa179978` (2026-12-29). Its only source change against `20890b2` is `source/heap.mjs`.
+- TSCH-Sim is now pinned to `52a55b2` with no local patch. All 320 TSCH-Sim runs (the 240 committed records and 80
+  further seeds of the 30-seed rescore) are identical to the runs with `patches/tsch-sim-heap-fix.patch`
+  (`docs/TSCHSIM_UPSTREAM_FIX.md`). The patch file stays in `patches/` for the record.
+- Not adopted: later upstream commits (PR #39, loss accounting and timer handles, `2fe2cea`; PR #40, `166fa6b`).
+  They change 48 of the 320 runs, mostly Minimal (same document).
+

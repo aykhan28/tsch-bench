@@ -9,6 +9,7 @@ record, exact float equality; wall-clock time ignored.
 |---|---|---|---|
 | `smoke` | native (Ubuntu 24.04, Node 22) | 15 | 15 / 15 records identical |
 | `smoke` | Docker | 15 | 15 / 15 records identical |
+| `smoke` | Docker, image rebuilt from the reordered Dockerfile (6fd0f71) | 15 | 15 / 15 records identical |
 | `tree16` | Docker | 450 (5 schedulers × 3 profiles × 10 seeds × 3 simulators) | **450 / 450 records identical; 5 / 5 `scores.json` identical** |
 | `msf` | Docker | 60 (MSF, MSF L = 101; 6TiSCH) | 60 / 60 identical on every KPI of the published records (see note) |
 

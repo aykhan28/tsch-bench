@@ -38,8 +38,11 @@ def main():
         recs = list(ex.map(one, jobs))
     res = os.path.join(HERE, "results", sub["id"])
     os.makedirs(res, exist_ok=True)
-    with open(os.path.join(res, "runs.jsonl"), "w") as f:
-        for r in sorted(recs, key=lambda r: (r["profile"], r["seed"])):
+    path = os.path.join(res, "runs.jsonl")
+    done = {(r["profile"], r["seed"]) for r in recs}
+    keep = [r for r in map(json.loads, open(path)) if (r["profile"], r["seed"]) not in done] if os.path.exists(path) else []
+    with open(path, "w") as f:   # records of other profiles/seeds from earlier calls are kept
+        for r in sorted(keep + recs, key=lambda r: (r["profile"], r["seed"])):
             f.write(json.dumps(r) + "\n")
     print("failed: %d" % sum(1 for r in recs if not r.get("kpi")))
 

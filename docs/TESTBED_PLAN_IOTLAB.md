@@ -164,6 +164,17 @@ already have a `meta.json` with `"ok": 1`. `runs_all.txt` is the night 1 list fo
 the same list can be given to every experiment until it is done. Start the campaign right after
 `iotlab-experiment submit`, without `iotlab-experiment wait`.
 
+**Node swap m3-142 → m3-143 (2026-12-29).** m3-142 (and its neighbour m3-141) are reserved by another user until
+2026-12-30T11:31Z; the other 15 nodes are free. From the day-1 experiment on, the campaign uses m3-143
+(0.40, 12.03; 0.85 m from m3-142, 2.4 m from the root): root `135`, senders
+`138+139+143+144+145+148+149+152+154+157+162+164+167+169+171`. m3-143 sorts between m3-139 and m3-144, so it keeps
+cooja id 4 in `to_cooja_log.py` and the twin, and with the twin's link model it has the same hop role as m3-142
+(1 hop from the root at ratio ≥ 0.5, 2 at ≥ 0.8). The pilots ran with m3-142; their logs keep that node.
+Twin for the new set: scenario `grenoble16_143_dgrm` (pairs with m3-143 from a distance model, not fitted) and
+`grenoble16_143proxy_dgrm` (pairs copied from m3-142), `docs/COOJA_TWIN_GRENOBLE.md` §8.
+On the testbed Orchestra's cells come from the last byte of each board's uid, which several boards share: with
+m3-143 (byte 0x79, as m3-154 and m3-171) the 16 nodes use 9 distinct RB cells, as with m3-142 (0x83, as m3-149).
+
 **Night 2.** `runs_night2.txt`, 24 runs (about 12.2 h): the two runs from night 1, repetitions 4–5, and Orchestra RB
 with the Contiki-NG PR #3355 fix (`orchestra_fix3355`, R1 and R3, 3 repetitions, spread over the night so that
 they can be compared with stock Orchestra RB run at similar times). The fixed firmware is the stock Orchestra build

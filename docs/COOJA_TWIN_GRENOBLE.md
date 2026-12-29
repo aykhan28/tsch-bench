@@ -186,3 +186,29 @@ python3 benchmark/testbed/twin/validate_twin.py /tmp/tb_p2b <twin run dirs>     
 ```
 
 Contiki-NG 0c5e78b9f, Cooja fabff3e, JDK 25 (Ubuntu openjdk-25-jdk-headless). One twin run takes 25–60 s.
+
+## 8. Node m3-143 in place of m3-142, and the testbed address hash `[PROPOSED]`
+
+**Node swap.** m3-142 is reserved by another user until 2026-12-30, so the campaign from 2026-12-29 on uses m3-143
+(`TESTBED_PLAN_IOTLAB.md`). `grenoble16_nodes_143.json` has m3-143 at cooja id 4. Its links are not fitted (no
+pilot ran with it):
+- `links_dgrm_143_distance.json` (scenario `grenoble16_143_dgrm`): each pair with m3-143 gets the median fitted ratio of
+  the pairs (without m3-142) within 0.5 m of the same distance. Checked on m3-142, this model is off by 0.12 on
+  average (largest 0.41) against m3-142's fitted ratios, so the pairs of m3-143 are a rough estimate.
+- `links_dgrm_143_proxy142.json` (scenario `grenoble16_143proxy_dgrm`): m3-143 takes m3-142's fitted ratios, a
+  sensitivity check.
+With either, m3-143 is 1 hop from the root at ratio ≥ 0.5 (2 at ≥ 0.8), as m3-142. A refit on the first runs with
+m3-143 (`calibrate_dgrm.py`, pairs with node 4 only) would replace the estimate.
+
+**Address hash.** In Cooja the Orchestra hash (last byte of the link-layer address) is the node id, 1..16, so every
+node has its own RB cell. On the testbed it is the last byte of the board uid, and several boards share one: the 16
+nodes of pilot 2b use 9 distinct RB cells, the root's cell is shared with m3-142 and m3-149, and m3-138, 144 and 152
+share another (`benchmark/case_studies/twin_hash/testbed_hash.json`). Since node numbering alone moves Orchestra
+latency by up to 2× in Cooja (branch `numbering-distribution`), `make_tbhash_variants.py` writes Orchestra RB, SB and
+link-based variants whose hash is the testbed byte of each node (`*_twin_tbhash` for the pilot set, `*_twin143_tbhash`
+for the set with m3-143).
+
+First result (`[VERIFIED]`, `grenoble16_dgrm`, R1_light, seeds 6001–6010): stock Orchestra RB collapses in all 10 runs
+with either hash (latency 0.49 s with both, PDR against the offered load 0.63 vs 0.65), so the rpl_ns bug (§6) and
+not the cell layout decides that cell. The SB and link-based runs (no rpl_ns bug) are the comparison that matters.
+

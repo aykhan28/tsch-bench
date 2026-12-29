@@ -34,8 +34,11 @@ DEST = "org.contikios.cooja.radiomediums.DGRMDestinationRadio"
 EDGE_MIN = 0.02     # DGRM: no edge (no reception, no interference) below this ratio
 
 
+NODES_FILE = os.path.join(HERE, "grenoble16_nodes.json")
+
+
 def nodes():
-    return json.load(open(os.path.join(HERE, "grenoble16_nodes.json")))["nodes"]
+    return json.load(open(NODES_FILE))["nodes"]
 
 
 def dgrm_xml(links, signal=-80.0, edge_min=None):
@@ -114,12 +117,17 @@ def materialize(variant, medium, radio, outdir=None, scen_dir=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("variant", choices=["dgrm", "udgm"])
+    ap.add_argument("--nodes", help="node file (default grenoble16_nodes.json)")
+    ap.add_argument("--name", help="variant name in the scenario id grenoble16_<name> (default: the variant)")
     ap.add_argument("--links", default=os.path.join(HERE, "links_dgrm.json"))
     ap.add_argument("--edge-min", type=float, help="default: the value stored in the link file")
     ap.add_argument("--tx", type=float, default=4.0)
     ap.add_argument("--intf", type=float, default=8.0)
     ap.add_argument("--rx", type=float, default=0.3)
     a = ap.parse_args()
+    global NODES_FILE
+    if a.nodes:
+        NODES_FILE = os.path.abspath(a.nodes)
     if a.variant == "dgrm":
         doc = json.load(open(a.links))
         em = a.edge_min if a.edge_min is not None else doc.get("edge_min_ratio", EDGE_MIN)
@@ -129,7 +137,7 @@ def main():
     else:
         medium = udgm_xml(a.tx, a.intf, a.rx)
         radio = {"model": "UDGM", "tx_range_m": a.tx, "interference_range_m": a.intf, "link_pdr": a.rx, "collisions": True}
-    sc = materialize(a.variant, medium, radio)
+    sc = materialize(a.name or a.variant, medium, radio)
     print("wrote scenario %s" % sc["id"])
 
 

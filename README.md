@@ -72,7 +72,7 @@ git -C repos/contiki-ng submodule update --init --recursive
 git clone https://bitbucket.org/6tisch/simulator.git repos/6tisch-simulator
 git -C repos/6tisch-simulator checkout 5b6e9f289a86624b91a46897c800309595ee81c3
 git clone https://github.com/edi-riga/tsch-sim.git repos/tsch-sim
-git -C repos/tsch-sim checkout 52a55b2f1d96cce42d69258528e4bd79aa179978   # includes the timer heap fix (edi-riga/tsch-sim#37, PR #38)
+git -C repos/tsch-sim checkout 2fe2cea   # heap fix (#37, PR #38) and PR #39 (no ETX penalty for local drops), docs/TSCHSIM_PR39.md
 
 # Python dependencies of the 6TiSCH Simulator, kept local (the adapters add .pydeps to PYTHONPATH)
 python3 -m pip install --target .pydeps future netaddr k7 gitpython psutil

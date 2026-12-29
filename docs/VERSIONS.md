@@ -76,3 +76,9 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 - Not adopted: later upstream commits (PR #39, loss accounting and timer handles, `2fe2cea`; PR #40, `166fa6b`).
   They change 48 of the 320 runs, mostly Minimal (same document).
 
+## 7. TSCH-Sim with PR #39 (branch tschsim-pr39, proposed with the v2 rule)
+
+- TSCH-Sim pinned to `2fe2cea` (merge of PR #39, 2026-12-29): no ETX penalty for packets dropped before
+  transmission, as in Contiki-NG and the 6TiSCH Simulator. 28 of the 240 published TSCH-Sim runs change (Minimal,
+  and a few Orchestra RB latencies). Evaluation: `docs/TSCHSIM_PR39.md`.
+

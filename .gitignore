@@ -34,3 +34,6 @@ benchmark/results/.tschsim_overlay/
 benchmark/results/runs
 repro_out/
 docker/extra-ca/*.crt
+
+# --- foreign-traffic raw outputs (benchmark/interference/run_interference.py) ---
+benchmark/results/runs_interference/

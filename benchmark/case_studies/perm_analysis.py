@@ -90,12 +90,36 @@ def profile(pr, perms):
     return out
 
 
+def model_check(res):
+    """Spearman / linear fit of measured latency against the parameter-free wait model (numbering_wait_model.py)."""
+    from scipy import stats
+    mp = os.path.join(HERE, "results", "numbering_wait_model.json")
+    if not os.path.exists(mp):
+        return {}
+    m = json.load(open(mp))
+    out = {}
+    for pr in PROFILES:
+        R = res[pr]
+        if not R["n_perms"]:
+            continue
+        for s in ("rb", "sb"):
+            pts = [(m["perm" + k][s], R["perm"][k]["cells"][s]["lat"]) for k in R["perm"]]
+            pts += [(m["default"][s], R["default"][s]["lat"])]
+            pts += [(m[h][s], R["fixed"]["%s/%s" % (s, h)]["lat"]) for h in ("reversed", "scrambled")
+                    if R["fixed"]["%s/%s" % (s, h)]["lat"] is not None]
+            x, y = zip(*pts)
+            lr = stats.linregress(x, y)
+            out["%s/%s" % (pr, s)] = {"n": len(pts), "spearman": float(stats.spearmanr(x, y).correlation),
+                                       "slope_s_per_slot": float(lr.slope), "r2": float(lr.rvalue ** 2), "points": pts}
+    return out
+
+
 def figure(res, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     prs = [p for p in PROFILES if res[p]["n_perms"]]
-    fig, axes = plt.subplots(1, len(prs), figsize=(3.6 * len(prs), 3.4), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(prs) + 1, figsize=(3.4 * (len(prs) + 1), 3.4), squeeze=False)
     col = {"rb": "#1f77b4", "sb": "#2ca02c", "link": "#9467bd"}
     for ax, pr in zip(axes[0], prs):
         R = res[pr]
@@ -110,6 +134,21 @@ def figure(res, path):
         ax.set_xticklabels(["Orchestra\n" + NAME[s] for s in SUBS], fontsize=8)
         ax.set_title("%s (%d numberings)" % (pr, R["n_perms"]), fontsize=9)
         ax.grid(axis="y", alpha=0.3)
+    lo = min(a.get_ylim()[0] for a in axes[0][:len(prs)])
+    hi = max(a.get_ylim()[1] for a in axes[0][:len(prs)])
+    for a in axes[0][:len(prs)]:
+        a.set_ylim(lo, hi)
+    ax = axes[0][len(prs)]
+    mc = res.get("model_check", {})
+    for s in ("rb", "sb"):
+        c = mc.get("R1_light/%s" % s)
+        if c:
+            x, y = zip(*c["points"])
+            ax.scatter(x, y, s=14, color=col[s], label="Orchestra %s (Spearman %.2f)" % (NAME[s], c["spearman"]))
+    ax.set_xlabel("model wait per relay hop (slots)")
+    ax.set_title("R1_light: latency vs. numbering model", fontsize=9)
+    ax.legend(fontsize=7)
+    ax.grid(alpha=0.3)
     axes[0][0].set_ylabel("healthy median latency (s)")
     axes[0][0].legend(fontsize=7, loc="upper right")
     fig.suptitle("tree16_v3, Cooja: Orchestra latency over random node numberings (3 seeds each)", fontsize=9)
@@ -125,6 +164,7 @@ def main():
     res = {"seeds": SEEDS}
     for pr in PROFILES:
         res[pr] = profile(pr, perms)
+    res["model_check"] = model_check(res)
     json.dump(res, open(os.path.join(HERE, "results", "perm.json"), "w"), indent=1)
     L = ["# Orchestra over random node numberings (tree16_v3, Cooja, seeds %s per numbering)" % ", ".join(map(str, SEEDS)), ""]
     for pr in PROFILES:
@@ -145,6 +185,12 @@ def main():
             "Faster in how many numberings: " + ", ".join("%s %d" % (p, n) for p, n in R["pairwise_faster"].items()), ""]
         if R["unhealthy"]:
             L += ["Unhealthy: " + "; ".join("perm %s %s %s" % u for u in R["unhealthy"]), ""]
+    if res["model_check"]:
+        L += ["## Mechanism check: measured latency vs. the parameter-free wait model", "",
+              "| Profile / scheduler | points | Spearman | slope (s per slot) | R² |", "|---|---|---|---|---|"]
+        L += ["| %s | %d | %.2f | %.4f | %.2f |" % (k, c["n"], c["spearman"], c["slope_s_per_slot"], c["r2"])
+              for k, c in res["model_check"].items()]
+        L.append("")
     open(os.path.join(HERE, "results", "perm.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
     figure(res, a.fig)

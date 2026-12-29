@@ -227,3 +227,18 @@ This differs from the regular tree16 topology, where renumbering alone moves Orc
 sample size the twin–testbed comparison is therefore not visibly confounded by the hash, but 10 seeds cannot exclude
 an effect of the size of the differences above.
 
+### m3-143 in place of m3-142: stock submissions (`[VERIFIED]`, 2026-12-29)
+
+`grenoble16_143_dgrm` (links of 143 from the distance model) against `grenoble16_dgrm`, Cooja, seeds 6001–6010,
+healthy runs of 10 and median latency over all runs:
+
+| Submission | R1_light | R3_heavy |
+|---|---|---|
+| Minimal | 0 → 0 | 0 → 0 |
+| Orchestra RB (stock) | 0 → 0, 0.49 → 0.49 s | 0 → 0, 0.52 → 0.52 s |
+| Orchestra RB + PR #3355 | 10 → 10, 0.46 → 0.47 s | 10 → 10, 0.54 → 0.49 s |
+| Orchestra SB | 6 → 6, 0.87 → 1.11 s | 1 → 3, 1.35 → 1.29 s |
+| Orchestra link-based | 6 → 3, 0.71 → 0.72 s | 2 → 4, 0.63 → 0.71 s |
+
+No healthy count differs significantly (Fisher p ≥ 0.37); one of ten latency tests gives p = 0.04 (Minimal R3, all
+runs collapsed), which is what chance gives over ten tests. The swap does not change any verdict of the twin.

@@ -208,8 +208,15 @@ def case_studies():
     return {"cells": keep, "agg": cs["agg"], "cal_full": cs["cal_full"], "c_train": cs["c_train"]}, tm
 
 
+def is_testbed_twin(scenario):
+    """Cooja twins of a testbed node set (benchmark/scenarios/testbed_twin/) are validation material for the testbed
+    comparison (docs/COOJA_TWIN_GRENOBLE.md), not benchmark scenarios, so they are kept off the leaderboard."""
+    return os.path.exists(os.path.join(BENCH, "scenarios", "testbed_twin", scenario + ".json"))
+
+
 def main():
-    scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(BENCH, "results", "*", "*", "scores.json")))]
+    scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(BENCH, "results", "*", "*", "scores.json")))
+              if not is_testbed_twin(p.split(os.sep)[-3])]
     rows = rows_from(scores)
     seeds = sorted({len(r["seeds"]) for r in rows})
     doc = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "n_seeds": "/".join(map(str, seeds)),

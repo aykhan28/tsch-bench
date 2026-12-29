@@ -58,8 +58,9 @@ def test_leaderboard_follows_from_scores():
     import glob
     import sys
     sys.path.insert(0, os.path.join(ROOT, "benchmark", "leaderboard"))
-    from build_leaderboard import rows_from
-    scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(ROOT, "benchmark", "results", "*", "*", "scores.json")))]
+    from build_leaderboard import is_testbed_twin, rows_from
+    scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(ROOT, "benchmark", "results", "*", "*", "scores.json")))
+              if not is_testbed_twin(p.split(os.sep)[-3])]
     rows = {(r["scenario"], r["submission"], r["profile"]): r["rank"] for r in rows_from(scores)}
     lb = json.load(open(os.path.join(ROOT, "benchmark", "leaderboard", "leaderboard.json")))
     pub = {(r["scenario"], r["submission"], r["profile"]): r["rank"] for r in lb["rows"]}

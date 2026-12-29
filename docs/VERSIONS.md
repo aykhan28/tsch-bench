@@ -70,3 +70,20 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
 ## 6. v1.6 refit environment (2026-12-28)
 
 - The translator model, case studies and zero-shot generalization were refitted on the v2 rule in a Linux cloud workspace: Python 3, numpy 2.5.5, scipy 1.18.1, 6TiSCH Simulator dependencies as in §3 (k7 0.4.2 from the sdist), matplotlib 3.11.2 (only fig8 regenerated). 6TiSCH Simulator at the commit in §1, unmodified. Cooja was not run; its published records were reused. With `--rule v1` these versions reproduce the v1.5 model exactly (`docs/METRIC_REVISION_V1_6.md` §2).
+
+## 7. TSCH-Sim pinned to the upstream fix (2026-12-29)
+
+- The maintainer confirmed edi-riga/tsch-sim#37 ("both are valid") and merged the fix as PR #38, merge commit
+  `52a55b2f1d96cce42d69258528e4bd79aa179978` (2026-12-29). Its only source change against `20890b2` is `source/heap.mjs`.
+- TSCH-Sim is now pinned to `52a55b2` with no local patch. All 320 TSCH-Sim runs (the 240 committed records and 80
+  further seeds of the 30-seed rescore) are identical to the runs with `patches/tsch-sim-heap-fix.patch`
+  (`docs/TSCHSIM_UPSTREAM_FIX.md`). The patch file stays in `patches/` for the record.
+- Not adopted: later upstream commits (PR #39, loss accounting and timer handles, `2fe2cea`; PR #40, `166fa6b`).
+  They change 48 of the 320 runs, mostly Minimal (same document).
+
+## 8. TSCH-Sim with PR #39 (adopted with the v2 rule, branch v2-integration)
+
+- TSCH-Sim pinned to `2fe2cea` (merge of PR #39, 2026-12-29): no ETX penalty for packets dropped before
+  transmission, as in Contiki-NG and the 6TiSCH Simulator. 28 of the 240 published TSCH-Sim runs change (Minimal,
+  and a few Orchestra RB latencies). Evaluation: `docs/TSCHSIM_PR39.md`.
+

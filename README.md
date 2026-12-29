@@ -44,7 +44,7 @@ The benchmark surfaced a bug in Contiki-NG's Orchestra `rpl_ns` rule.
   - the patch;
   - a validation report. With the patch, collapse on the 24-node dense topology dropped from 5/5 to 0/5 runs. It is the only cell of the benchmark that the patch changes.
 
-The benchmark also found a timer-queue bug in TSCH-Sim that delays periodic packets and lowers the offered load: [edi-riga/tsch-sim#37](https://github.com/edi-riga/tsch-sim/issues/37), patch in [`patches/tsch-sim-heap-fix.patch`](patches/tsch-sim-heap-fix.patch). The published TSCH-Sim results use the patched simulator.
+The benchmark also found a timer-queue bug in TSCH-Sim that delays periodic packets and lowers the offered load: [edi-riga/tsch-sim#37](https://github.com/edi-riga/tsch-sim/issues/37). The maintainer confirmed it and fixed it upstream in [PR #38](https://github.com/edi-riga/tsch-sim/pull/38) (merge commit `52a55b2`), which also fixes the second reported problem (stale heap positions of removed timers). The benchmark now pins TSCH-Sim to that commit; all 320 TSCH-Sim runs give the same results as with our earlier patch ([`docs/TSCHSIM_UPSTREAM_FIX.md`](docs/TSCHSIM_UPSTREAM_FIX.md)).
 
 ## Repository layout
 
@@ -72,8 +72,7 @@ git -C repos/contiki-ng submodule update --init --recursive
 git clone https://bitbucket.org/6tisch/simulator.git repos/6tisch-simulator
 git -C repos/6tisch-simulator checkout 5b6e9f289a86624b91a46897c800309595ee81c3
 git clone https://github.com/edi-riga/tsch-sim.git repos/tsch-sim
-git -C repos/tsch-sim checkout 20890b2be626343209f32ed8d425b25681384672
-git -C repos/tsch-sim apply ../../patches/tsch-sim-heap-fix.patch   # timer heap fix (edi-riga/tsch-sim#37)
+git -C repos/tsch-sim checkout 2fe2cea   # heap fix (#37, PR #38) and PR #39 (no ETX penalty for local drops), docs/TSCHSIM_PR39.md
 
 # Python dependencies of the 6TiSCH Simulator, kept local (the adapters add .pydeps to PYTHONPATH)
 python3 -m pip install --target .pydeps future netaddr k7 gitpython psutil

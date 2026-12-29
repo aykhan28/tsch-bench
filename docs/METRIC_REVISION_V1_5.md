@@ -98,6 +98,11 @@ TSCH-Sim results from v1.5 on use the patched simulator (README, Setup). Under t
 33 TSCH-Sim cells: tree16_v3 Minimal R3_heavy 0/10 → 6/10 (17/30 with 30 seeds) and T_deep_20n Minimal R1_light
 0/5 → 1/5.
 
+Update 2026-12-29: the TSCH-Sim maintainer confirmed the bug (and the second reported problem, stale heap positions of
+removed timers) and fixed both upstream in PR #38 (merge commit `52a55b2`). The upstream fix is the same algorithm as
+our patch (the moved element is sifted up, then down) and gives identical results on all 320 TSCH-Sim runs, so the
+benchmark now pins TSCH-Sim to `52a55b2` without a local patch (`docs/TSCHSIM_UPSTREAM_FIX.md`).
+
 ## 5. Other known simulator effects in the published cells
 
 - **Contiki-NG bug (contiki-ng#3354, fix #3355).** Orchestra RB collapses in Cooja on T_dense_24n (R1 4/5, R3 5/5)

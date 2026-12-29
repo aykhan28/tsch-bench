@@ -223,7 +223,7 @@ and median latency over all runs):
 
 No difference is significant (Fisher p ≥ 0.30, Mann–Whitney p ≥ 0.12 for latency). In this twin the shared cells of
 the testbed hash do not change the outcome measurably: the lossy DGRM links and (for RB) the rpl_ns bug dominate.
-Unlike in the regular tree16 topology, where renumbering alone moves Orchestra latency up to 2×, so the twin
-comparison with the testbed is not confounded by the hash at this sample size; 10 seeds cannot exclude an effect
-of the size of the differences above.
+This differs from the regular tree16 topology, where renumbering alone moves Orchestra latency up to 2×. At this
+sample size the twin–testbed comparison is therefore not visibly confounded by the hash, but 10 seeds cannot exclude
+an effect of the size of the differences above.
 

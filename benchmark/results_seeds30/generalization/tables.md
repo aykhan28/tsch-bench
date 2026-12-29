@@ -55,21 +55,21 @@ Collapse counts use the v2 rule (v1.5: not formed, or PDR against the offered lo
 | T_small_10n | R1_light | 6TiSCH Minimal | 0.39 → **0.52** [0.44, 0.59] | 0.32 → **0.90** [0.88, 0.91] |
 | T_small_10n | R3_heavy | Static control (ref.) | 0.73 → **0.73** [0.73, 0.73] | 0.92 → **0.92** [0.91, 0.92] |
 | T_small_10n | R3_heavy | Orchestra RB (rpl_ns) | 0.64 → **0.65** [0.63, 0.66] | 0.81 → **0.88** [0.86, 0.89] |
-| T_small_10n | R3_heavy | 6TiSCH Minimal | 0.26 → **0.37** [0.28, 0.46] | 0.42 → **0.89** [0.87, 0.90] |
+| T_small_10n | R3_heavy | 6TiSCH Minimal | 0.26 → **0.37** [0.28, 0.46] | 0.03 → **0.89** [0.87, 0.90] |
 | T_dense_24n | R1_light | Static control (ref.) | 0.73 → **0.74** [0.73, 0.74] | 0.92 → **0.92** [0.91, 0.92] |
-| T_dense_24n | R1_light | Orchestra RB (rpl_ns) | 0.63 → **0.07** [0.03, 0.14] | 0.91 → **0.10** [0.03, 0.19] |
-| T_dense_24n | R1_light | 6TiSCH Minimal | 0.39 → **0.44** [0.42, 0.47] | 0.32 → **0.54** [0.50, 0.57] |
+| T_dense_24n | R1_light | Orchestra RB (rpl_ns) | 0.63 → **0.07** [0.03, 0.14] | 0.91 → **0.11** [0.03, 0.20] |
+| T_dense_24n | R1_light | 6TiSCH Minimal | 0.39 → **0.44** [0.42, 0.47] | 0.32 → **0.54** [0.50, 0.58] |
 | T_dense_24n | R3_heavy | Static control (ref.) | 0.73 → **0.74** [0.74, 0.74] | 0.92 → **0.92** [0.92, 0.92] |
 | T_dense_24n | R3_heavy | Orchestra RB (rpl_ns) | 0.64 → **0.07** [0.03, 0.13] | 0.81 → **0.13** [0.06, 0.26] |
-| T_dense_24n | R3_heavy | 6TiSCH Minimal | 0.26 → **0.48** [0.46, 0.50] | 0.42 → **0.50** [0.48, 0.52] |
+| T_dense_24n | R3_heavy | 6TiSCH Minimal | 0.26 → **0.48** [0.46, 0.50] | 0.03 → **0.48** [0.47, 0.50] |
 | T_deep_20n | R1_light | Static control (ref.) | 0.73 → **0.00** [0.00, 0.00] | 0.92 → **0.91** [0.91, 0.91] |
 | T_deep_20n | R1_light | Orchestra RB (rpl_ns) | 0.63 → **0.00** [0.00, 0.00] | 0.91 → **0.90** [0.89, 0.91] |
-| T_deep_20n | R1_light | 6TiSCH Minimal | 0.39 → **0.46** [0.41, 0.49] | 0.32 → **0.10** [0.03, 0.17] |
+| T_deep_20n | R1_light | 6TiSCH Minimal | 0.39 → **0.46** [0.41, 0.49] | 0.32 → **0.03** [0.00, 0.07] |
 | T_deep_20n | R3_heavy | Static control (ref.) | 0.73 → **0.00** [0.00, 0.01] | 0.92 → **0.85** [0.74, 0.92] |
 | T_deep_20n | R3_heavy | Orchestra RB (rpl_ns) | 0.64 → **0.00** [0.00, 0.01] | 0.81 → **0.74** [0.64, 0.81] |
-| T_deep_20n | R3_heavy | 6TiSCH Minimal | 0.26 → **0.46** [0.42, 0.49] | 0.42 → **0.58** [0.54, 0.62] |
+| T_deep_20n | R3_heavy | 6TiSCH Minimal | 0.26 → **0.46** [0.42, 0.49] | 0.03 → **0.66** [0.62, 0.69] |
 
-CSCS pairs: n = 36; Spearman(tree16, new) = 0.53; mean |Δ| = 0.226; mean Δ (new − tree16) = -0.092.
+CSCS pairs: n = 36; Spearman(tree16, new) = 0.48; mean |Δ| = 0.262; mean Δ (new − tree16) = -0.060.
 Scheduler order by CSCS within (topology, profile, simulator): argmax same in 9/12, argmin same in 5/12; mean Kendall τ = 0.40.
 
 ### Table G-5 — Zero-shot out-of-topology M2 (frozen tree16 calibration, no refit)

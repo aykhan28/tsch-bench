@@ -9,7 +9,7 @@ Labels: `[VERIFIED]` recomputed here, `[INFERRED]` from other evidence.
 ## 1. Runs `[VERIFIED]`
 
 - T_small_10n, T_dense_24n, T_deep_20n × Minimal, Orchestra RB, static reference × R1_light, R3_heavy × seeds
-  4001–4030 × Cooja, 6TiSCH Simulator, TSCH-Sim (patched): **1 620 runs**, all finished with KPIs. Pinned simulators
+  4001–4030 × Cooja, 6TiSCH Simulator, TSCH-Sim (patched; on `integration-all` upstream `2fe2cea`): **1 620 runs**, all finished with KPIs. Pinned simulators
   as in `VERSIONS.md` (OpenJDK 25.0.5 from Ubuntu).
 - The 270 runs with the published seeds 4001–4005 are identical to the published records in every KPI.
 - Records: `benchmark/results_seeds30/<topology>/<scheduler>/{runs.jsonl, scores.json}`. Analysis outputs:
@@ -37,6 +37,11 @@ cells, Minimal 0/30 on T_small_10n and 30/30 on T_dense_24n and T_deep_20n.
   Orchestra RB are both at 1/30, and the healthy PDR (1.0000 vs 1.0013) decides; with PDR compared at 1%
   (`RANK_STABILITY.md`, branch `rank-stability`) latency decides (0.14 vs 0.53 s) and the order is the tree16 one.
 - **CSCS tree16 → new topology (Table G-4):** Spearman 0.47 → 0.53 over the 36 pairs, mean |difference| 0.24 → 0.23.
+  Update (branch `integration-all`, 2026-12-29): with TSCH-Sim `2fe2cea` (PR #39, `TSCHSIM_PR39.md`) 105 of the 540
+  TSCH-Sim records change (Minimal on T_dense_24n and T_deep_20n, a few Orchestra RB). The CSCS Spearman over the 36
+  pairs is then 0.48 (0.44 with 5 seeds), mean |difference| 0.26; TSCH-Sim's Minimal CSCS drops (e.g. T_deep_20n
+  R1_light 0.10 → 0.03) and the tree16 reference values of TSCH-Sim Minimal R3 drop to 0.03. Cooja orders, M2 and the
+  zero-shot numbers are unchanged (only TSCH-Sim rows of the tables move).
 - **Zero-shot M2 (Table G-5):** CSPA_healthy 0.87 → **0.83** over all three topologies (T_small_10n 0.89 → 0.84,
   T_dense_24n 0.83 → 0.76, T_deep_20n 0.88 → 0.88); mixture CSPA 0.91 → 0.89; naive 0.18 → 0.31; |P̂ − p| 0.09 → 0.05.
   Per metric (Table G-6): PDR coverage 0.91 → 0.81, latency 0.89 → 0.80, DC 0.69 → 0.71, control 1.00 → 1.00. The

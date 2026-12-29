@@ -93,8 +93,8 @@ iotlab-auth -u shirinza                       # once; asks for the password
 iotlab-status --nodes --site grenoble --archi m3:at86rf231 --state Alive > nodes.json
 python3 tschbench/pick_nodes.py nodes.json --first 95 --last 178 --step 3
 iotlab-experiment submit -n tschbench-pilot -d 45 -l grenoble,m3,<root>+<senders>
-iotlab-experiment wait
 cd tschbench && nohup ./run_campaign.sh <exp_id> grenoble <root> <senders> runs_pilot.txt 1800 > campaign.log 2>&1 &
+# run_campaign.sh waits for the experiment to be Running itself (no iotlab-experiment wait in front)
 ```
 
 `pick_nodes.py` prints the root and the sender list; `iotlab-experiment submit` prints the experiment id. In the
@@ -133,6 +133,17 @@ whether the late stops repeat is one of the things it measures.
 experiment was submitted without a reservation: experiment 467285, started about 21:12 Grenoble time (20:12 UTC),
 `-d 700`. To end before 09:00 it runs the first 22 runs of `runs_night1.txt` (`runs_night1a.txt`); the last two
 (Orchestra RB R3_heavy and R1_light, repetition 3) move to night 2.
+
+**Night 1 did not run (found 2026-12-29).** Experiment 467285 was submitted at 20:12 UTC but only started at
+23:03 UTC, when the last of the 16 nodes became free. The campaign had been started behind
+`iotlab-experiment wait`, whose wait limit ran out before 23:03 ("Timeout reached"), so `run_campaign.sh` never
+ran: no logs, and the experiment held the nodes idle until it was stopped at 10:22 UTC. Since then
+`run_campaign.sh` waits by itself until the experiment is Running, with no limit, and exits cleanly if the
+experiment ends first; before each run it checks that the run fits before the experiment's end and before
+`DEADLINE_UTC` (if set), lists the runs that do not fit in `logs/not_run_<exp_id>.txt`, and skips runs that
+already have a `meta.json` with `"ok": 1`. `runs_all.txt` is the night 1 list followed by the night 2 list, so
+the same list can be given to every experiment until it is done. Start the campaign right after
+`iotlab-experiment submit`, without `iotlab-experiment wait`.
 
 **Night 2.** `runs_night2.txt`, 24 runs (about 12.2 h): the two runs from night 1, repetitions 4–5, and Orchestra RB
 with the Contiki-NG PR #3355 fix (`orchestra_fix3355`, R1 and R3, 3 repetitions, spread over the night so that

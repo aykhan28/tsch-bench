@@ -242,3 +242,9 @@ healthy runs of 10 and median latency over all runs:
 
 No healthy count differs significantly (Fisher p ≥ 0.37); one of ten latency tests gives p = 0.04 (Minimal R3, all
 runs collapsed), which is what chance gives over ten tests. The swap does not change any verdict of the twin.
+
+With the testbed's address bytes as Orchestra hash on the same 143 twin (`[VERIFIED]`, same seeds; published hash →
+testbed hash): RB R1 0 → 1 healthy (0.49 → 0.40 s), R3 0 → 0; SB R1 6 → 4, R3 3 → 4; link-based R1 3 → 8 (Fisher
+p = 0.07), R3 4 → 3. No difference is significant at 0.05. As with 142, the hash does not visibly change the twin's
+verdicts at 10 seeds. The twin to compare with the testbed runs of day 1 (nodes with 143) is
+`grenoble16_143_dgrm` with the testbed hash (`benchmark/case_studies/twin_hash/*_twin143_tbhash`).

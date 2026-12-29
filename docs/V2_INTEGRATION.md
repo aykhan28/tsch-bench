@@ -38,3 +38,36 @@ Each branch was merged into `v2-integration` (339c4e4) in a scratch checkout and
 
 Branches of other sessions (`testbed-iotlab`, `cooja-twin-grenoble`, `twin-m3-143`) were not tried; they do not touch
 the published records.
+
+## Branch `integration-all` (2026-12-29)
+
+`integration-all` = `v2-integration` + every pending branch: `seeds-30-critical`, `gen-30-seeds`, `rank-stability`,
+`m2-scheduler-variance`, `numbering-distribution`, `tests-ci`, `rpl-ns-fix-v2`, `reproduce-docker`, `foreign-traffic`,
+`threats-validity`, `testbed-scoring` (with `cooja-twin-grenoble` and `twin-m3-143`) and `testbed-iotlab`. Not merged
+to main.
+
+Conflicts and how they were resolved:
+
+- `.gitignore` (`reproduce-docker` / `foreign-traffic`): both blocks kept.
+- `docs/THREATS_TO_VALIDITY.md`: the `v2-integration` copy (the `threats-validity` text plus the PR #39 rows).
+- `docs/VERSIONS.md`: all sections kept, renumbered (§9 FIT IoT-LAB firmware).
+- Testbed: `testbed-iotlab` and the twin branches built the `orchestra_fix3355` firmware in two ways with the same
+  source change; the patch-file build is kept (`TESTBED_PLAN_IOTLAB.md`, "Two builds"). `runs_night2.txt` keeps the
+  order of `runs_all.txt`, the list the campaign runs.
+
+The three redo steps above, done:
+
+- `gen-30-seeds`: its 540 TSCH-Sim records were identical to `52a55b2` runs; 105 change with `2fe2cea` and replace
+  them. Scores, the 30-seed generalization tables and the 30-seed Fig. 8 were regenerated; the pipeline reproduces
+  `gen-30-seeds`' own outputs exactly before the change (`GENERALIZATION_30SEEDS.md`, update note).
+- `rank-stability`: rerun on the merged records; no order or test result changes; the CSCS τ table moves by ≤ 0.01
+  (`RANK_STABILITY.md`, update note).
+- `reproduce-docker`: `scripts/setup_sims.sh` pins TSCH-Sim to `2fe2cea` without the local patch; the smoke tier
+  natively gives 15/15 records identical. The Docker image was not rebuilt.
+
+Also: `build_leaderboard.py` now keeps the Cooja twins of the testbed (`scenarios/testbed_twin/`) off the leaderboard;
+without that a rebuild would rank the twin scenarios with the benchmark ones.
+
+Checks on this branch: all 171 tests pass (`tests/`, `benchmark/testbed/iotlab/tests/`); the case-study analysis,
+the generalization analysis (5 seeds) and the leaderboard rebuild reproduce the committed files exactly (with the
+raw 6TiSCH runs from the Zenodo package under `benchmark/results/runs/`).

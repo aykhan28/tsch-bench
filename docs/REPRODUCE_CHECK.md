@@ -24,3 +24,12 @@ reused the finished runs). `msf` 6 min.
 
 Not checked: the `analysis` tier (case studies, generalization analysis, leaderboard) in Docker. The analysis scripts
 were rerun natively on branches `refit-v2-rule`, `seeds-30-critical` and `gen-30-seeds`.
+
+## Zenodo data package (2026-12-29)
+
+`scripts/make_zenodo_package.py --version v1.5` built the package from the raw outputs of the Docker `tree16` and
+`msf` reruns and of the generalization reruns on branch `gen-30-seeds` (the published seeds 3001–3010 of those
+reruns). **780 of 780 published runs packed, 0 whose recomputed KPIs differ from the committed record**;
+`sha256sum -c SHA256SUMS` passes; 238 MB (12 `raw/*.tar.xz` archives + records). The package is not uploaded.
+Left for the author before upload: the creators in `.zenodo.json` (a TODO placeholder) and the licence choice
+(CC-BY-4.0 for data and the repository's licence for code are the defaults written by the script).

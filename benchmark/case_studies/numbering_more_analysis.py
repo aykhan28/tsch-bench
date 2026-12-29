@@ -85,19 +85,25 @@ def block(cells, variants, perms, model=None):
     lt = lambda v, k: cells[v][k]["lat"] if cells[v][k]["lat"] is not None else INF
     for v in variants:
         pub = cells[v].get("id")
-        ok = [k for k in done if cells[v][k]["lat"] is not None]
+        mine = [k for k in perms if cells[v].get(k, {}).get("n", 0) >= 3]   # this variant's complete numberings
+        ok = [k for k in mine if cells[v][k]["lat"] is not None]
         lat = [cells[v][k]["lat"] for k in ok]
         dc = [cells[v][k]["dc"] for k in ok]
-        if not lat or not pub or pub.get("lat") is None:
+        if not mine or not pub or not pub.get("n"):
             continue
-        out["variants"][v] = {"published": pub["lat"], "published_dc": pub["dc"], "median": float(np.median(lat)),
+        if not lat:
+            lat = [float("nan")]
+            dc = [float("nan")]
+        out["variants"][v] = {"published": pub["lat"] if pub["lat"] is not None else float("nan"),
+                              "published_healthy": "%d/%d" % (pub["healthy"], pub["n"]), "published_dc": pub["dc"], "median": float(np.median(lat)),
                               "p10": float(np.percentile(lat, 10)), "p90": float(np.percentile(lat, 90)),
-                              "faster_than_published": int(sum(x < pub["lat"] for x in lat)),
-                              "no_healthy_run": [k for k in done if cells[v][k]["lat"] is None],
+                              "faster_than_published": int(sum(x < pub["lat"] for x in lat)) if pub["lat"] is not None else None,
+                              "no_healthy_run": [k for k in mine if cells[v][k]["lat"] is None],
+                              "n_perms": len(mine),
                               "dc_range": [min(dc), max(dc)],
-                              "unhealthy": int(sum(cells[v][k]["n"] - cells[v][k]["healthy"] for k in done)),
-                              "runs": int(sum(cells[v][k]["n"] for k in done))}
-        if model and v in model:
+                              "unhealthy": int(sum(cells[v][k]["n"] - cells[v][k]["healthy"] for k in mine)),
+                              "runs": int(sum(cells[v][k]["n"] for k in mine))}
+        if model and v in model and pub["lat"] is not None and len(ok) >= 3:
             x = [model[v][k] for k in ok] + [model[v]["id"]]
             y = lat + [pub["lat"]]
             out["variants"][v]["model_spearman"] = float(stats.spearmanr(x, y).correlation)
@@ -135,7 +141,7 @@ def main():
             if len(xs) >= 5:
                 cross[v6] = {"n": len(xs), "spearman": float(stats.spearmanr(xs, ys).correlation)}
         b["cooja_vs_6tisch"] = cross
-        if b["n_perms"]:
+        if b["variants"]:
             six[pr] = b
     res["6tisch_tree16"] = six
     # Cooja, generalization topologies
@@ -153,7 +159,7 @@ def main():
             cells = {v: {k: cell(recs(os.path.join(RES, "numbering_gen", topo, "%s_hash_n%d_perm%s" % (v, n, k), "runs.jsonl"), pr))
                          for k in perms + ["id"]} for v in ("rb", "sb", "link")}
             b = block(cells, ["rb", "sb", "link"], perms, model)
-            if b["n_perms"]:
+            if b["variants"]:
                 b["model_published"] = {"rb": model["rb"]["id"], "sb": model["sb"]["id"],
                                         "rb_median": float(np.median([model["rb"][k] for k in perms])),
                                         "sb_median": float(np.median([model["sb"][k] for k in perms]))}
@@ -164,11 +170,12 @@ def main():
     NAME = {"rbc": "RB (Contiki hash)", "rbs": "RB (published SAX hash)", "sb": "SB", "link": "link-based", "rb": "RB"}
 
     def table(b):
-        T = ["| Variant | published | median [p10, p90] | faster than published | model Spearman | DC range | unhealthy |",
+        T = ["| Variant | published (healthy runs) | median [p10, p90] over numberings | faster than published | model Spearman | DC range | unhealthy |",
              "|---|---|---|---|---|---|---|"]
         for v, d in b["variants"].items():
-            T.append("| %s | %.3f s | %.3f [%.3f, %.3f] s | %d of %d | %s | %.2f–%.2f%% | %d of %d |" % (
-                NAME[v], d["published"], d["median"], d["p10"], d["p90"], d["faster_than_published"], b["n_perms"],
+            T.append("| %s | %.3f s (%s) | %.3f [%.3f, %.3f] s | %s of %d | %s | %.2f–%.2f%% | %d of %d |" % (
+                NAME[v], d["published"], d["published_healthy"], d["median"], d["p10"], d["p90"],
+                d["faster_than_published"] if d["faster_than_published"] is not None else "–", d["n_perms"],
                 "%.2f" % d["model_spearman"] if "model_spearman" in d else "–", 100 * d["dc_range"][0],
                 100 * d["dc_range"][1], d["unhealthy"], d["runs"]) +
                 (" no healthy run in numbering(s) %s |" % ", ".join(d["no_healthy_run"]) if d["no_healthy_run"] else ""))
@@ -176,13 +183,13 @@ def main():
               "Lead: " + ", ".join("%s → %s" % kv for kv in b["lead"].items()), ""]
         return T
     for pr, b in six.items():
-        L += ["## 6TiSCH Simulator, tree16_v3, %s (%d numberings)" % (pr, b["n_perms"]), ""] + table(b)
+        L += ["## 6TiSCH Simulator, tree16_v3, %s (pairs over %d complete numberings)" % (pr, b["n_perms"]), ""] + table(b)
         if b["cooja_vs_6tisch"]:
             L += ["Same numbering, Cooja vs 6TiSCH latency, Spearman: " +
                   ", ".join("%s %.2f (n=%d)" % (NAME[v], c["spearman"], c["n"]) for v, c in b["cooja_vs_6tisch"].items()), ""]
     for key, b in gen.items():
         mp = b["model_published"]
-        L += ["## Cooja, %s (%d numberings)" % (key, b["n_perms"]), "",
+        L += ["## Cooja, %s (pairs over %d complete numberings)" % (key, b["n_perms"]), "",
               "Model wait per relay hop, published vs median over numberings: RB %.1f vs %.1f, SB %.1f vs %.1f slots." % (
                   mp["rb"], mp["rb_median"], mp["sb"], mp["sb_median"]), ""] + table(b)
     open(os.path.join(RES, "numbering_more.md"), "w").write("\n".join(L) + "\n")

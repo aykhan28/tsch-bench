@@ -1,0 +1,56 @@
+{
+ "description": "UDGM range grid against the testbed pilot (calibrate_dgrm.py --udgm)",
+ "target": "bc_sync",
+ "calibration_seeds": [
+  9001,
+  9002,
+  9003,
+  9004,
+  9005,
+  9006,
+  9007,
+  9008
+ ],
+ "grid": [
+  {
+   "mae": 0.1716733797368903,
+   "rmse": 0.28306509544157005,
+   "bias": -0.16668175030054314,
+   "tx_range_m": 2.0,
+   "interference_range_m": 4.0,
+   "rx_ratio_at_range": 0.3
+  },
+  {
+   "mae": 0.15853062992335126,
+   "rmse": 0.2649758317505385,
+   "bias": -0.14219944348461327,
+   "tx_range_m": 3.0,
+   "interference_range_m": 6.0,
+   "rx_ratio_at_range": 0.3
+  },
+  {
+   "mae": 0.1587491341726304,
+   "rmse": 0.24486480896818077,
+   "bias": -0.0993047280665094,
+   "tx_range_m": 5.0,
+   "interference_range_m": 10.0,
+   "rx_ratio_at_range": 0.3
+  },
+  {
+   "mae": 0.181664582776366,
+   "rmse": 0.24926228177439866,
+   "bias": -0.08303266130454096,
+   "tx_range_m": 8.0,
+   "interference_range_m": 16.0,
+   "rx_ratio_at_range": 0.3
+  },
+  {
+   "mae": 0.20397225879605493,
+   "rmse": 0.2612787196299922,
+   "bias": -0.07492843082675259,
+   "tx_range_m": 12.0,
+   "interference_range_m": 24.0,
+   "rx_ratio_at_range": 0.3
+  }
+ ]
+}

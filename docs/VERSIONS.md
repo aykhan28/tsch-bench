@@ -87,3 +87,7 @@ Not: 6TiSCH Simulator, kullanıcı kararıyla (2026-12-09) `master` (`a015d94da1
   transmission, as in Contiki-NG and the 6TiSCH Simulator. 28 of the 240 published TSCH-Sim runs change (Minimal,
   and a few Orchestra RB latencies). Evaluation: `docs/TSCHSIM_PR39.md`.
 
+## 9. FIT IoT-LAB firmware (testbed plan, 2026-12-28)
+
+- IoT-LAB arch: https://github.com/iot-lab/iot-lab-contiki-ng, commit `db6dc5149744a28e27340c059d0daf03232e3481`, used as `ARCH_PATH` on top of the Contiki-NG commit above (its own Contiki-NG submodule is not used).
+- Toolchain: arm-none-eabi-gcc 13.2.1 (Ubuntu `gcc-arm-none-eabi` 15:13.2.rel1-2). Build: `benchmark/testbed/iotlab/build_iotlab.py`; plan: `docs/TESTBED_PLAN_IOTLAB.md`.

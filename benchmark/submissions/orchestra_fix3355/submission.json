@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "id": "orchestra_fix3355",
+  "name": "Orchestra RB with the Contiki-NG #3355 fix (control variant, not ranked)",
+  "version": "contiki-ng 0c5e78b9f + PR #3355 (0ed1445)",
+  "category": "autonomous",
+  "authors": [
+    "Duquennoy, Al Nahas, Landsiedel, Watteyne (SenSys 2015)"
+  ],
+  "references": [
+    "doi:10.1145/2809695.2809714"
+  ],
+  "description": "The orchestra submission unchanged, built on Contiki-NG with PR #3355 applied (orchestra rpl_ns rule: do not stall unicast to a neighbour without a Tx link, e.g. a former time source). Cooja only; used to separate the scheduler from the bug in the testbed check and its Cooja twin (docs/COOJA_TWIN_GRENOBLE.md).",
+  "slotframes": [
+    {
+      "handle": 0,
+      "length": 397,
+      "purpose": "EB per time source",
+      "cell_options": "TX own / RX time source"
+    },
+    {
+      "handle": 1,
+      "length": 17,
+      "purpose": "unicast per neighbor, receiver-based (rpl_ns rule)",
+      "cell_options": "RX own hash slot / TX|SHARED at neighbor hash slot"
+    },
+    {
+      "handle": 2,
+      "length": 31,
+      "purpose": "default common (broadcast, DIO/DIS, rest)",
+      "cell_options": "TX|RX|SHARED"
+    }
+  ],
+  "requires": {
+    "routing": "RPL (non-storing)",
+    "sixp": false
+  },
+  "adapters": {
+    "cooja": {
+      "fidelity": "native",
+      "modules": [
+        "os/services/orchestra"
+      ],
+      "defines": {
+        "TSCH_SCHEDULE_CONF_WITH_6TISCH_MINIMAL": 0,
+        "ORCHESTRA_CONF_EBSF_PERIOD": 397,
+        "ORCHESTRA_CONF_UNICAST_PERIOD": 17,
+        "ORCHESTRA_CONF_COMMON_SHARED_PERIOD": 31
+      },
+      "source": "repos/contiki-ng/os/services/orchestra/ (default rules: eb_per_time_source, unicast_per_neighbor_rpl_ns, default_common; orchestra-conf.h:49-51)",
+      "contiki_patch": "patches/contiki-ng-pr3355-0ed1445.patch",
+      "deviations": [
+        "Contiki-NG patched with PR #3355 (commit 0ed1445, not merged upstream at 0c5e78b9f)."
+      ]
+    }
+  },
+  "reference": true
+}

@@ -67,12 +67,13 @@ def main():
     a = ap.parse_args()
     sc = load("scenario", a.scenario)
     profiles = a.profiles or list(sc["traffic"]["profiles"])
+    sims = [s for s in a.sims if s in sc.get("simulators", SIMS)]   # a Cooja-only scenario (testbed twin) skips the others
     seeds = sc["seeds"]["list"][:a.seeds]
     subs = {sid: load("submission", sid) for sid in a.submissions}
     if not a.score_only:
         jobs = []
         for sid, sub in subs.items():
-            for sim in a.sims:
+            for sim in sims:
                 for pr in profiles:
                     for s in seeds:
                         out = os.path.join(BENCH, "results", "runs", sc["id"], sid, sim, pr, "seed_%d" % s)

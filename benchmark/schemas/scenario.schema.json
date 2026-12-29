@@ -33,12 +33,13 @@
       "required": ["model"],
       "additionalProperties": false,
       "properties": {
-        "model": {"enum": ["UDGM", "UDGM_distance_loss", "trace_k7", "pister_hack", "logistic_loss"]},
+        "model": {"enum": ["UDGM", "UDGM_distance_loss", "trace_k7", "pister_hack", "logistic_loss", "DGRM_measured"]},
         "tx_range_m": {"type": "number", "exclusiveMinimum": 0},
         "interference_range_m": {"type": "number", "exclusiveMinimum": 0},
         "link_pdr": {"type": "number", "minimum": 0, "maximum": 1},
         "collisions": {"type": "boolean"},
-        "co_channel_rejection_db": {"type": "number"}
+        "co_channel_rejection_db": {"type": "number"},
+        "link_file": {"type": "string", "description": "Repo-relative JSON with per-link reception ratios for a Cooja DirectedGraphMedium (testbed twin)."}
       }
     },
 
@@ -133,10 +134,11 @@
     "materialization": {
       "type": "object",
       "description": "Per-simulator base configurations that encode this scenario. Paths are repo-relative; '{profile}' is replaced by the traffic-profile key.",
-      "required": ["6tisch", "tschsim", "cooja"],
+      "required": ["cooja"],
       "additionalProperties": false,
       "properties": {
         "generator": {"type": "string"},
+        "kpi_exp": {"type": "string", "description": "experiments/<name> whose scenario_v3.json the KPI parser loads (default: the folder of the 6TiSCH config). A Cooja-only scenario sets it."},
         "6tisch": {"type": "object", "required": ["config"], "properties": {"config": {"type": "string"}}},
         "tschsim": {"type": "object", "required": ["config"], "properties": {"config": {"type": "string"}}},
         "cooja": {"type": "object", "required": ["csc", "firmware_dir"], "properties": {"csc": {"type": "string"}, "firmware_dir": {"type": "string"}}},

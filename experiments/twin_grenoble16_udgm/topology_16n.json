@@ -1,0 +1,141 @@
+{
+ "description": "Grenoble testbed twin, real node coordinates",
+ "units": "meters",
+ "nodes": [
+  {
+   "cooja_id": 1,
+   "node": "m3-135",
+   "x": 0.4,
+   "y": 14.43,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 2,
+   "node": "m3-138",
+   "x": 1.0,
+   "y": 13.83,
+   "z": -0.04,
+   "source": "inferred"
+  },
+  {
+   "cooja_id": 3,
+   "node": "m3-139",
+   "x": 0.4,
+   "y": 13.23,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 4,
+   "node": "m3-142",
+   "x": 1.0,
+   "y": 12.63,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 5,
+   "node": "m3-144",
+   "x": 1.0,
+   "y": 12.03,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 6,
+   "node": "m3-145",
+   "x": 0.4,
+   "y": 11.43,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 7,
+   "node": "m3-148",
+   "x": 1.0,
+   "y": 10.83,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 8,
+   "node": "m3-149",
+   "x": 0.4,
+   "y": 10.23,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 9,
+   "node": "m3-152",
+   "x": 1.0,
+   "y": 9.63,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 10,
+   "node": "m3-154",
+   "x": 1.0,
+   "y": 9.03,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 11,
+   "node": "m3-157",
+   "x": 0.4,
+   "y": 7.83,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 12,
+   "node": "m3-162",
+   "x": 1.0,
+   "y": 6.63,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 13,
+   "node": "m3-164",
+   "x": 1.0,
+   "y": 6.03,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 14,
+   "node": "m3-167",
+   "x": 0.4,
+   "y": 4.83,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 15,
+   "node": "m3-169",
+   "x": 0.4,
+   "y": 4.23,
+   "z": -0.04,
+   "source": "mercator"
+  },
+  {
+   "cooja_id": 16,
+   "node": "m3-171",
+   "x": 0.4,
+   "y": 3.63,
+   "z": -0.04,
+   "source": "mercator"
+  }
+ ],
+ "radio": {
+  "model": "UDGM",
+  "tx_range_m": 5.0,
+  "interference_range_m": 10.0,
+  "link_pdr": 0.3,
+  "collisions": true
+ }
+}

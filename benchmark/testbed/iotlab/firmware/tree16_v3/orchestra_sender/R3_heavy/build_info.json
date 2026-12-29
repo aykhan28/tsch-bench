@@ -1,0 +1,14 @@
+{
+ "scenario": "tree16_v3",
+ "submission": "orchestra_sender",
+ "profile": "R3_heavy",
+ "send_interval_s": 30,
+ "tx_power": "PHY_POWER_m17dBm",
+ "contiki_ng": "0c5e78b9f08f6a022acb09847865619155271bb8",
+ "iotlab_arch": "db6dc5149744a28e27340c059d0daf03232e3481",
+ "make": "make -j8 TARGET=iotlab BOARD=m3 ARCH_PATH=/home/claude/tsch-bench/repos/iot-lab-contiki-ng/arch SEND_INTERVAL_S=30",
+ "files": {
+  "node-root.elf": "84b2a576492d88b7fb0a019cd8b4dfafe8f53fd0d02ee35d3d6ffee0cf164089",
+  "node-sender.elf": "c743b4bb84b238babaf056d4029768916a982157815b9c89654a37c2307f7ae6"
+ }
+}

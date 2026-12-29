@@ -1,0 +1,387 @@
+{
+ "scenario": "grenoble16_udgm",
+ "submission": "orchestra",
+ "name": "Orchestra (receiver-based, RPL non-storing rule set)",
+ "category": "autonomous",
+ "version": "contiki-ng-builtin",
+ "reference": false,
+ "fidelity": {
+  "6tisch": "port",
+  "tschsim": "native",
+  "cooja": "native"
+ },
+ "deviations": {
+  "6tisch": [
+   "No EB slotframe: EBs and DIOs use the Minimal cell of slotframe 0 (length 31), which plays the default_common role.",
+   "Receiver hash: MSF SAX hash, slot = 1 + h mod 16, channel = h mod 4 (Contiki: linkaddr hash mod 17).",
+   "Unicast TX cell to a neighbor is installed on demand while packets are queued (tsch.py:453-491), not on time-source change.",
+   "Slot priority: slotframe 0 (common) wins over slotframe 1 (unicast) on coincident slots (tsch.py _select_active_cell); Contiki gives the lower handle priority too, but there handle 1 is unicast and handle 2 common."
+  ],
+  "tschsim": [
+   "rpl_ns rule installs TX|SHARED on every unicast slot and picks the receiver's slot per packet (scheduler_orchestra.mjs ns_init/ns_select_packet); Contiki installs TX only at the neighbor's slot."
+  ],
+  "cooja": []
+ },
+ "cooja_routing": "rpl-lite",
+ "reference_simulator": "cooja (high-fidelity reference simulator)",
+ "collapse_rule": {
+  "pdr_offered_below": 0.9,
+  "lat_s_above": 10.0,
+  "formed_below": 0.8,
+  "v1_pdr_net_below": 0.95
+ },
+ "seeds": [
+  6001,
+  6002,
+  6003,
+  6004,
+  6005,
+  6006,
+  6007,
+  6008,
+  6009,
+  6010
+ ],
+ "profiles": [
+  "R1_light",
+  "R3_heavy"
+ ],
+ "cells": {
+  "R1_light": {
+   "6tisch": {
+    "n": 0,
+    "fidelity": "port"
+   },
+   "tschsim": {
+    "n": 0,
+    "fidelity": "native"
+   },
+   "cooja": {
+    "n": 10,
+    "c1_collapse": {
+     "k": 10,
+     "k_not_formed": 0,
+     "p": 1.0,
+     "ci95_jeffreys": [
+      0.7828037324907894,
+      0.9999521095668424
+     ],
+     "k_v1": 10
+    },
+    "c2_healthy": null,
+    "c3_collapse": {
+     "pdr": {
+      "n": 10,
+      "mean": 0.6245704916050172,
+      "median": 0.6116210026674146,
+      "q25": 0.5422030075525487,
+      "q75": 0.7115305010893247,
+      "min": 0.37881919006918996,
+      "max": 0.8515483152325258
+     },
+     "lat_s": {
+      "n": 10,
+      "mean": 0.4359022642136212,
+      "median": 0.4384046864908421,
+      "q25": 0.39639044680596897,
+      "q75": 0.46575574160920674,
+      "min": 0.36940203604845867,
+      "max": 0.5320033749282218
+     },
+     "dc": {
+      "n": 10,
+      "mean": 0.03644997772407148,
+      "median": 0.03216634553945289,
+      "q25": 0.029025814723874735,
+      "q75": 0.034830688979379784,
+      "min": 0.027715614035087717,
+      "max": 0.06726989353480906
+     },
+     "ctrl_rate": {
+      "n": 10,
+      "mean": 8.280333333333333,
+      "median": 8.186666666666666,
+      "q25": 6.83,
+      "q75": 9.135833333333334,
+      "min": 5.576666666666667,
+      "max": 12.19
+     },
+     "pdr_net": {
+      "n": 10,
+      "mean": 0.646909546485401,
+      "median": 0.6603534071290749,
+      "q25": 0.5847535364263988,
+      "q75": 0.7167725033645618,
+      "min": 0.3793103448275862,
+      "max": 0.8710801393728222
+     },
+     "pdr_offered": {
+      "n": 10,
+      "mean": 0.5825641025641025,
+      "median": 0.5623931623931624,
+      "q25": 0.488034188034188,
+      "q75": 0.6692307692307693,
+      "min": 0.26324786324786326,
+      "max": 0.8547008547008547
+     },
+     "participation": {
+      "n": 10,
+      "mean": 0.9866666666666667,
+      "median": 1.0,
+      "q25": 1.0,
+      "q75": 1.0,
+      "min": 0.9333333333333333,
+      "max": 1.0
+     }
+    },
+    "pdr_net": {
+     "n": 10,
+     "mean": 0.646909546485401,
+     "median": 0.6603534071290749,
+     "q25": 0.5847535364263988,
+     "q75": 0.7167725033645618,
+     "min": 0.3793103448275862,
+     "max": 0.8710801393728222
+    },
+    "pdr_offered": {
+     "n": 10,
+     "mean": 0.5825641025641025,
+     "median": 0.5623931623931624,
+     "q25": 0.488034188034188,
+     "q75": 0.6692307692307693,
+     "min": 0.26324786324786326,
+     "max": 0.8547008547008547
+    },
+    "participation": {
+     "n": 10,
+     "mean": 0.9866666666666667,
+     "median": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "min": 0.9333333333333333,
+     "max": 1.0
+    },
+    "all": {
+     "pdr": {
+      "n": 10,
+      "mean": 0.6245704916050172,
+      "median": 0.6116210026674146,
+      "q25": 0.5422030075525487,
+      "q75": 0.7115305010893247,
+      "min": 0.37881919006918996,
+      "max": 0.8515483152325258
+     },
+     "lat_s": {
+      "n": 10,
+      "mean": 0.4359022642136212,
+      "median": 0.4384046864908421,
+      "q25": 0.39639044680596897,
+      "q75": 0.46575574160920674,
+      "min": 0.36940203604845867,
+      "max": 0.5320033749282218
+     },
+     "dc": {
+      "n": 10,
+      "mean": 0.03644997772407148,
+      "median": 0.03216634553945289,
+      "q25": 0.029025814723874735,
+      "q75": 0.034830688979379784,
+      "min": 0.027715614035087717,
+      "max": 0.06726989353480906
+     },
+     "ctrl_rate": {
+      "n": 10,
+      "mean": 8.280333333333333,
+      "median": 8.186666666666666,
+      "q25": 6.83,
+      "q75": 9.135833333333334,
+      "min": 5.576666666666667,
+      "max": 12.19
+     }
+    },
+    "fidelity": "native"
+   }
+  },
+  "R3_heavy": {
+   "6tisch": {
+    "n": 0,
+    "fidelity": "port"
+   },
+   "tschsim": {
+    "n": 0,
+    "fidelity": "native"
+   },
+   "cooja": {
+    "n": 10,
+    "c1_collapse": {
+     "k": 10,
+     "k_not_formed": 0,
+     "p": 1.0,
+     "ci95_jeffreys": [
+      0.7828037324907894,
+      0.9999521095668424
+     ],
+     "k_v1": 10
+    },
+    "c2_healthy": null,
+    "c3_collapse": {
+     "pdr": {
+      "n": 10,
+      "mean": 0.613997516237528,
+      "median": 0.6405836553162068,
+      "q25": 0.5600648405501822,
+      "q75": 0.6699964183698304,
+      "min": 0.3743951767502492,
+      "max": 0.8199389603039857
+     },
+     "lat_s": {
+      "n": 10,
+      "mean": 0.6080838722604388,
+      "median": 0.6016052326576418,
+      "q25": 0.5618616375635206,
+      "q75": 0.6316590518292828,
+      "min": 0.49919126282022147,
+      "max": 0.7877505960835779
+     },
+     "dc": {
+      "n": 10,
+      "mean": 0.05793057605045866,
+      "median": 0.045786989309776246,
+      "q25": 0.03582143052631579,
+      "q75": 0.059157386211702294,
+      "min": 0.029173160681724927,
+      "max": 0.16616956373319258
+     },
+     "ctrl_rate": {
+      "n": 10,
+      "mean": 9.915333333333333,
+      "median": 10.07,
+      "q25": 9.058333333333334,
+      "q75": 10.371666666666666,
+      "min": 7.119999999999998,
+      "max": 12.780000000000003
+     },
+     "pdr_net": {
+      "n": 10,
+      "mean": 0.6399414502616002,
+      "median": 0.68156093192446,
+      "q25": 0.5750275717124634,
+      "q75": 0.714015595684803,
+      "min": 0.3432203389830508,
+      "max": 0.8306306306306306
+     },
+     "pdr_offered": {
+      "n": 10,
+      "mean": 0.5013675213675214,
+      "median": 0.5153846153846153,
+      "q25": 0.42777777777777776,
+      "q75": 0.6081196581196582,
+      "min": 0.13846153846153847,
+      "max": 0.788034188034188
+     },
+     "participation": {
+      "n": 10,
+      "mean": 0.9533333333333334,
+      "median": 1.0,
+      "q25": 1.0,
+      "q75": 1.0,
+      "min": 0.6,
+      "max": 1.0
+     }
+    },
+    "pdr_net": {
+     "n": 10,
+     "mean": 0.6399414502616002,
+     "median": 0.68156093192446,
+     "q25": 0.5750275717124634,
+     "q75": 0.714015595684803,
+     "min": 0.3432203389830508,
+     "max": 0.8306306306306306
+    },
+    "pdr_offered": {
+     "n": 10,
+     "mean": 0.5013675213675214,
+     "median": 0.5153846153846153,
+     "q25": 0.42777777777777776,
+     "q75": 0.6081196581196582,
+     "min": 0.13846153846153847,
+     "max": 0.788034188034188
+    },
+    "participation": {
+     "n": 10,
+     "mean": 0.9533333333333334,
+     "median": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "min": 0.6,
+     "max": 1.0
+    },
+    "all": {
+     "pdr": {
+      "n": 10,
+      "mean": 0.613997516237528,
+      "median": 0.6405836553162068,
+      "q25": 0.5600648405501822,
+      "q75": 0.6699964183698304,
+      "min": 0.3743951767502492,
+      "max": 0.8199389603039857
+     },
+     "lat_s": {
+      "n": 10,
+      "mean": 0.6080838722604388,
+      "median": 0.6016052326576418,
+      "q25": 0.5618616375635206,
+      "q75": 0.6316590518292828,
+      "min": 0.49919126282022147,
+      "max": 0.7877505960835779
+     },
+     "dc": {
+      "n": 10,
+      "mean": 0.05793057605045866,
+      "median": 0.045786989309776246,
+      "q25": 0.03582143052631579,
+      "q75": 0.059157386211702294,
+      "min": 0.029173160681724927,
+      "max": 0.16616956373319258
+     },
+     "ctrl_rate": {
+      "n": 10,
+      "mean": 9.915333333333333,
+      "median": 10.07,
+      "q25": 9.058333333333334,
+      "q75": 10.371666666666666,
+      "min": 7.119999999999998,
+      "max": 12.780000000000003
+     }
+    },
+    "fidelity": "native"
+   }
+  }
+ },
+ "consistency": {
+  "R1_light": {
+   "6tisch": null,
+   "tschsim": null
+  },
+  "R3_heavy": {
+   "6tisch": null,
+   "tschsim": null
+  }
+ },
+ "summary": {
+  "ref_p_collapse_mean": 1.0,
+  "ref_healthy_pdr_median_mean": null,
+  "cscs_mean": null,
+  "cscs_by_sim": {
+   "6tisch": null,
+   "tschsim": null
+  },
+  "n_runs": 20,
+  "n_failed": 0
+ },
+ "problems": [],
+ "tags": {
+  "components_1_3": "[VERIFIED] three-component structure from docs/POC_V4_RESULTS.md section 1; [PROPOSED] v2 collapse rule (v1.5), see docs/METRIC_REVISION_V1_5.md",
+  "cscs": "[PROPOSED] new in the benchmark; not validated against an external criterion"
+ }
+}

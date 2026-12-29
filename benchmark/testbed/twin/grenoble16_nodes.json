@@ -1,0 +1,156 @@
+{
+ "description": "The 16 FIT IoT-LAB Grenoble M3 nodes of testbed pilot 2 (experiment 467263) and of the night campaign, in the Cooja id order of to_cooja_log.py (root -> 1, senders -> 2..16 by M3 number).",
+ "site": "grenoble",
+ "corridor": "F2 (raised floor, nodes under the tiles)",
+ "units": "meters (IoT-LAB site coordinates)",
+ "source": "Live IoT-LAB node list of 2026-12-28 (iotlab-status --nodes --site grenoble --archi m3:at86rf231 --state Alive, the nodes.json that pick_nodes.py read): all 16 nodes Alive, coordinates as below. The first version of this file used a public 2019 snapshot (openwsn-berkeley/mercator, metas/locations.json); it has the same coordinates for the 15 nodes it lists.",
+ "inferred": "m3-138 was missing from the 2019 snapshot and was placed at (1.00, 13.83) from the F2 grid; the live list has exactly that position, so no coordinate is inferred any more.",
+ "root": "m3-135",
+ "nodes": [
+  {
+   "cooja_id": 1,
+   "node": "m3-135",
+   "x": 0.4,
+   "y": 14.43,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "1761"
+  },
+  {
+   "cooja_id": 2,
+   "node": "m3-138",
+   "x": 1.0,
+   "y": 13.83,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "b169"
+  },
+  {
+   "cooja_id": 3,
+   "node": "m3-139",
+   "x": 0.4,
+   "y": 13.23,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "a778"
+  },
+  {
+   "cooja_id": 4,
+   "node": "m3-142",
+   "x": 1.0,
+   "y": 12.63,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "a783"
+  },
+  {
+   "cooja_id": 5,
+   "node": "m3-144",
+   "x": 1.0,
+   "y": 12.03,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "c069"
+  },
+  {
+   "cooja_id": 6,
+   "node": "m3-145",
+   "x": 0.4,
+   "y": 11.43,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "9680"
+  },
+  {
+   "cooja_id": 7,
+   "node": "m3-148",
+   "x": 1.0,
+   "y": 10.83,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "9976"
+  },
+  {
+   "cooja_id": 8,
+   "node": "m3-149",
+   "x": 0.4,
+   "y": 10.23,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "9683"
+  },
+  {
+   "cooja_id": 9,
+   "node": "m3-152",
+   "x": 1.0,
+   "y": 9.63,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "b769"
+  },
+  {
+   "cooja_id": 10,
+   "node": "m3-154",
+   "x": 1.0,
+   "y": 9.03,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "a279"
+  },
+  {
+   "cooja_id": 11,
+   "node": "m3-157",
+   "x": 0.4,
+   "y": 7.83,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "a380"
+  },
+  {
+   "cooja_id": 12,
+   "node": "m3-162",
+   "x": 1.0,
+   "y": 6.63,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "8775"
+  },
+  {
+   "cooja_id": 13,
+   "node": "m3-164",
+   "x": 1.0,
+   "y": 6.03,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "b281"
+  },
+  {
+   "cooja_id": 14,
+   "node": "m3-167",
+   "x": 0.4,
+   "y": 4.83,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "1862"
+  },
+  {
+   "cooja_id": 15,
+   "node": "m3-169",
+   "x": 0.4,
+   "y": 4.23,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "a276"
+  },
+  {
+   "cooja_id": 16,
+   "node": "m3-171",
+   "x": 0.4,
+   "y": 3.63,
+   "z": -0.04,
+   "source": "iotlab-status 2026-12-28",
+   "uid": "9379"
+  }
+ ],
+ "uid_note": "uid: IoT-LAB board id (iotlab-status 2026-12-28). The firmware link-layer address ends in it (pilot 2b boot lines, e.g. m3-142 0200.0000.0000.a783), so Orchestra's default hash on the testbed is its last byte."
+}

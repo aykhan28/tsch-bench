@@ -1,0 +1,18 @@
+{
+ "scenario": "tree16_v3",
+ "submission": "orchestra_fix3355",
+ "profile": "R3_heavy",
+ "send_interval_s": 30,
+ "tx_power": "PHY_POWER_m17dBm",
+ "contiki_ng": "0c5e78b9f08f6a022acb09847865619155271bb8",
+ "contiki_ng_patch": {
+  "file": "patches/contiki-ng-pr3355-0ed1445.patch",
+  "sha256": "713c7184ab7abf90c825d42fc4458b1e3113241f891e8dc7fb319b50c6da4959"
+ },
+ "iotlab_arch": "db6dc5149744a28e27340c059d0daf03232e3481",
+ "make": "make -j4 TARGET=iotlab BOARD=m3 ARCH_PATH=/home/claude/tsch-bench/repos/iot-lab-contiki-ng/arch SEND_INTERVAL_S=30 RELSTR=develop/v5.2-240-g0c5e78b9f-contiki-ng-pr3355-0ed1445",
+ "files": {
+  "node-root.elf": "63cc014d33e31b87fbf749d65ed1a13ff855ec87730c6dadb18f6600a53ae1f2",
+  "node-sender.elf": "6e7becdc1a663ea83d984208dcb2942d7b580c990593924e6445f9fbb67df273"
+ }
+}

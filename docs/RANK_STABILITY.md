@@ -69,12 +69,12 @@ recomputes all 66 published CSCS values (9 scenario/profile combinations × 2 so
 | τ | Spearman with τ = 1 | mean CSCS | groups in which the scheduler order by CSCS changes |
 |---|---|---|---|
 | 0.25 | 0.98 | 0.41 | 4 / 18 |
-| 0.5 | 0.99 | 0.51 | 3 / 18 |
-| 1 | 1 | 0.60 | — |
+| 0.5 | 0.99 | 0.50 | 3 / 18 |
+| 1 | 1 | 0.59 | — |
 | 2 | 1.00 | 0.68 | 1 / 18 |
-| 4 | 1.00 | 0.74 | 1 / 18 |
+| 4 | 1.00 | 0.73 | 1 / 18 |
 
-The level of CSCS depends on τ (mean 0.41 to 0.74), so a CSCS value should not be read against a fixed bar such as
+The level of CSCS depends on τ (mean 0.41 to 0.73), so a CSCS value should not be read against a fixed bar such as
 "0.7 is good"; the order of schedulers by CSCS is nearly unchanged. Statements that compare CSCS across schedulers are
 robust to τ; statements about an absolute CSCS level are not.
 
@@ -99,6 +99,11 @@ v1.5 showed that the *counts* of not-healthy runs depend on θ (the PDR-against-
 - On T_dense_24n the Orchestra RB vs Minimal order depends on θ, because Orchestra RB collapses there in 4–5 of 5 Cooja
   runs (the Contiki-NG `rpl_ns` bug, `METRIC_REVISION_V1_5.md` §5).
 - Files: `rank_stability_theta<θ>[_res001].{json,md}`.
+
+Update (branch `integration-all`, 2026-12-29): the τ table is recomputed with TSCH-Sim `2fe2cea` (PR #39); mean CSCS
+moves by at most 0.01 and no order count changes. `rank_stability_seeds30*` now also cover the three generalization
+topologies with 30 seeds (from `gen-30-seeds`); the tree16 bootstrap probabilities there move by up to 0.02 because
+the resampling stream now runs through more cells; no order or test result changes.
 
 ## Reproduce
 

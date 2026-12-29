@@ -3,28 +3,28 @@
  "n_groups": 18,
  "tau": {
   "0.25": {
-   "spearman_vs_tau1": 0.979158400334134,
-   "mean_cscs": 0.41201180564702844,
+   "spearman_vs_tau1": 0.9802381449759768,
+   "mean_cscs": 0.4085880883157809,
    "groups_with_changed_order": 4
   },
   "0.5": {
-   "spearman_vs_tau1": 0.9864258118408687,
-   "mean_cscs": 0.5062602140933943,
+   "spearman_vs_tau1": 0.9867140171297265,
+   "mean_cscs": 0.5008926110798934,
    "groups_with_changed_order": 3
   },
   "1.0": {
    "spearman_vs_tau1": 1.0,
-   "mean_cscs": 0.601756479351521,
+   "mean_cscs": 0.5944230025362199,
    "groups_with_changed_order": 0
   },
   "2.0": {
-   "spearman_vs_tau1": 0.9967421948418086,
-   "mean_cscs": 0.6849247761119718,
+   "spearman_vs_tau1": 0.9981616879047421,
+   "mean_cscs": 0.6761251790176602,
    "groups_with_changed_order": 1
   },
   "4.0": {
-   "spearman_vs_tau1": 0.9954056593922942,
-   "mean_cscs": 0.7441009540435337,
+   "spearman_vs_tau1": 0.9971171923960729,
+   "mean_cscs": 0.7344266921001117,
    "groups_with_changed_order": 1
   }
  }

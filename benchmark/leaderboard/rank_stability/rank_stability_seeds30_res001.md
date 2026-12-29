@@ -1,5 +1,83 @@
 # Leaderboard rank stability (Cooja, seed bootstrap B = 2000, healthy PDR compared at 0.01)
 
+## t_deep_20n/R1_light
+
+Seeds per scheduler: orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.
+
+| Scheduler | Rank (all seeds) | P(rank 1) | P(rank 2) |
+|---|---|---|---|
+| orchestra | 1 | 1.00 | 0.00 |
+| minimal | 2 | 0.00 | 1.00 |
+
+| Adjacent pair (better > worse) | decided by | values (better / worse) | Holm p for that component |
+|---|---|---|---|
+| orchestra > minimal | collapse | P 0.00 / 1.00 | 1.69e-17 |
+
+## t_deep_20n/R3_heavy
+
+Seeds per scheduler: orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.
+
+| Scheduler | Rank (all seeds) | P(rank 1) | P(rank 2) |
+|---|---|---|---|
+| orchestra | 1 | 1.00 | 0.00 |
+| minimal | 2 | 0.00 | 1.00 |
+
+| Adjacent pair (better > worse) | decided by | values (better / worse) | Holm p for that component |
+|---|---|---|---|
+| orchestra > minimal | collapse | P 0.03 / 1.00 | 5.24e-16 |
+
+## t_dense_24n/R1_light
+
+Seeds per scheduler: orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.
+
+| Scheduler | Rank (all seeds) | P(rank 1) | P(rank 2) |
+|---|---|---|---|
+| orchestra | 1 | 1.00 | 0.00 |
+| minimal | 2 | 0.00 | 1.00 |
+
+| Adjacent pair (better > worse) | decided by | values (better / worse) | Holm p for that component |
+|---|---|---|---|
+| orchestra > minimal | collapse | P 0.63 / 1.00 | 0.000319 |
+
+## t_dense_24n/R3_heavy
+
+Seeds per scheduler: orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.
+
+| Scheduler | Rank (all seeds) | P(rank 1) | P(rank 2) |
+|---|---|---|---|
+| orchestra | 1 | 1.00 | 0.00 |
+| minimal | 2 | 0.00 | 1.00 |
+
+| Adjacent pair (better > worse) | decided by | values (better / worse) | Holm p for that component |
+|---|---|---|---|
+| orchestra > minimal | collapse | P 0.60 / 1.00 | 0.000124 |
+
+## t_small_10n/R1_light
+
+Seeds per scheduler: orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.
+
+| Scheduler | Rank (all seeds) | P(rank 1) | P(rank 2) |
+|---|---|---|---|
+| orchestra | 1 | 1.00 | 0.00 |
+| minimal | 2 | 0.00 | 1.00 |
+
+| Adjacent pair (better > worse) | decided by | values (better / worse) | Holm p for that component |
+|---|---|---|---|
+| orchestra > minimal | latency | lat 0.231 / 0.824 s | 9.06e-11 |
+
+## t_small_10n/R3_heavy
+
+Seeds per scheduler: orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.
+
+| Scheduler | Rank (all seeds) | P(rank 1) | P(rank 2) |
+|---|---|---|---|
+| orchestra | 1 | 1.00 | 0.00 |
+| minimal | 2 | 0.00 | 1.00 |
+
+| Adjacent pair (better > worse) | decided by | values (better / worse) | Holm p for that component |
+|---|---|---|---|
+| orchestra > minimal | latency | lat 0.242 / 1.191 s | 9.06e-11 |
+
 ## tree16_v3/R1_light
 
 Seeds per scheduler: orchestra_link 30, orchestra_sender 30, orchestra 30, minimal 30. Probability that a seed resample gives exactly the order of the full data: **1.00**.

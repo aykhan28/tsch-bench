@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 CONTIKI_COMMIT=0c5e78b9f08f6a022acb09847865619155271bb8
 COOJA_COMMIT=fabff3ee41eeeb6f3de7bd11f7c9cdf0a7d7dfc4
 SIXTISCH_COMMIT=5b6e9f289a86624b91a46897c800309595ee81c3
-TSCHSIM_COMMIT=20890b2be626343209f32ed8d425b25681384672
+TSCHSIM_COMMIT=2fe2ceafe206f7e3796330fff3a72c36287d98a8   # upstream, includes the heap fix (PR #38) and PR #39
 K7_VERSION=0.4.2
 
 mkdir -p repos
@@ -31,11 +31,7 @@ git -C repos/contiki-ng submodule update -q --init tools/cooja
 clone https://bitbucket.org/6tisch/simulator.git repos/6tisch-simulator "$SIXTISCH_COMMIT"
 
 clone https://github.com/edi-riga/tsch-sim.git repos/tsch-sim "$TSCHSIM_COMMIT"
-if git -C repos/tsch-sim apply --check ../../patches/tsch-sim-heap-fix.patch 2>/dev/null; then
-  git -C repos/tsch-sim apply ../../patches/tsch-sim-heap-fix.patch && echo "tsch-sim: heap fix applied"
-else
-  git -C repos/tsch-sim apply --reverse --check ../../patches/tsch-sim-heap-fix.patch && echo "tsch-sim: heap fix already applied"
-fi
+# no local patch: the heap fix (patches/tsch-sim-heap-fix.patch, kept for the record) is upstream since PR #38
 
 # 6TiSCH Simulator deps, kept local; k7 is taken from its sdist (its wheel pulls numpy/pandas versions that clash)
 python3 -m pip install -q --target .pydeps future netaddr gitpython psutil

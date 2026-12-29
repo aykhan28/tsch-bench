@@ -63,6 +63,7 @@ equality; wall-clock time is ignored). The script exits with code 1 if any recor
 |---|---|
 | `smoke`, native (Ubuntu 24.04, OpenJDK 25.0.5, Python 3.12, numpy 2.5.3) | 15 / 15 records identical |
 | `smoke`, Docker image built from `docker/Dockerfile` | 15 / 15 records identical |
+| `smoke`, native, TSCH-Sim at upstream `2fe2cea` without local patch (branch `integration-all`, 2026-12-29) | 15 / 15 records identical |
 | `tree16`, Docker | 450 / 450 records and 5 / 5 `scores.json` identical |
 | `msf`, Docker | 60 / 60 identical on every KPI of the (pre-v1.5) published records |
 

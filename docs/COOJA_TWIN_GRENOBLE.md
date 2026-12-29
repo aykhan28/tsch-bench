@@ -210,5 +210,20 @@ for the set with m3-143).
 
 First result (`[VERIFIED]`, `grenoble16_dgrm`, R1_light, seeds 6001–6010): stock Orchestra RB collapses in all 10 runs
 with either hash (latency 0.49 s with both, PDR against the offered load 0.63 vs 0.65), so the rpl_ns bug (§6) and
-not the cell layout decides that cell. The SB and link-based runs (no rpl_ns bug) are the comparison that matters.
+not the cell layout decides that cell.
+
+Full first result (`[VERIFIED]`, `grenoble16_dgrm`, seeds 6001–6010, published hash → testbed hash, healthy runs of 10
+and median latency over all runs):
+
+| Scheduler | R1_light healthy, latency | R3_heavy healthy, latency |
+|---|---|---|
+| Orchestra RB | 0 → 0, 0.49 → 0.49 s | 0 → 0, 0.52 → 0.55 s |
+| Orchestra SB | 6 → 4, 0.87 → 0.99 s | 1 → 4, 1.35 → 1.30 s |
+| Orchestra link-based | 6 → 8, 0.71 → 0.67 s | 2 → 2, 0.63 → 0.71 s |
+
+No difference is significant (Fisher p ≥ 0.30, Mann–Whitney p ≥ 0.12 for latency). In this twin the shared cells of
+the testbed hash do not change the outcome measurably: the lossy DGRM links and (for RB) the rpl_ns bug dominate.
+Unlike in the regular tree16 topology, where renumbering alone moves Orchestra latency up to 2×, so the twin
+comparison with the testbed is not confounded by the hash at this sample size; 10 seeds cannot exclude an effect
+of the size of the differences above.
 

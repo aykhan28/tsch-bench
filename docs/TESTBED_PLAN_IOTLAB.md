@@ -175,6 +175,16 @@ Twin for the new set: scenario `grenoble16_143_dgrm` (pairs with m3-143 from a d
 On the testbed Orchestra's cells come from the last byte of each board's uid, which several boards share: with
 m3-143 (byte 0x79, as m3-154 and m3-171) the 16 nodes use 9 distinct RB cells, as with m3-142 (0x83, as m3-149).
 
+**Two builds of the `orchestra_fix3355` firmware (resolved on `integration-all`, 2026-12-29).** `testbed-iotlab` built it
+from a local Contiki-NG tree carrying the PR #3355 change (`build_iotlab.py --contiki <tree> --name orchestra_fix3355`;
+sender ELF sha256 `f14bd5a73d75…` for R1); `cooja-twin-grenoble`/`testbed-scoring` build it from the submission
+`orchestra_fix3355`, which applies `patches/contiki-ng-pr3355-0ed1445.patch` to the pinned tree, as in Cooja (sender
+ELF `24f94e768486…` for R1). The source change is the same (one file, 26 insertions, 3 deletions); the ELFs differ only
+in the build metadata, e.g. the boot line names the patch. This branch keeps the second, reproducible build. Each
+run's `meta.json` embeds the `build_info.json` of the firmware that was flashed, so the scoring can tell which of the
+two ran. `runs_night2.txt` keeps the `testbed-iotlab` order, the order of `runs_all.txt`, which is the list the
+campaign actually runs.
+
 **Night 2.** `runs_night2.txt`, 24 runs (about 12.2 h): the two runs from night 1, repetitions 4–5, and Orchestra RB
 with the Contiki-NG PR #3355 fix (`orchestra_fix3355`, R1 and R3, 3 repetitions, spread over the night so that
 they can be compared with stock Orchestra RB run at similar times). The fixed firmware is the stock Orchestra build

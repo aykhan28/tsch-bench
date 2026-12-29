@@ -1,0 +1,5 @@
+# Analysis dependencies (versions used for the v1.6 refit and the 2026-12-28/29 reproduction runs)
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+jsonschema==4.26.0

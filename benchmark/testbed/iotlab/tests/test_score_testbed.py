@@ -224,3 +224,35 @@ def test_pilot_as_143_run(tmp_path):
     (r,) = rows
     assert r["twin"] == "grenoble16_143_dgrm" and r["ref"]["twin"]["n"] == 10 and r["ref"]["twin_tbhash"]["n"] == 10
     assert os.path.exists(tmp_path / "o" / "fig_testbed_vs_twin.png")
+
+
+# ---------------------------------------------------------------- stall_cause.py
+def test_stall_cause_finds_3354(tmp_path):
+    """A sender switches time source 149 -> 145, its Tx link at 149's timeslot goes, probes to 149 fill the queue."""
+    import stall_cause as sc
+    logs = str(tmp_path / "logs")
+    d = make_run(logs, "orchestra", "R1_light", 1)
+    ids = uids("143")
+    ll = lambda n: "0200.0000.0000.%04x" % ids[n]                      # noqa: E731
+    slot = lambda n: (ids[n] & 0xFF) % 17                               # noqa: E731
+    lines = []
+    for n in ids:
+        lines.append("%.6f;%s;[INFO: Orchestra ] Initializing rule unicast per neighbor non-storing (1), size 17" % (T0 - 0.4, n))
+        lines.append("%.6f;%s;[INFO: TSCH Sched] add_link sf=1 opt=Rx type=NORMAL ts=%d ch=3 addr=ffff.ffff.ffff.ffff"
+                     % (T0 + 0.2, n, slot(n)))
+    s = "m3-154"
+    lines += ["%.6f;%s;[INFO: TSCH Queue] update time source: (NULL LL addr) -> %s" % (T0 + 30, s, ll("m3-149")),
+              "%.6f;%s;[INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=%d ch=0 addr=ffff.ffff.ffff.ffff" % (T0 + 30, s, slot("m3-149")),
+              "%.6f;%s;[INFO: TSCH Queue] update time source: %s -> %s" % (T0 + 60, s, ll("m3-149"), ll("m3-145")),
+              "%.6f;%s;[INFO: TSCH Sched] remove_link sf=1 opt=Tx|Sh type=NORMAL ts=%d ch=0 addr=ffff.ffff.ffff.ffff" % (T0 + 60, s, slot("m3-149")),
+              "%.6f;%s;[INFO: TSCH Sched] add_link sf=1 opt=Tx|Sh type=NORMAL ts=%d ch=0 addr=ffff.ffff.ffff.ffff" % (T0 + 60, s, slot("m3-145"))]
+    for i in range(10):
+        lines.append("%.6f;%s;[INFO: TSCH      ] send packet to %s with seqno %d, queue %d/16 %d/10, len 21 100"
+                     % (T0 + 100 + 40 * i, s, ll("m3-149"), i, i + 1, i + 1))
+    lines.append("%.6f;%s;[ERR : TSCH      ] ! can't send packet to %s with seqno 99, queue 0/16 10/10" % (T0 + 500, s, ll("m3-145")))
+    open(os.path.join(d, "serial.log"), "a").write("\n".join(lines) + "\n")
+    r = sc.analyse_run(d)
+    (st,) = r["nodes"][s]["stalls"]
+    assert st["kind"] == "3354" and st["blocking"] == "m3-149" and r["hash_ok"]
+    assert r["to_former"] == [10, 0]
+    assert any(x["sender"] == s and x["cause"] and x["cause"][0] == s for x in r["stops"])

@@ -81,7 +81,7 @@ Logs: `tschbench_logs_20261230` (copied by Aykhan from the frontend after both e
 campaign log ends with "campaign done: 25 runs started, 9 not run"). 46 runs planned in `runs_all.txt`: 37 scored
 (12 day, 25 night), 9 not run (did not fit before the end of experiment 467453), none failed, interrupted or left
 out. All 37 runs on the 143 node set; the firmware node id of every board matches its uid. Outputs in
-`benchmark/results/testbed/` (`late_stops.md` from `late_stops.py`).
+`benchmark/results/testbed/` (`late_stops.md` from `late_stops.py`, `stall_cause.md` from `stall_cause.py`).
 
 | Scheduler | not healthy, R1 / R3 | twin (143, published hash), R1 / R3 | PDR vs offered, median R1 / R3 |
 |---|---|---|---|
@@ -96,8 +96,19 @@ out. All 37 runs on the 143 node set; the firmware node id of every board matche
   delivered 10–25 min into the run; in none of the 4 fixed runs, and in none of the 17 SB and link-based runs
   (`late_stops.md`). The direction is the twin's (stock 20/20 not healthy, fixed 0/20), the size is not: on the
   testbed stock RB stays above 0.90 in 5 of 8 runs, so "not healthy" counts alone (3/8 vs 0/4, Fisher p = 0.49)
-  do not separate the two. `[HYPOTHESIS]` The late stops fit the rpl_ns bug of contiki-ng#3354; that each stop
-  follows a parent or time-source change has not been checked in the logs.
+  do not separate the two.
+- **Cause of the stops (`stall_cause.py`, `stall_cause.md`) `[VERIFIED]` from the firmware's own log lines.** Every
+  one of the 19 stopping senders in the 8 stock RB runs has, on itself or upstream on its path, a node whose TSCH
+  queue is full (10/10) with the packets held for a former time source that has no Tx link left in Orchestra's
+  unicast slotframe. The sequence is the one of contiki-ng#3354: the node switches time source, `remove_uc_link()`
+  removes the Tx link at the old time source's timeslot, RPL keeps probing the old parent (unicast DIO about once a
+  minute), these packets go to the unicast slotframe and never leave, and after about 10 of them the global queue
+  is full and the node sends nothing more. Of 40 stalled nodes in stock RB, 35 are blocked this way, 4 by a
+  neighbor that shares the old time source's timeslot (testbed boards share address bytes, so the same removal
+  takes its link too) and 1 by the root (not explained). After a switch, stock RB nodes queued 587 packets to a
+  former time source and sent 125; with the #3355 firmware 179 and 179, with SB and link-based 2773 and 2770. The
+  fixed runs switch time source as often (123 switches in 4 runs, against 186 in 8 stock runs) and stall never.
+  Pilot 2b (m3-142 set) shows the same: all 3 stopping senders explained.
 - **Twin vs testbed.** The twin is harsher than the testbed for every Orchestra variant (SB and link-based 0/17 not
   healthy on the testbed vs 4–7 of 10 in the twin; latency 0.17–0.27 s vs 0.47–1.29 s; duty cycle 0.64–0.78 of the
   twin's), as expected from its missing capture effect (`COOJA_TWIN_GRENOBLE.md` §4). It gets the ordering right:

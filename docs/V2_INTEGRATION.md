@@ -63,7 +63,7 @@ The three redo steps above, done:
 - `rank-stability`: rerun on the merged records; no order or test result changes; the CSCS τ table moves by ≤ 0.01
   (`RANK_STABILITY.md`, update note).
 - `reproduce-docker`: `scripts/setup_sims.sh` pins TSCH-Sim to `2fe2cea` without the local patch; the smoke tier
-  natively gives 15/15 records identical. The Docker image was not rebuilt.
+  natively gives 15/15 records identical (Docker: see the update below).
 
 Also: `build_leaderboard.py` now keeps the Cooja twins of the testbed (`scenarios/testbed_twin/`) off the leaderboard;
 without that a rebuild would rank the twin scenarios with the benchmark ones.
@@ -71,3 +71,14 @@ without that a rebuild would rank the twin scenarios with the benchmark ones.
 Checks on this branch: all 171 tests pass (`tests/`, `benchmark/testbed/iotlab/tests/`); the case-study analysis,
 the generalization analysis (5 seeds) and the leaderboard rebuild reproduce the committed files exactly (with the
 raw 6TiSCH runs from the Zenodo package under `benchmark/results/runs/`).
+
+### Update 2026-12-30
+
+- `testbed-scoring` merged again at `e82f5c6` (IoT-LAB day 1 + night 1 scored, `stall_cause.py` and `late_stops.py`,
+  `docs/TESTBED_SCORING.md` §5, results under `benchmark/results/testbed/`). No conflicts. The testbed results are not
+  under a `scores.json`, so the leaderboard is unchanged.
+- Tests: 176 of 176 pass (`tests/`, `benchmark/testbed/iotlab/tests/`).
+- Docker: image rebuilt from `docker/Dockerfile` on this branch (Contiki-NG `0c5e78b9`, 6TiSCH Simulator `5b6e9f28`,
+  TSCH-Sim `2fe2cea`, as `scripts/setup_sims.sh` pins them); `docker run … smoke` gives 15 of 15 records identical
+  to the published ones. The larger tiers (tree16, generalization, msf) were not rerun in this image.
+
